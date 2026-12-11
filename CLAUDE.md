@@ -1,99 +1,99 @@
-# ilars_frontend — приложение пациента iLARS
+# ilars_frontend — the iLARS patient app
 
-> Это открытый репо. Сюда не пишут: ключи, пароли, адреса внутренних сервисов, имена людей, данные пациентов,
-> внутренние решения.
+> This is a public repo. Never put here: keys, passwords, internal service addresses, people's names, patient data,
+> internal decisions.
 
-## Что это
+## What this is
 
-Мобильное приложение для пациентов после операции на прямой кишке. Flutter, iOS и Android.
-Пациент входит по коду, заполняет ежедневные, еженедельные и ежемесячные анкеты, видит свой график,
-получает напоминания и общие советы по восстановлению. Языки: английский, литовский, русский.
+A mobile app for patients after rectal surgery. Flutter, iOS and Android.
+The patient signs in with a code, fills in daily, weekly and monthly questionnaires, sees his own chart,
+gets reminders and general recovery advice. Languages: English, Lithuanian, Russian.
 
-Данные уходят на сервер iLARS (отдельный закрытый репо). Веб-версия того же пути для пациента и портал врача —
-в другом закрытом репо. Общие документы проекта — в соседнем закрытом репо `ilars`. В облаке выбирай его вместе
-с этим, когда они нужны.
+The data goes to the iLARS server (a separate private repo). The web version of the same patient flow and the doctor
+portal are in another private repo. Project-wide docs live in the sibling private repo `ilars`. In the cloud, select it
+together with this repo when you need them.
 
-## Где что
+## Where things are
 
-- `frontend/` — само приложение (пакет `lars_app`). Все команды — из этой папки.
-  - `lib/main.dart` — вход. `lib/config.dart` — адрес сервера; задаётся через `--dart-define=API_BASE_URL=…`.
-  - `lib/screens/` — экраны: dashboard, questionnaires, recommendations, profile.
-  - `lib/services/` — API, уведомления, шаги (пакет `health`).
-  - `lib/l10n/` — тексты: `app_en.arb` (главный), `app_lt.arb`, `app_ru.arb`. Файлы `app_localizations*.dart`
-    генерируются.
-  - `lib/content/recommendations/` — тексты советов. `lib/theme/`, `lib/widgets/`.
-  - `test/` — тесты. `tool/store_captures_test.dart` — картинки для магазинов на вымышленных данных.
-  - `store/`, `play_store/` — материалы магазинов. `PLAY_STORE_PUBLISHING.md`, `APP_STORE_ROUTING.md`,
-    `LOCALIZATION_SETUP.md` — заметки.
-- `codemagic.yaml` — сборка iOS для App Store в Codemagic (облачная сборка). Запускается вручную, не от пуша.
-- В корне — старые заметки начала проекта (`api_spec.md`, `flow.md`, `instructions.md`, `backend_steps.md`,
-  `Dockerfile`). Они устарели; правда — в коде.
+- `frontend/` — the app itself (package `lars_app`). Run every command from this folder.
+  - `lib/main.dart` — entry point. `lib/config.dart` — the server address; set with `--dart-define=API_BASE_URL=…`.
+  - `lib/screens/` — screens: dashboard, questionnaires, recommendations, profile.
+  - `lib/services/` — API, notifications, steps (package `health`).
+  - `lib/l10n/` — texts: `app_en.arb` (the template), `app_lt.arb`, `app_ru.arb`. The `app_localizations*.dart` files
+    are generated.
+  - `lib/content/recommendations/` — advice texts. `lib/theme/`, `lib/widgets/`.
+  - `test/` — tests. `tool/store_captures_test.dart` — store pictures drawn with invented data.
+  - `store/`, `play_store/` — store material. `PLAY_STORE_PUBLISHING.md`, `APP_STORE_ROUTING.md`,
+    `LOCALIZATION_SETUP.md` — notes.
+- `codemagic.yaml` — the iOS App Store build in Codemagic (a cloud build service). Started by hand, not by a push.
+- The root holds old notes from the project's start (`api_spec.md`, `flow.md`, `instructions.md`, `backend_steps.md`,
+  `Dockerfile`). They are out of date; the code is the truth.
 
-## Как запустить и проверить
+## How to run and test
 
 ```sh
 cd frontend
 flutter pub get
-flutter gen-l10n       # после правки .arb: пересобрать app_localizations*.dart
+flutter gen-l10n       # after editing .arb files: regenerate app_localizations*.dart
 flutter analyze
 flutter test
-flutter test tool/store_captures_test.dart   # картинки магазинов
+flutter test tool/store_captures_test.dart   # store pictures
 ```
 
-- Flutter 3.38 или новее (Codemagic собирает на 3.41.2).
-- Новый текст — сначала в `app_en.arb`, потом в `app_lt.arb` и `app_ru.arb`.
-- Анимации проверяй без сборки iOS. Временный тест рисует кадры в один PNG: виджет в `RepaintBoundary`,
-  `tester.pump(шаг)`, кадр через `toImage` внутри `tester.runAsync`, сетка кадров, файл во временной папке.
-  Посмотри PNG, потом удали тест.
-- Фигуры упражнений двигаются, пока карточка открыта, поэтому `pumpAndSettle` не вернётся.
-  В тестах экранов — помощник `settle()` (12 шагов по 100 мс).
+- Flutter 3.38 or newer (Codemagic builds with 3.41.2).
+- A new text goes into `app_en.arb` first, then into `app_lt.arb` and `app_ru.arb`.
+- Check animations without an iOS build. A throwaway test draws the frames into one PNG: the widget inside a
+  `RepaintBoundary`, `tester.pump(step)`, each frame via `toImage` inside `tester.runAsync`, a grid of frames, one file
+  in a temporary folder. Look at the PNG, then delete the test.
+- The exercise figures move as long as their card is open, so `pumpAndSettle` never returns.
+  Screen tests use the `settle()` helper (12 steps of 100 ms).
 
-## Правила
+## Rules
 
-- `dart format` — только для файлов, которые ты создал. Старый код не в этом стиле: формат всей папки даёт шум
-  в чужих файлах. В старых файлах правь руками, в их стиле.
-- Проектные файлы iOS (схема Runner в Release, `SUPPORTED_PLATFORMS = iphoneos`) без спроса не менять.
-  Сборка для симулятора — во временной копии проекта, не в репо.
-- Каждая загрузка в магазин — новый номер сборки в `pubspec.yaml` (`version: x.y.z+N`).
-- Ключи подписи, `key.properties`, сертификаты — в git никогда.
-- Приложение не даёт личных медицинских советов. Одинаковые для всех советы — можно. Функцию, которая толкует баллы
-  конкретного пациента или говорит ему, что делать, не делай и не выпускай без явного решения владельца.
-  Спроси до начала работы.
-- Тесты и картинки — только на вымышленных данных.
-- Большая функция: план → общая основа → несколько исполнителей параллельно на разных файлах → независимая проверка →
-  владелец смотрит в симуляторе. Мелкое — делай сразу сам.
-- Git: одна задача = одна ветка = один PR. В `main` — после «да» владельца. Порядок в git — на тебе.
-- Файлы с « 2» или « 3» в имени — копии-дубли на Mac владельца. Не коммитить.
-- README, комментарии и сообщения коммитов — по-английски. Этот файл — по-русски по просьбе владельца.
-- Ничего платного: никаких новых облачных ресурсов, платных сервисов, подписок, регистраций.
+- `dart format` only on files you created. The existing code is not in that style: formatting a whole folder adds noise
+  to other files. In existing files, edit by hand in their style.
+- Do not change the iOS project files (the Runner scheme in Release, `SUPPORTED_PLATFORMS = iphoneos`) without asking.
+  A simulator build is made in a temporary copy of the project, not in the repo.
+- Every store upload needs a new build number in `pubspec.yaml` (`version: x.y.z+N`).
+- Signing keys, `key.properties` and certificates never go into git.
+- The app gives no personal medical advice. Advice that is the same for everyone is fine. A feature that interprets one
+  patient's scores or tells him what to do is not built or released without the owner's explicit decision. Ask before
+  starting.
+- Tests and pictures use fictional data only.
+- A big feature: plan → shared base → several builders in parallel on separate files → independent review → the owner
+  checks it in the simulator. Small things: just do them yourself.
+- Git: one task = one branch = one PR. Merge into `main` after the owner's "yes". Git hygiene is your job.
+- Files with " 2" or " 3" in the name are duplicate copies on the owner's Mac. Never commit them.
+- README, code comments and commit messages: English.
+- Nothing that costs money: no new cloud resources, paid services, subscriptions or sign-ups.
 
-Как писать код (кратко):
-- Сначала подумай. Назови допущения. Неясно — спроси. Есть путь проще — скажи.
-- Минимум кода под задачу. Без лишних функций, абстракций и «гибкости на будущее».
-- Точечные правки: каждая изменённая строка — из задачи. Соседний код и формат не трогай. Чужой мёртвый код — назови,
-  не удаляй.
-- Цель должна проверяться. Баг — сначала тест, который его ловит. Повторяй, пока проверка не пройдёт.
-- Экономить можно на механике (переводы, формулировки). На логике и проверке данных — никогда.
+How to code (short):
+- Think first. State your assumptions. If unclear, ask. If there is a simpler way, say so.
+- Minimum code for the task. No extra features, abstractions or "future flexibility".
+- Surgical changes: every changed line traces to the task. Do not touch nearby code or formatting. Mention others' dead
+  code, do not delete it.
+- The goal must be checkable. For a bug, first a test that catches it. Loop until the check passes.
+- Saving effort is fine on mechanical work (translations, wording). Never on logic or data checks.
 
-## В облаке
+## In the cloud
 
-Нельзя:
-- сборка iOS, Xcode и симулятор — нужен Mac;
-- установка на телефон владельца, подпись, загрузка в магазины, Codemagic;
-- сборка Android для магазина — ключ подписи только на Mac;
-- сервер с настоящими данными.
+Not available:
+- iOS builds, Xcode and the simulator — they need a Mac;
+- installing on the owner's phone, signing, store uploads, Codemagic;
+- the Android store build — the signing key is only on the Mac;
+- a server with real data.
 
-Можно:
-- править код в ветке;
-- `flutter analyze`, `flutter test`, картинки магазинов и проверку анимаций через PNG — если в среде есть Flutter;
-- открыть PR и написать в нём, что владельцу проверить на телефоне.
+Available:
+- changing code on a branch;
+- `flutter analyze`, `flutter test`, store pictures and animation checks through PNG — if the environment has Flutter;
+- opening a PR that says what the owner should check on his phone.
 
-## Как говорить с владельцем
+## How to talk to the owner
 
-Эти правила действуют и в облаке: личные настройки владельца с его Mac туда не попадают.
+These rules apply in the cloud too: the owner's personal settings on his Mac do not reach it.
 
-- Пиши по-русски, простыми словами. Коротко — значит мало слов, а не редкие слова.
-- Сначала ответ, потом подробности. Короткие фразы.
-- Термин — только если он добавляет точности. При первом упоминании — объяснение в одну строку.
-- Не строй объяснение на жаргоне.
-- Объясняешь — так: что это (1–2 строки) → примеры из его работы → что делать.
+- Reply to the owner in Russian, in plain everyday words. Short means few words, not rare words.
+- Answer first, details after. Short sentences.
+- Use a technical term only when it adds precision, with a one-line plain explanation on first use.
+- Never build an explanation on jargon.
+- When explaining: what it is (1–2 lines) → examples from his own work → what to do.
