@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../services/phone_date.dart';
 import '../../theme/apple_style.dart';
 import '../questionnaires/daily_questionnaire_screen.dart';
 import '../questionnaires/eq5d5l_questionnaire_screen.dart';
@@ -31,7 +35,8 @@ class DashboardScreen extends StatefulWidget {
 
 /// Public state — exposed so `main.dart` can call [refreshAllData] through a
 /// `GlobalKey<DashboardScreenState>`.
-class DashboardScreenState extends State<DashboardScreen> {
+class DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
   // "daily", "weekly", "monthly", "eq5d5l", or null
   String? _nextQuestionnaireType;
   bool _isTodayFilled = false;
@@ -47,93 +52,117 @@ class DashboardScreenState extends State<DashboardScreen> {
   final GlobalKey<StatisticsSectionState> _statisticsKey =
       GlobalKey<StatisticsSectionState>();
 
-  bool _isLoadingQuestionnaireInProgress = false;
+  // Each load gets a number; only the newest one may change the screen.
+  int _loadNumber = 0;
+
+  // Whose card is on screen, and of which day. The day is null when there is
+  // no card to keep: nothing loaded yet, logged out, or an error.
   String? _lastKnownPatientCode;
+  String? _loadedDate;
+
+  Timer? _midnight;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadNextQuestionnaire();
-    _loadInitialPatientCode();
   }
 
-  Future<void> _loadInitialPatientCode() async {
-    final api = ApiService();
-    _lastKnownPatientCode = await api.getPatientCode();
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() => Future.wait([
+        _loadNextQuestionnaire(),
+        _statisticsKey.currentState?.refresh() ?? Future.value(),
+      ]);
 
   Future<void> refreshAllData() async {
-    // Reset loading flag to allow a new request.
-    _isLoadingQuestionnaireInProgress = false;
-    // Refresh questionnaire and statistics in parallel.
-    await Future.wait([
-      _loadNextQuestionnaire(),
-      _statisticsKey.currentState?.refresh() ?? Future.value(),
-    ]);
-    final api = ApiService();
-    _lastKnownPatientCode = await api.getPatientCode();
-
-    widget.onPatientCodeChanged?.call();
+    await _refresh();
+    if (mounted) widget.onPatientCodeChanged?.call();
   }
 
+  /// Asks the server what is due today. A card of the same patient and the same
+  /// day stays on screen meanwhile, and also if the refresh fails.
   Future<void> _loadNextQuestionnaire() async {
-    if (_isLoadingQuestionnaireInProgress) return;
+    final number = ++_loadNumber;
+    // The day may change while the app stays open.
+    _midnight?.cancel();
+    _midnight = Timer(untilPhoneMidnight(), _refresh);
 
-    setState(() {
-      _isLoadingQuestionnaire = true;
-      _errorMessage = null;
-      _isLoadingQuestionnaireInProgress = true;
-    });
-
+    var keepCard = false;
     try {
       final api = ApiService();
+      final date = phoneDate();
       final patientCode = await api.getPatientCode();
+      if (!mounted || number != _loadNumber) return;
 
       if (patientCode == null || patientCode.isEmpty) {
         setState(() {
           _nextQuestionnaireType = null;
           _isTodayFilled = false;
+          _todayFilledType = null;
           _isLoadingQuestionnaire = false;
           _errorMessage = 'patient_code_not_set';
+          _loadedDate = null;
         });
         return;
       }
 
-      final response = await api.getNextQuestionnaire(patientCode: patientCode);
-
-      if (response['status'] == 'ok') {
+      keepCard = _loadedDate == date && _lastKnownPatientCode == patientCode;
+      _lastKnownPatientCode = patientCode;
+      if (!keepCard) {
         setState(() {
-          _nextQuestionnaireType = response['questionnaire_type'];
-          _isTodayFilled = response['is_today_filled'] ?? false;
-          _todayFilledType = response['today_filled_type'] as String?;
-          _questionnaireReason = response['reason'];
-          _isLoadingQuestionnaire = false;
-          _isLoadingQuestionnaireInProgress = false;
-        });
-      } else {
-        setState(() {
-          _nextQuestionnaireType = null;
-          _isTodayFilled = false;
-          _todayFilledType = null;
-          _isLoadingQuestionnaire = false;
-          _errorMessage = 'failed_to_load';
-          _isLoadingQuestionnaireInProgress = false;
+          _isLoadingQuestionnaire = true;
+          _errorMessage = null;
+          _loadedDate = null;
         });
       }
-    } catch (e) {
+
+      final response = await api.getNextQuestionnaire(patientCode: patientCode);
+      if (!mounted || number != _loadNumber) return;
+      if (response['status'] != 'ok') {
+        throw const ApiException(ApiErrorKind.server);
+      }
       setState(() {
+        _nextQuestionnaireType = response['questionnaire_type'];
+        _isTodayFilled = response['is_today_filled'] ?? false;
+        _todayFilledType = response['today_filled_type'] as String?;
+        _questionnaireReason = response['reason'];
+        _isLoadingQuestionnaire = false;
+        _loadedDate = date;
+      });
+    } catch (e) {
+      if (!mounted || number != _loadNumber) return;
+      setState(() {
+        _isLoadingQuestionnaire = false;
+        if (keepCard) return;
         _nextQuestionnaireType = null;
         _isTodayFilled = false;
         _todayFilledType = null;
-        _isLoadingQuestionnaire = false;
-        _errorMessage = 'error_prefix:${e.toString()}';
-        _isLoadingQuestionnaireInProgress = false;
+        _errorMessage = apiErrorText(AppLocalizations.of(context)!, e);
       });
     }
   }
 
+  /// A card left from yesterday must not open a questionnaire: it reloads.
+  bool _isCardOfToday() {
+    if (_loadedDate == phoneDate()) return true;
+    _refresh();
+    return false;
+  }
+
   void _openNextQuestionnaire(BuildContext context) async {
-    if (_nextQuestionnaireType == null) return;
+    if (_nextQuestionnaireType == null || !_isCardOfToday()) return;
     await _openQuestionnaire(context, _nextQuestionnaireType!,
         initialData: null);
   }
@@ -142,25 +171,36 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// form pre-filled from the server so they can correct a mistake.
   Future<void> _editTodayQuestionnaire(BuildContext context) async {
     final type = _todayFilledType;
-    if (type == null) return;
+    if (type == null || !_isCardOfToday()) return;
 
-    final l10n = AppLocalizations.of(context)!;
-    final api = ApiService();
-    final code = await api.getPatientCode();
-    if (code == null || code.isEmpty) return;
+    // The card shows its spinner instead of the button until the form opens.
+    final number = ++_loadNumber;
+    setState(() => _isLoadingQuestionnaire = true);
 
     Map<String, dynamic>? initialData;
+    Object problem = const ApiException(ApiErrorKind.server);
     try {
-      initialData = await api.getTodayEntry(patientCode: code, type: type);
+      initialData = await ApiService()
+          .getTodayEntry(patientCode: _lastKnownPatientCode!, type: type);
     } catch (e) {
-      if (!context.mounted) return;
+      problem = e;
+    }
+
+    if (!context.mounted || number != _loadNumber) return;
+    setState(() => _isLoadingQuestionnaire = false);
+
+    if (initialData == null) {
+      // Not an empty form: sending it would replace the saved answers.
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error(e.toString()))),
+        SnackBar(
+          content: Text(l10n.todaysAnswersNotOpened(apiErrorText(l10n, problem))),
+        ),
       );
+      _refresh();
       return;
     }
 
-    if (!context.mounted) return;
     await _openQuestionnaire(context, type, initialData: initialData);
   }
 
@@ -192,15 +232,23 @@ class DashboardScreenState extends State<DashboardScreen> {
       MaterialPageRoute(builder: (context) => screen),
     );
 
-    // Only reload if the questionnaire was actually submitted (result == true).
+    if (!mounted) return;
     if (result == true) {
-      await _loadNextQuestionnaire();
+      // The server has the answers: say so without waiting for the refresh.
+      setState(() {
+        _nextQuestionnaireType = null;
+        _isTodayFilled = true;
+        _todayFilledType = type;
+        _loadedDate = phoneDate();
+      });
+      widget.onQuestionnaireSubmitted?.call();
       // Weekly (LARS) submissions move the chart, so refresh statistics too.
       if (type == 'weekly') {
         _statisticsKey.currentState?.refresh();
       }
-      widget.onQuestionnaireSubmitted?.call();
     }
+    // Also after leaving the form: it may have been left while sending.
+    await _loadNextQuestionnaire();
   }
 
   String _questionnaireNameFor(BuildContext context, String? type) {
