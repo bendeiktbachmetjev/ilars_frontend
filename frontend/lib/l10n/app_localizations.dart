@@ -232,12 +232,6 @@ abstract class AppLocalizations {
   /// **'Please answer all questions'**
   String get answerAllQuestions;
 
-  /// Error message when questionnaire info fails to load
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load questionnaire info'**
-  String get failedToLoadQuestionnaireInfo;
-
   /// Retry button label
   ///
   /// In en, this message translates to:
@@ -331,7 +325,7 @@ abstract class AppLocalizations {
   /// Urgent label
   ///
   /// In en, this message translates to:
-  /// **'Urgent'**
+  /// **'Urgent need to defecate?'**
   String get urgent;
 
   /// Night stools label
@@ -429,18 +423,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitted successfully'**
   String get submittedSuccessfully;
-
-  /// Error message when submission fails
-  ///
-  /// In en, this message translates to:
-  /// **'Submit failed: {statusCode}'**
-  String submitFailed(int statusCode);
-
-  /// Generic error message
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String error(String error);
 
   /// Weekly questionnaire screen title
   ///
@@ -597,6 +579,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'very satisfied'**
   String get scaleVerySatisfied;
+
+  /// Low end of the 0-10 scales of the daily questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get scaleNone;
+
+  /// High end of the 0-10 scales of the daily questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'worst'**
+  String get scaleWorst;
 
   /// EQ-5D-5L questionnaire screen title
   ///
@@ -795,12 +789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No patient code set'**
   String get noPatientCodeSet;
-
-  /// Error message when LARS data fetch fails
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to fetch LARS data: {error}'**
-  String failedToFetchLarsData(String error);
 
   /// Vegetables food item name
   ///
@@ -1263,6 +1251,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet'**
   String get recKegelDialogNo;
+
+  /// The phone could not reach the server in time
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the internet and try again.'**
+  String get errorNoConnection;
+
+  /// Any problem on the server side
+  ///
+  /// In en, this message translates to:
+  /// **'The server is not responding. Please try again later.'**
+  String get errorServer;
+
+  /// The server asks to slow down
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get errorTooManyRequests;
+
+  /// The server does not know the patient code
+  ///
+  /// In en, this message translates to:
+  /// **'This patient code was not found. Check it or ask your doctor.'**
+  String get errorCodeNotFound;
+
+  /// Log in or save with an empty code field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your patient code'**
+  String get enterPatientCodeFirst;
+
+  /// Log in without the required tick
+  ///
+  /// In en, this message translates to:
+  /// **'To log in, agree to the Terms of Use and Privacy Policy'**
+  String get acceptTermsToLogIn;
+
+  /// Submitting failed; the answers are still in the form. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers were not sent. {reason}'**
+  String answersNotSent(String reason);
+
+  /// The saved answers could not be loaded for editing. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s answers could not be opened. {reason}'**
+  String todaysAnswersNotOpened(String reason);
+
+  /// Subscribe with an empty email field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get enterEmailFirst;
+
+  /// Dialog before the phone asks for the step data: title
+  ///
+  /// In en, this message translates to:
+  /// **'Health Data Access'**
+  String get healthDialogTitle;
+
+  /// Dialog before the phone asks for the step data: what is read, why and who sees it
+  ///
+  /// In en, this message translates to:
+  /// **'iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'**
+  String healthDialogBody(String source);
+
+  /// Dialog before the phone asks for the step data: the only button
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand'**
+  String get healthDialogOk;
 }
 
 class _AppLocalizationsDelegate

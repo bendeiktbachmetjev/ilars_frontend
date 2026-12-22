@@ -16,6 +16,7 @@ class QuestionnaireScaffold extends StatelessWidget {
     this.note,
     required this.children,
     required this.onSubmit,
+    required this.submitting,
   });
 
   final String title;
@@ -24,6 +25,9 @@ class QuestionnaireScaffold extends StatelessWidget {
   /// Usually [FormCard]s; they get even gaps between them.
   final List<Widget> children;
   final VoidCallback onSubmit;
+
+  /// The answers are on their way to the server.
+  final bool submitting;
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +42,14 @@ class QuestionnaireScaffold extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           child: ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [if (note != null) _Note(note!), ...children],
+            // An answer changed now would be lost: the old ones are being sent.
+            child: AbsorbPointer(
+              absorbing: submitting,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [if (note != null) _Note(note!), ...children],
+              ),
             ),
           ),
         ),
@@ -62,6 +70,7 @@ class QuestionnaireScaffold extends StatelessWidget {
                 label: AppLocalizations.of(context)!.submit,
                 onPressed: onSubmit,
                 style: PillButtonStyle.primary,
+                busy: submitting,
               ),
             ),
           ),

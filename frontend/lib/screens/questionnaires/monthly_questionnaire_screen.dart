@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../services/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/form/answer_fields.dart';
 import '../../widgets/form/questionnaire_scaffold.dart';
+import 'send_answers.dart';
 
 class MonthlyQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -26,6 +26,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
   int? control;
   int? satisfaction;
   bool showMissing = false;
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -43,6 +44,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
   }
 
   Future<void> _submit() async {
+    if (_submitting) return;
     if (avoidTravel == null ||
         avoidSocial == null ||
         embarrassed == null ||
@@ -57,16 +59,6 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
       );
       return;
     }
-    final api = ApiService();
-    final code = await api.getPatientCode();
-    if (code == null || code.isEmpty) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-      );
-      return;
-    }
-
     final overall = ((control! + satisfaction!) / 2).round();
     final raw = {
       'avoid_travel': avoidTravel,
@@ -78,31 +70,17 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
       'satisfaction': satisfaction,
     };
 
-    try {
-      final resp = await api.sendMonthly(
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendMonthly(
         patientCode: code,
         qolScore: overall,
         rawData: raw,
-      );
-      if (resp.statusCode >= 200 && resp.statusCode < 300) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-        );
-        // Return true to indicate successful submission, so dashboard can refresh chart
-        Navigator.of(context).pop(true);
-      } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-      );
-    }
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
   }
 
   @override
@@ -137,6 +115,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
     return QuestionnaireScaffold(
       title: l10n.monthlyQualityOfLife,
       onSubmit: _submit,
+      submitting: _submitting,
       children: [
         rating(l10n.avoidTraveling, avoidTravel, (v) => avoidTravel = v),
         rating(l10n.avoidSocialActivities, avoidSocial, (v) => avoidSocial = v),

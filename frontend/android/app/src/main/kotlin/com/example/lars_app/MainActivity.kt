@@ -1,5 +1,7 @@
 package com.example.lars_app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// Not FlutterActivity: the health plugin can only ask for the Health Connect
+// permission from a FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

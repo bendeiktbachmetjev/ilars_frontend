@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/api_error.dart';
 import '../../../services/api_service.dart';
 import '../../../theme/apple_style.dart';
 import '../../../widgets/fitted_text.dart';
@@ -7,9 +8,6 @@ import '../../../widgets/screen_headline.dart';
 import 'pill_button.dart';
 
 /// Login form embedded on the dashboard when no patient code is stored yet.
-///
-/// Logic is intentionally kept 1:1 with the original implementation — only
-/// the visual shell has changed.
 class InlineLoginForm extends StatefulWidget {
   const InlineLoginForm({super.key, required this.onLoginSuccess});
 
@@ -27,18 +25,25 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
   bool _agreedToPromos = false;
   bool _isSubmitting = false;
 
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit(AppLocalizations l10n) async {
     final code = _codeController.text.trim();
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error('Please enter a patient code'))),
+        SnackBar(content: Text(l10n.enterPatientCodeFirst)),
       );
       return;
     }
 
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error(l10n.agreeToTerms))),
+        SnackBar(content: Text(l10n.acceptTermsToLogIn)),
       );
       return;
     }
@@ -56,9 +61,7 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(validateResponse['detail'] != null
-                ? l10n.error(validateResponse['detail'])
-                : l10n.error('Invalid patient code')),
+            content: Text(l10n.errorCodeNotFound),
             backgroundColor: Colors.red[700],
           ),
         );
@@ -68,13 +71,22 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         return;
       }
 
-      // 2. Update the profile with email and consents
-      final email = _emailController.text.trim();
+      // 2. Update the profile with email and consents. The server replaces all
+      // of them, and an empty optional field is no wish to delete anything:
+      // without a new email the stored one and its consent stay. To withdraw
+      // them the patient unsubscribes in the profile.
+      String? email = _emailController.text.trim();
+      var agreedToPromos = _agreedToPromos;
+      if (email.isEmpty) {
+        final stored = await api.getPatientProfile(patientCode: code);
+        email = stored['email'] as String?;
+        agreedToPromos = agreedToPromos || stored['agreed_to_promos'] == true;
+      }
       await api.updatePatientProfile(
         patientCode: code,
-        email: email.isEmpty ? null : email,
+        email: email,
         agreedToTerms: _agreedToTerms,
-        agreedToPromos: _agreedToPromos,
+        agreedToPromos: agreedToPromos,
       );
 
       // 3. Save the code locally
@@ -86,7 +98,7 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.error(e.toString())),
+          content: Text(apiErrorText(l10n, e)),
           backgroundColor: Colors.red[700],
         ),
       );
@@ -106,26 +118,17 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         ScreenHeadline(l10n.enterYourCode),
         const SizedBox(height: 20),
         Container(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
           decoration: AppleStyle.cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                controller: _codeController,
-                decoration: AppleStyle.appleInputDecoration(
-                  l10n.enterYourCode,
-                  label: l10n.patientCode,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _emailController,
+              _field(l10n.patientCode, _codeController),
+              const SizedBox(height: 14),
+              _field(
+                l10n.emailOptional,
+                _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: AppleStyle.appleInputDecoration(
-                  l10n.emailOptional,
-                  label: l10n.emailOptional,
-                ),
               ),
               const SizedBox(height: 10),
               _consent(
@@ -144,20 +147,33 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         const SizedBox(height: 20),
         PillButton(
           label: l10n.logIn,
-          onPressed: _isSubmitting ? () {} : () => _submit(l10n),
+          onPressed: () => _submit(l10n),
           style: PillButtonStyle.primary,
+          busy: _isSubmitting,
         ),
-        if (_isSubmitting) ...[
-          const SizedBox(height: 12),
-          const Center(
-            child: SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+      ],
+    );
+  }
+
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+  }) {
+    // Merged, so that a screen reader names the field.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          FittedText(label, style: AppleStyle.label.copyWith(fontSize: 15)),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            decoration: AppleStyle.appleInputDecoration(),
           ),
         ],
-      ],
+      ),
     );
   }
 

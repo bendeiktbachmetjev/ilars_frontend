@@ -77,10 +77,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get answerAllQuestions => 'Prašome atsakyti į visus klausimus';
 
   @override
-  String get failedToLoadQuestionnaireInfo =>
-      'Nepavyko įkelti klausimyno informacijos';
-
-  @override
   String get retry => 'Bandyti dar kartą';
 
   @override
@@ -89,7 +85,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
-      'Užbaikite daugiau savaitinių klausimynų, kad pamatytumėte LARS rodyklio tendencijas';
+      'Užbaikite daugiau savaitinių klausimynų, kad pamatytumėte LARS rodiklio tendencijas';
 
   @override
   String get ilarsPatient => 'iLARS pacientas';
@@ -181,21 +177,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get submittedSuccessfully => 'Pateikta sėkmingai';
 
   @override
-  String submitFailed(int statusCode) {
-    return 'Pateikimas nepavyko: $statusCode';
-  }
-
-  @override
-  String error(String error) {
-    return 'Klaida: $error';
-  }
-
-  @override
   String get larsScoreQuestionnaire => 'LARS balo klausimynas';
 
   @override
   String get flatusControlQuestion =>
-      'Ar kada nors yra buvę, kad negalėjote kontroliuoti dujų susikaupimą (pagadinti orą )?';
+      'Ar kada nors yra buvę, kad negalėjote kontroliuoti dujų susikaupimą (pagadinti orą)?';
 
   @override
   String get liquidStoolLeakageQuestion =>
@@ -230,7 +216,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String timesPerDay(String min, String max) {
-    return '$min-$max kartai per dieną (24 valandos)';
+    return '$min-$max kartus per dieną (24 valandos)';
   }
 
   @override
@@ -246,17 +232,18 @@ class AppLocalizationsLt extends AppLocalizations {
   String get avoidSocialActivities => 'Aš vengiu socialinių veiklų';
 
   @override
-  String get feelEmbarrassed => 'Aš jaučiuosi gėdingai dėl savo būklės';
+  String get feelEmbarrassed => 'Man gėda dėl savo būklės';
 
   @override
   String get worryOthersNotice => 'Aš bijau, kad kiti pastebės mano simptomus';
 
   @override
-  String get feelDepressed => 'Aš jaučiuosi prislėgtas dėl žarnyno funkcijos';
+  String get feelDepressed =>
+      'Aš jaučiuosi prislėgtas (-a) dėl žarnyno funkcijos';
 
   @override
   String get feelInControl =>
-      'Aš jaučiuosi, kad kontroliuoju savo žarnyno simptomus';
+      'Aš jaučiu, kad kontroliuoju savo žarnyno simptomus';
 
   @override
   String get overallSatisfaction => 'Bendras pasitenkinimas žarnyno funkcija';
@@ -271,19 +258,25 @@ class AppLocalizationsLt extends AppLocalizations {
   String get scaleCompletely => 'visiškai';
 
   @override
-  String get scaleVeryDissatisfied => 'labai nepatenkintas';
+  String get scaleVeryDissatisfied => 'labai nepatenkintas (-a)';
 
   @override
-  String get scaleVerySatisfied => 'labai patenkintas';
+  String get scaleVerySatisfied => 'labai patenkintas (-a)';
+
+  @override
+  String get scaleNone => 'nėra';
+
+  @override
+  String get scaleWorst => 'blogiausia';
 
   @override
   String get eq5d5lQuestionnaire => 'EQ-5D-5L klausimynas';
 
   @override
-  String get mobility => '1. JUDĖJIMAS';
+  String get mobility => 'JUDĖJIMAS';
 
   @override
-  String get selfCare => '2. SAVĘS PRIEŽIŪRA';
+  String get selfCare => 'SAVĘS PRIEŽIŪRA';
 
   @override
   String get usualActivities => 'ĮPRASTA VEIKLA';
@@ -293,7 +286,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'ĮPRASTA VEIKLA\n(pvz., darbas, mokslas, namų ruoša, šeimos ar laisvalaikio veiklos)';
 
   @override
-  String get painDiscomfort => 'SKAUSMAS / DISKOMFORAS';
+  String get painDiscomfort => 'SKAUSMAS / DISKOMFORTAS';
 
   @override
   String get anxietyDepression => 'NERIMAS / DEPRESIJA';
@@ -393,11 +386,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noPatientCodeSet => 'Paciento kodas nenustatytas';
 
   @override
-  String failedToFetchLarsData(String error) {
-    return 'Nepavyko gauti LARS duomenų: $error';
-  }
-
-  @override
   String get foodVegetablesAllTypes => 'Daržovės (visų tipų)';
 
   @override
@@ -408,20 +396,21 @@ class AppLocalizationsLt extends AppLocalizations {
   String get foodRootVegetables => 'Šakninės daržovės';
 
   @override
-  String get foodRootVegetablesExamples => 'Bulvės su žievele, morkos, šakniai';
+  String get foodRootVegetablesExamples =>
+      'Bulvės su žievele, morkos, pastarnokai, gumbiniai salierai';
 
   @override
-  String get foodWholeGrains => 'Pilno grūdo produktai';
+  String get foodWholeGrains => 'Viso grūdo produktai';
 
   @override
   String get foodWholeGrainsExamples =>
       'Avižiniai dribsniai, grikiai, rudieji ryžiai, bolivinės balandos';
 
   @override
-  String get foodWholeGrainBread => 'Pilno grūdo duona';
+  String get foodWholeGrainBread => 'Viso grūdo duona';
 
   @override
-  String get foodWholeGrainBreadExamples => 'Juoda duona, pilno grūdo duona';
+  String get foodWholeGrainBreadExamples => 'Juoda duona, viso grūdo duona';
 
   @override
   String get foodNutsAndSeeds => 'Riešutai ir sėklos';
@@ -441,7 +430,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get foodFruitsWithSkinExamples =>
-      'Obuoliai, kriaušės, slyvos, abrikosai (jei valgoma žievė)';
+      'Obuoliai, kriaušės, slyvos, abrikosai (jei valgoma su žievele)';
 
   @override
   String get foodBerriesAny => 'Uogos (bet kokios)';
@@ -451,16 +440,17 @@ class AppLocalizationsLt extends AppLocalizations {
       'Avietės, braškės, mėlynės, serbentai, gervuogės';
 
   @override
-  String get foodSoftFruitsWithoutSkin => 'Minkšti vaisiai be žievės';
+  String get foodSoftFruitsWithoutSkin => 'Minkšti vaisiai be žievelės';
 
   @override
-  String get foodSoftFruitsExamples => 'Bananos, melionas, arbūzas, mangas';
+  String get foodSoftFruitsExamples => 'Bananai, melionas, arbūzas, mangas';
 
   @override
-  String get foodMuesliAndBranCereals => 'Mišrainės ir dribsniai';
+  String get foodMuesliAndBranCereals => 'Miusliai ir sėlenų dribsniai';
 
   @override
-  String get foodMuesliExamples => 'Cukraus neturintys dribsniai, granola';
+  String get foodMuesliExamples =>
+      'Miusliai be cukraus, sėlenų dribsniai, granola';
 
   @override
   String get drinkWater => 'Vanduo';
@@ -499,7 +489,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get drinkJuicesExamples =>
-      'Apelsinų sultys, obuolių sultys, vynuogių sultys, smoothies';
+      'Apelsinų sultys, obuolių sultys, vynuogių sultys, glotnučiai';
 
   @override
   String get drinkDairyDrinks => 'Pieno gėrimai';
@@ -518,16 +508,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get unitServings => 'porcijos';
 
   @override
-  String get unitSlices => 'riekeliai';
+  String get unitSlices => 'riekės';
 
   @override
-  String get unitHandfuls => 'kaušeliai';
+  String get unitHandfuls => 'saujos';
 
   @override
   String get unitPieces => 'vnt';
 
   @override
-  String get unitGlasses => 'inės';
+  String get unitGlasses => 'stiklinės';
 
   @override
   String get unitCups => 'puodeliai';
@@ -645,4 +635,50 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get recKegelDialogNo => 'Dar ne';
+
+  @override
+  String get errorNoConnection =>
+      'Nėra ryšio. Patikrinkite internetą ir bandykite dar kartą.';
+
+  @override
+  String get errorServer => 'Serveris šiuo metu neatsako. Bandykite vėliau.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Per daug bandymų. Palaukite minutę ir bandykite dar kartą.';
+
+  @override
+  String get errorCodeNotFound =>
+      'Toks paciento kodas nerastas. Patikrinkite jį arba kreipkitės į gydytoją.';
+
+  @override
+  String get enterPatientCodeFirst => 'Įveskite paciento kodą';
+
+  @override
+  String get acceptTermsToLogIn =>
+      'Norėdami prisijungti, sutikite su Naudojimosi sąlygomis ir Privatumo politika';
+
+  @override
+  String answersNotSent(String reason) {
+    return 'Atsakymai neišsiųsti. $reason';
+  }
+
+  @override
+  String todaysAnswersNotOpened(String reason) {
+    return 'Nepavyko atidaryti šiandienos atsakymų. $reason';
+  }
+
+  @override
+  String get enterEmailFirst => 'Įveskite el. pašto adresą';
+
+  @override
+  String get healthDialogTitle => 'Prieiga prie sveikatos duomenų';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS kasdien nuskaito jūsų žingsnių skaičių iš „$source“. Šie duomenys rodomi pagrindiniame ekrane šalia jūsų LARS balų ir perduodami jūsų gydytojui, kad jis galėtų geriau stebėti jūsų sveikimą ir sveikatą.';
+  }
+
+  @override
+  String get healthDialogOk => 'Supratau';
 }

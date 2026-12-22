@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
@@ -16,13 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_brand.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize notification service
-  final notificationService = NotificationService();
-  await notificationService.initialize();
-  
+void main() {
   runApp(const MyApp());
 }
 
@@ -66,7 +61,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   late final List<Widget> _screens = [
     DashboardScreen(
       key: _dashboardKey,
-      onQuestionnaireSubmitted: () => _scheduleNotification(),
+      onQuestionnaireSubmitted: () =>
+          _updateRemindersAndSteps(submitted: true),
       onPatientCodeChanged: _refreshProfile,
     ),
     RecommendationsScreen(key: _recommendationsKey),
@@ -79,40 +75,71 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   // Method to refresh dashboard when patient code changes
   void _refreshDashboard() {
     _dashboardKey.currentState?.refreshAllData();
-    _checkAndShowHealthDisclosure();
+    _updateRemindersAndSteps();
   }
 
   void _refreshProfile() {
     _profileKey.currentState?.loadProfile();
+    _updateRemindersAndSteps();
   }
 
+  /// The phone's question about notifications, asked once per app start.
+  Future<void>? _notificationPermission;
+
+  /// Reminders and steps work only with a patient code. Called at the start, on
+  /// every return to the app, and after a login, code change, logout or a
+  /// [submitted] questionnaire.
+  Future<void> _updateRemindersAndSteps({bool submitted = false}) async {
+    final patientCode = await ApiService().getPatientCode();
+    if (patientCode == null || patientCode.isEmpty) {
+      await NotificationService().cancelReminders();
+      return;
+    }
+    // Two questions of the phone must not open at once: notifications first,
+    // then steps.
+    await (_notificationPermission ??=
+        NotificationService().requestPermission());
+    if (!mounted) return;
+    _planReminders(patientCode, submitted: submitted);
+    await _checkAndShowHealthDisclosure();
+  }
+
+  bool _healthDialogOpen = false;
+
+  /// Before the first sync: what is read, why and who sees it. Only for a
+  /// signed-in patient; see [_updateRemindersAndSteps].
   Future<void> _checkAndShowHealthDisclosure() async {
     final prefs = await SharedPreferences.getInstance();
     final hasSeen = prefs.getBool('has_seen_health_disclosure') ?? false;
     
     if (!hasSeen) {
-      if (!mounted) return;
+      if (!mounted || _healthDialogOpen) return;
+      _healthDialogOpen = true;
+
+      final l10n = AppLocalizations.of(context)!;
+      final source = defaultTargetPlatform == TargetPlatform.iOS
+          ? 'Apple Health'
+          : 'Health Connect';
       
       await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Health Data Access'),
-          content: const Text(
-            'iLARS collects your daily Steps data from Health Connect. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'
-          ),
+          title: Text(l10n.healthDialogTitle),
+          content: Text(l10n.healthDialogBody(source)),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('I Understand'),
+              child: Text(l10n.healthDialogOk),
             ),
           ],
         ),
       );
       
       await prefs.setBool('has_seen_health_disclosure', true);
+      _healthDialogOpen = false;
     }
     
     // ignore: unawaited_futures
@@ -123,10 +150,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Initial check on load
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndShowHealthDisclosure();
-    });
   }
 
   @override
@@ -138,15 +161,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _scheduleNotification();
-      _checkAndShowHealthDisclosure();
+      _updateRemindersAndSteps();
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _scheduleNotification();
+    // At the start, and when the language changes: the plan holds the texts
+    _updateRemindersAndSteps();
   }
 
   void _onItemTapped(int index) {
@@ -158,32 +181,34 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     });
   }
 
-  /// Only remind if backend says there is a questionnaire due today and not yet filled.
-  /// Works the same whether user fills from app or browser.
-  Future<bool> _shouldRemindToday() async {
-    final api = ApiService();
-    final patientCode = await api.getPatientCode();
-    if (patientCode == null || patientCode.isEmpty) return false;
+  /// Whether nothing is left to fill today, as the backend says. Works the same
+  /// whether user fills from app or browser. Null if the backend can't tell.
+  Future<bool?> _isTodayDone(String patientCode) async {
     try {
-      final response = await api.getNextQuestionnaire(patientCode: patientCode);
-      if (response['status'] != 'ok') return false;
-      final questionnaireType = response['questionnaire_type'];
-      final isTodayFilled = response['is_today_filled'] as bool? ?? false;
-      return questionnaireType != null && !isTodayFilled;
+      final response =
+          await ApiService().getNextQuestionnaire(patientCode: patientCode);
+      if (response['status'] != 'ok') return null;
+      return response['questionnaire_type'] == null ||
+          response['is_today_filled'] == true;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
-  Future<void> _scheduleNotification() async {
+  Future<void> _planReminders(
+    String patientCode, {
+    required bool submitted,
+  }) async {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return;
 
-    final notificationService = NotificationService();
-    await notificationService.scheduleDailyNotification(
+    // After a submit today is done, even if the backend can't be asked
+    final todayDone = _isTodayDone(patientCode)
+        .then((done) => done ?? (submitted ? true : null));
+    await NotificationService().planReminders(
       title: l10n.notificationTitle,
       body: l10n.notificationBody,
-      shouldRemind: _shouldRemindToday(),
+      todayDone: todayDone,
     );
   }
 

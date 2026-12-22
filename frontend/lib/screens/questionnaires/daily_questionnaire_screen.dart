@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../widgets/bristol_scale_selector.dart';
-import '../../services/api_service.dart';
 import '../../widgets/food_consumption_selector.dart';
 import '../../widgets/drink_consumption_selector.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/form/answer_fields.dart';
 import '../../widgets/form/questionnaire_scaffold.dart';
+import 'send_answers.dart';
 
 class DailyQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -33,6 +33,7 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
   int? activityInterfere;
   int? bristolScale; // optional: stays null (saved as empty) if skipped
   bool showMissing = false;
+  bool _submitting = false;
   
   // Variables for food and drink consumption
   Map<String, int> consumedFoodItems = {};
@@ -95,6 +96,7 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
   }
 
   Future<void> _submit() async {
+    if (_submitting) return;
     if (urgency == null ||
         nightStools == null ||
         leakage == null ||
@@ -109,16 +111,6 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
       );
       return;
     }
-    final api = ApiService();
-    final code = await api.getPatientCode();
-    if (code == null || code.isEmpty) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-      );
-      return;
-    }
-
     final raw = {
       'stool_count': stoolCount,
       'pads_used': padsUsed,
@@ -131,33 +123,19 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
       'activity_interfere': activityInterfere,
     };
 
-    try {
-      final resp = await api.sendDaily(
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendDaily(
         patientCode: code,
         bristolScale: bristolScale,
         foodConsumption: consumedFoodItems,
         drinkConsumption: consumedDrinkItems,
         rawData: raw,
-      );
-      if (resp.statusCode >= 200 && resp.statusCode < 300) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-        );
-        // Return true to indicate successful submission, so dashboard can refresh chart
-        Navigator.of(context).pop(true);
-      } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-      );
-    }
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
   }
 
   @override
@@ -170,6 +148,7 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
       title: l10n.dailySymptoms,
       note: l10n.dailyWarning,
       onSubmit: _submit,
+      submitting: _submitting,
       children: [
         FormCard(
           children: [
@@ -243,6 +222,8 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(bloating),
               value: bloating,
               max: 10,
+              lowEnd: l10n.scaleNone,
+              highEnd: l10n.scaleWorst,
               onChanged: (v) => setState(() => bloating = v),
             ),
             SliderQuestion(
@@ -250,6 +231,8 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(impactScore),
               value: impactScore,
               max: 10,
+              lowEnd: l10n.scaleNone,
+              highEnd: l10n.scaleWorst,
               onChanged: (v) => setState(() => impactScore = v),
             ),
             SliderQuestion(
@@ -257,6 +240,8 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(activityInterfere),
               value: activityInterfere,
               max: 10,
+              lowEnd: l10n.scaleNone,
+              highEnd: l10n.scaleWorst,
               onChanged: (v) => setState(() => activityInterfere = v),
             ),
           ],

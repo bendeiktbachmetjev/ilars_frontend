@@ -17,6 +17,7 @@ class TodayQuestionnaireCard extends StatelessWidget {
   const TodayQuestionnaireCard({
     super.key,
     required this.isLoading,
+    required this.isOpening,
     required this.errorMessage,
     required this.nextQuestionnaireType,
     required this.isTodayFilled,
@@ -29,6 +30,9 @@ class TodayQuestionnaireCard extends StatelessWidget {
   });
 
   final bool isLoading;
+
+  /// Today's answers were tapped and are on their way.
+  final bool isOpening;
   final String? errorMessage;
   final String? nextQuestionnaireType;
   final bool isTodayFilled;
@@ -50,11 +54,7 @@ class TodayQuestionnaireCard extends StatelessWidget {
     if (isLoading) {
       headline = '';
     } else if (errorMessage != null) {
-      headline = errorMessage == 'failed_to_load'
-          ? l10n.failedToLoadQuestionnaireInfo
-          : errorMessage!.startsWith('error_prefix:')
-              ? l10n.error(errorMessage!.substring('error_prefix:'.length))
-              : errorMessage!;
+      headline = errorMessage!;
       action = PillButton(
         label: l10n.retry,
         icon: Icons.refresh_rounded,
@@ -66,6 +66,7 @@ class TodayQuestionnaireCard extends StatelessWidget {
       headline = l10n.allDoneToday;
       action = _FilledToday(
         name: todayFilledQuestionnaireName,
+        isOpening: isOpening,
         onEdit: onEditToday,
       );
     } else if (nextQuestionnaireType == null || isTodayFilled) {
@@ -113,9 +114,14 @@ class TodayQuestionnaireCard extends StatelessWidget {
 
 /// Today's questionnaire with a check mark; a tap opens its answers again.
 class _FilledToday extends StatelessWidget {
-  const _FilledToday({required this.name, required this.onEdit});
+  const _FilledToday({
+    required this.name,
+    required this.isOpening,
+    required this.onEdit,
+  });
 
   final String name;
+  final bool isOpening;
   final VoidCallback onEdit;
 
   @override
@@ -125,7 +131,7 @@ class _FilledToday extends StatelessWidget {
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onEdit,
+        onTap: isOpening ? null : onEdit,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -159,10 +165,16 @@ class _FilledToday extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppleStyle.outline,
-              ),
+              if (isOpening)
+                const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+              else
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppleStyle.outline,
+                ),
             ],
           ),
         ),

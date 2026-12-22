@@ -76,10 +76,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerAllQuestions => 'Please answer all questions';
 
   @override
-  String get failedToLoadQuestionnaireInfo =>
-      'Failed to load questionnaire info';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -129,7 +125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get padsUsed => 'Pads used';
 
   @override
-  String get urgent => 'Urgent';
+  String get urgent => 'Urgent need to defecate?';
 
   @override
   String get nightStools => 'Night stools';
@@ -178,16 +174,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submittedSuccessfully => 'Submitted successfully';
-
-  @override
-  String submitFailed(int statusCode) {
-    return 'Submit failed: $statusCode';
-  }
-
-  @override
-  String error(String error) {
-    return 'Error: $error';
-  }
 
   @override
   String get larsScoreQuestionnaire => 'LARS Score Questionnaire';
@@ -272,6 +258,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scaleVerySatisfied => 'very satisfied';
+
+  @override
+  String get scaleNone => 'none';
+
+  @override
+  String get scaleWorst => 'worst';
 
   @override
   String get eq5d5lQuestionnaire => 'EQ-5D-5L Questionnaire';
@@ -383,11 +375,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPatientCodeSet => 'No patient code set';
-
-  @override
-  String failedToFetchLarsData(String error) {
-    return 'Failed to fetch LARS data: $error';
-  }
 
   @override
   String get foodVegetablesAllTypes => 'Vegetables (all types)';
@@ -637,4 +624,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recKegelDialogNo => 'Not yet';
+
+  @override
+  String get errorNoConnection =>
+      'No connection. Check the internet and try again.';
+
+  @override
+  String get errorServer =>
+      'The server is not responding. Please try again later.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get errorCodeNotFound =>
+      'This patient code was not found. Check it or ask your doctor.';
+
+  @override
+  String get enterPatientCodeFirst => 'Please enter your patient code';
+
+  @override
+  String get acceptTermsToLogIn =>
+      'To log in, agree to the Terms of Use and Privacy Policy';
+
+  @override
+  String answersNotSent(String reason) {
+    return 'Your answers were not sent. $reason';
+  }
+
+  @override
+  String todaysAnswersNotOpened(String reason) {
+    return 'Today\'s answers could not be opened. $reason';
+  }
+
+  @override
+  String get enterEmailFirst => 'Please enter your email address';
+
+  @override
+  String get healthDialogTitle => 'Health Data Access';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS collects your daily Steps data from $source. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.';
+  }
+
+  @override
+  String get healthDialogOk => 'I Understand';
 }

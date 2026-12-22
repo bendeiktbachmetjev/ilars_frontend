@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/api_error.dart';
 import '../services/api_service.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/apple_style.dart';
@@ -24,10 +25,15 @@ class LarsLineChartState extends State<LarsLineChart> {
   List<DayValue> _stepsData = [];
   bool _isLoading = true;
   String? _errorMessage;
-  bool _isLoadingInProgress = false;
 
   /// The day the patient touched on the chart; null shows the latest values.
   DateTime? _touchedDay;
+
+  // Each load gets a number; only the newest one may change the chart.
+  int _loadNumber = 0;
+
+  // Whose data is on screen and for which period; null when there is none.
+  (String, TimePeriod)? _shown;
 
   @override
   void initState() {
@@ -35,38 +41,50 @@ class LarsLineChartState extends State<LarsLineChart> {
     _loadData();
   }
 
-  Future<void> refresh() async {
-    _isLoadingInProgress = false;
-    await _loadData();
-  }
+  Future<void> refresh() => _loadData();
 
+  /// Data of the same patient and period stays on screen during a refresh, and
+  /// also if the refresh fails.
   Future<void> _loadData() async {
-    if (_isLoadingInProgress) return;
-    
+    final number = ++_loadNumber;
+    final period = _selectedPeriod;
     setState(() {
-      _isLoading = true;
+      _isLoading = _shown?.$2 != period;
       _errorMessage = null;
-      _isLoadingInProgress = true;
     });
 
+    var keepData = false;
     try {
       final api = ApiService();
       final patientCode = await api.getPatientCode();
       
+      if (!mounted || number != _loadNumber) return;
+
       if (patientCode == null || patientCode.isEmpty) {
-        if (!mounted) return;
         setState(() {
           _isLoading = false;
           _larsData = [];
           _stepsData = [];
           _errorMessage = 'No patient code set';
-          _isLoadingInProgress = false;
+          _shown = null;
         });
         return;
       }
 
+      keepData = _shown == (patientCode, period);
+      if (!keepData) {
+        setState(() {
+          _isLoading = true;
+          if (_shown?.$1 != patientCode) {
+            // Of another patient: not even faded.
+            _larsData = [];
+            _stepsData = [];
+          }
+        });
+      }
+
       // Backend accepts: weekly | monthly | 3months | 6months | yearly.
-      final periodStr = switch (_selectedPeriod) {
+      final periodStr = switch (period) {
         TimePeriod.weekly => 'weekly',
         TimePeriod.monthly => 'monthly',
         TimePeriod.threeMonths => '3months',
@@ -111,7 +129,7 @@ class LarsLineChartState extends State<LarsLineChart> {
         stepsSpots.sort((a, b) => a.day.compareTo(b.day));
       }
 
-      if (!mounted) return;
+      if (!mounted || number != _loadNumber) return;
 
       setState(() {
         _larsData = larsSpots;
@@ -119,18 +137,17 @@ class LarsLineChartState extends State<LarsLineChart> {
         _touchedDay = null;
         _isLoading = false;
         _errorMessage = null;
-        _isLoadingInProgress = false;
+        _shown = (patientCode, period);
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to fetch LARS data:${e.toString()}';
-          _larsData = [];
-          _stepsData = [];
-          _isLoadingInProgress = false;
-        });
-      }
+      if (!mounted || number != _loadNumber || keepData) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = apiErrorText(AppLocalizations.of(context)!, e);
+        _larsData = [];
+        _stepsData = [];
+        _shown = null;
+      });
     }
   }
 
@@ -179,7 +196,7 @@ class LarsLineChartState extends State<LarsLineChart> {
 
   /// The entry written out above the chart: the one closest to the day the
   /// patient touched, or the latest.
-  DayValue? _shown(List<DayValue> entries) {
+  DayValue? _entryToRead(List<DayValue> entries) {
     if (entries.isEmpty) return null;
     final touched = _touchedDay;
     if (touched == null) return entries.last;
@@ -213,11 +230,17 @@ class LarsLineChartState extends State<LarsLineChart> {
           ),
         ),
         const SizedBox(height: 18),
-        // While another period loads, the old one stays, faded.
-        AnimatedOpacity(
-          opacity: _isLoading ? 0.4 : 1,
-          duration: const Duration(milliseconds: 150),
-          child: _content(l10n),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            // While another period loads, the old one stays, faded.
+            AnimatedOpacity(
+              opacity: _isLoading ? 0.4 : 1,
+              duration: const Duration(milliseconds: 150),
+              child: _content(l10n),
+            ),
+            if (_isLoading) const _LateSpinner(),
+          ],
         ),
       ],
     );
@@ -227,30 +250,25 @@ class LarsLineChartState extends State<LarsLineChart> {
     if (_larsData.isEmpty && _stepsData.isEmpty) {
       return SizedBox(
         height: 220,
-        child: Center(
-          child: _isLoading
-              ? const CircularProgressIndicator()
-              : Text(
+        child: _isLoading
+            ? null
+            : Center(
+                child: Text(
                   switch (_errorMessage) {
                     null => l10n.completeWeeklyQuestionnairesToSeeStatistics,
                     'No patient code set' => l10n.noPatientCodeSet,
-                    final message
-                        when message.startsWith('Failed to fetch LARS data:') =>
-                      l10n.failedToFetchLarsData(message
-                          .substring('Failed to fetch LARS data:'.length)
-                          .trim()),
                     final message => message,
                   },
                   style: AppleStyle.note.copyWith(fontSize: 15),
                   textAlign: TextAlign.center,
                 ),
-        ),
+              ),
       );
     }
 
     final String locale = Localizations.localeOf(context).toString();
-    final DayValue? lars = _shown(_larsData);
-    final DayValue? steps = _shown(_stepsData);
+    final DayValue? lars = _entryToRead(_larsData);
+    final DayValue? steps = _entryToRead(_stepsData);
     final formatDay = _dayFormat(locale);
     final formatSteps = NumberFormat.decimalPattern(locale);
     // West of Greenwich the server dates an evening's score as the next day.
@@ -313,6 +331,24 @@ class LarsLineChartState extends State<LarsLineChart> {
           },
         ),
       ],
+    );
+  }
+}
+
+/// A spinner that comes into view only if the loading takes a while, so that a
+/// quick one does not flicker.
+class _LateSpinner extends StatelessWidget {
+  const _LateSpinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: const Interval(0.6, 1),
+      builder: (context, opacity, spinner) =>
+          Opacity(opacity: opacity, child: spinner),
+      child: const CircularProgressIndicator(),
     );
   }
 }

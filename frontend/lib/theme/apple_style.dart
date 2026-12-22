@@ -147,12 +147,15 @@ class AppleStyle {
 
   // ---- Inputs -------------------------------------------------------------
   /// Rounded filled text field with an accent focus ring.
-  static InputDecoration appleInputDecoration(String hint, {String? label}) {
-    final placeholder = body.copyWith(color: secondaryText);
+  static InputDecoration appleInputDecoration([String? hint]) {
     return InputDecoration(
-      hint: FittedText(hint, style: placeholder, oneLine: true),
-      label: label == null ? null : FittedText(label, oneLine: true),
-      labelStyle: placeholder,
+      hint: hint == null
+          ? null
+          : FittedText(
+              hint,
+              style: body.copyWith(color: secondaryText),
+              oneLine: true,
+            ),
       filled: true,
       fillColor: controlFill,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),

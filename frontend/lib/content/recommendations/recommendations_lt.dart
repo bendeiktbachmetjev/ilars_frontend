@@ -78,7 +78,7 @@ const RecommendationsContent recommendationsLt = RecommendationsContent(
             id: 'grains.rec',
             level: RecLevel.recommended,
             text:
-                'Balti ryžiai, avižinė košė, manų kruopos, balta duona ar neriebūs sausainiai (ypatingai pirmaisiais mėnesiais po operacijos arba paūmėjimų metu).',
+                'Balti ryžiai, avižinė košė, manų kruopos, balta duona ar neriebūs sausainiai (ypač pirmaisiais mėnesiais po operacijos arba paūmėjimų metu).',
             note:
                 'Šie produktai padeda sutirštinti išmatas ir sulėtina žarnyno peristaltiką.',
           ),
@@ -109,7 +109,7 @@ const RecommendationsContent recommendationsLt = RecommendationsContent(
             id: 'produce.limit',
             level: RecLevel.limit,
             text:
-                'Žalių daržovių, ypač brokolių, Briuselio kopūstų, žiedinių kopūstų, šviežių ir raugintų kopūstų, taip pat svogūnų, česnakų, ankštinių kultūrų (pupelių, pupuolių, lęšių, avinžirnių, žirnių), porų, ridikėlių bei citrusinių vaisių, kurie gali dirginti žarnyno gleivinę.',
+                'Žalių daržovių, ypač brokolių, Briuselio kopūstų, žiedinių kopūstų, šviežių ir raugintų kopūstų, taip pat svogūnų, česnakų, ankštinių kultūrų (pupelių, pupų, lęšių, avinžirnių, žirnių), porų, ridikėlių bei citrusinių vaisių, kurie gali dirginti žarnyno gleivinę.',
           ),
         ],
       ),
@@ -318,9 +318,9 @@ const RecommendationsContent recommendationsLt = RecommendationsContent(
             id: 'massage',
             title: 'Vidinės kulkšnies srities savimasažas ir/arba volavimas',
             steps: [
-              'Masažuojama abiejų kojų blauzdos vidinės kulkšnelės sritis, kur blauzdinis nervas yra arti odos paviršiaus.',
+              'Masažuojama abiejų kojų blauzdos vidinės kulkšnies sritis, kur blauzdinis nervas yra arti odos paviršiaus.',
               'Naudojamas masažo volelis, kietas kamuoliukas arba rankos.',
-              'Sukamais judesiais masažuoti vidinę kulkšnelės sritį (blauzdinis nervas čia praeina arti odos).',
+              'Sukamais judesiais masažuoti vidinę kulkšnies sritį (blauzdinis nervas čia praeina arti odos).',
               'Jei jaučiamas dilgčiojimas ar skausmas – mažiname masažo spaudimą.',
             ],
           ),
