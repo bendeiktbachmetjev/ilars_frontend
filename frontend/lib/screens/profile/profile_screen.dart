@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/api_error.dart';
 import '../../services/api_service.dart';
 import '../../theme/apple_style.dart';
 import '../dashboard/widgets/pill_button.dart';
@@ -25,6 +26,9 @@ class ProfileScreenState extends State<ProfileScreen> {
   bool _agreedToPromos = false;
   bool _loading = true;
 
+  // Each load gets a number; only the newest one may change the screen.
+  int _loadNumber = 0;
+
   @override
   void initState() {
     super.initState();
@@ -32,9 +36,11 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> loadProfile() async {
+    final number = ++_loadNumber;
     final code = await ApiService().getPatientCode();
-    String? email;
-    bool promos = false;
+    // What is known about this patient stays if the server cannot be asked.
+    String? email = code == _savedCode ? _email : null;
+    bool promos = code == _savedCode && _agreedToPromos;
 
     if (code != null && code.isNotEmpty) {
       try {
@@ -48,7 +54,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || number != _loadNumber) return;
     setState(() {
       _savedCode = code;
       _email = email;
@@ -59,37 +65,45 @@ class ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  /// Says what went wrong and gives the screen back.
+  void _showProblem(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text), backgroundColor: Colors.red[700]),
+    );
+    setState(() => _loading = false);
+  }
+
   Future<void> _unsubscribe() async {
     if (_savedCode == null) return;
+    final l10n = AppLocalizations.of(context)!;
 
     setState(() => _loading = true);
     try {
       final api = ApiService();
       final response = await api.unsubscribePatient(patientCode: _savedCode!);
+      if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.unsubscribed)),
+          SnackBar(content: Text(l10n.unsubscribed)),
         );
+        // The server forgets the email together with the consent.
+        _email = null;
+        _agreedToPromos = false;
         await loadProfile();
+      } else {
+        _showProblem(l10n.errorServer);
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() => _loading = false);
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
   Future<void> _subscribe() async {
     if (_savedCode == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
-    if (email.isEmpty) return;
+    if (email.isEmpty) return _showProblem(l10n.enterEmailFirst);
 
     setState(() => _loading = true);
     try {
@@ -98,29 +112,27 @@ class ProfileScreenState extends State<ProfileScreen> {
         patientCode: _savedCode!,
         email: email,
       );
+      if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.subscribed)),
+          SnackBar(content: Text(l10n.subscribed)),
         );
+        _email = email;
+        _agreedToPromos = true;
         await loadProfile();
+      } else {
+        _showProblem(l10n.errorServer);
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() => _loading = false);
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     final code = _codeController.text.trim();
-    if (code.isEmpty) return;
+    if (code.isEmpty) return _showProblem(l10n.enterPatientCodeFirst);
 
     setState(() {
       _loading = true;
@@ -130,44 +142,20 @@ class ProfileScreenState extends State<ProfileScreen> {
       final api = ApiService();
       final response = await api.validatePatientCode(patientCode: code);
       if (response['status'] != 'ok') {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response['detail'] != null
-                ? 'Error: ${response['detail']}'
-                : 'Invalid patient code'),
-            backgroundColor: Colors.red[700],
-          ),
-        );
-        setState(() {
-          _loading = false;
-        });
+        if (mounted) _showProblem(l10n.errorCodeNotFound);
         return;
       }
 
       await api.savePatientCode(code);
+      // At once: the dashboard still shows the previous patient.
+      widget.onPatientCodeChanged?.call();
       await loadProfile();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.patientCodeSaved)),
+        SnackBar(content: Text(l10n.patientCodeSaved)),
       );
-      // Always refresh dashboard after saving patient code.
-      // Small delay so SharedPreferences is fully committed first.
-      await Future.delayed(const Duration(milliseconds: 100));
-      if (widget.onPatientCodeChanged != null) {
-        widget.onPatientCodeChanged!();
-      }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Verification failed: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() {
-        _loading = false;
-      });
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
