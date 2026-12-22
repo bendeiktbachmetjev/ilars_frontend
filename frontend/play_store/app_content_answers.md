@@ -73,4 +73,4 @@ Use the text below in the Health Connect permissions / “Why does your app need
 ## App access (if asked)
 
 - **Special access (e.g. login) required?** → “Yes. Users need a unique patient code provided by their clinic to access their dashboard. No public content.”
-- **Instructions for reviewers:** e.g. “Use test patient code: [provide a test code if your backend has one] to log in and review the app.”
+- **Instructions for reviewers:** e.g. “The app opens in Lithuanian. For English open the last tab (Profilis) and choose English under Kalba. Use test patient code: [provide a test code if your backend has one] to log in and review the app.”
