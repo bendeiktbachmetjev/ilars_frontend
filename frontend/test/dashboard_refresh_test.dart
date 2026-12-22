@@ -67,7 +67,7 @@ void main() {
       final charts = server.to('getLarsData').length;
       await leaveAndComeBack(tester);
       expect(find.text('Fill It Now'), findsNothing);
-      expect(find.text("Edit today's answers"), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       expect(server.to('getLarsData').length, charts + 1);
     });
   });
@@ -97,12 +97,12 @@ void main() {
       phoneClock = () => DateTime(2026, 3, 8, 23, 59, 30);
       server.answers['getNextQuestionnaire'] = filled('weekly');
       await show(tester);
-      expect(find.text("Edit today's answers"), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       phoneClock = () => DateTime(2026, 3, 9, 0, 0, 1);
       server.answers['getNextQuestionnaire'] = due('daily');
       await tester.pump(const Duration(seconds: 30));
       await settle(tester);
-      expect(find.text("Edit today's answers"), findsNothing);
+      expect(find.text('Edit'), findsNothing);
       expect(find.text('Fill It Now'), findsOneWidget);
       expect(
         server.to('getNextQuestionnaire').last.headers['X-Local-Date'],
@@ -120,7 +120,7 @@ void main() {
       await show(tester);
       phoneClock = () => DateTime(2026, 3, 9, 8);
       server.answers['getNextQuestionnaire'] = due('daily');
-      await tester.tap(find.text("Edit today's answers"));
+      await tester.tap(find.text('Edit'));
       await settle(tester);
       expect(find.byType(WeeklyQuestionnaireScreen), findsNothing);
       expect(server.to('getTodayEntry'), isEmpty);
@@ -152,7 +152,7 @@ void main() {
       phoneClock = () => DateTime(2026, 3, 9, 8);
       server.answers['getNextQuestionnaire'] = offline();
       await leaveAndComeBack(tester);
-      expect(find.text("Edit today's answers"), findsNothing);
+      expect(find.text('Edit'), findsNothing);
       expect(find.textContaining('No connection'), findsWidgets);
     });
   });
@@ -165,10 +165,10 @@ void main() {
       server.answers['getNextQuestionnaire'] = filled('daily');
       unawaited(dashboard.currentState!.refreshAllData());
       await settle(tester);
-      expect(find.text("Edit today's answers"), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       slow.complete(due('daily')); // asked before the diary was filled
       await settle(tester);
-      expect(find.text("Edit today's answers"), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Fill It Now'), findsNothing);
     });
   });
@@ -210,7 +210,7 @@ void main() {
       server.answers['getTodayEntry'] = {'status': 'ok', 'data': weeklyAnswers};
       await server.run(() async {
         await show(tester);
-        await tester.tap(find.text("Edit today's answers"));
+        await tester.tap(find.text('Edit'));
         await settle(tester);
         final form = tester.widget<WeeklyQuestionnaireScreen>(
           find.byType(WeeklyQuestionnaireScreen),
@@ -227,7 +227,7 @@ void main() {
         server.answers['getTodayEntry'] = answer;
         await server.run(() async {
           await show(tester, locale: const Locale('ru'));
-          await tester.tap(find.text('Изменить ответы за сегодня'));
+          await tester.tap(find.text('Изменить'));
           await settle(tester);
           expect(find.byType(WeeklyQuestionnaireScreen), findsNothing);
           expect(
@@ -235,7 +235,7 @@ void main() {
             findsOneWidget,
           );
           expectNoTechnicalText(tester);
-          expect(find.text('Изменить ответы за сегодня'), findsOneWidget);
+          expect(find.text('Изменить'), findsOneWidget);
         });
       });
     }
@@ -245,13 +245,13 @@ void main() {
       server.answers['getTodayEntry'] = slow.future;
       await server.run(() async {
         await show(tester);
-        final button = tester.getCenter(find.text("Edit today's answers"));
+        final button = tester.getCenter(find.text('Edit'));
         await tester.tapAt(button);
         await tester.pump();
         await tester.tapAt(button);
         await tester.pump();
-        // the card stays and shows that something is going on
-        expect(find.text("Edit today's answers"), findsOneWidget);
+        // the button stays and shows that something is going on
+        expect(find.text('Already filled in'), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         slow.complete({'status': 'ok', 'data': weeklyAnswers});
         await settle(tester);
@@ -287,7 +287,7 @@ void main() {
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
       expect(find.text('Fill It Now'), findsNothing);
-      expect(find.text("Edit today's answers"), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       expect(told, 1);
     });
   });

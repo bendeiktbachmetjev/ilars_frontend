@@ -202,23 +202,23 @@ abstract class AppLocalizations {
   /// **'All questionnaires are up to date'**
   String get allQuestionnairesUpToDate;
 
-  /// Headline once today's questionnaire is filled
-  ///
-  /// In en, this message translates to:
-  /// **'All done for today'**
-  String get allDoneToday;
-
   /// Button to fill questionnaire
   ///
   /// In en, this message translates to:
   /// **'Fill It Now'**
   String get fillItNow;
 
-  /// Button to re-open and correct the questionnaire already filled today
+  /// What the button says once today's questionnaire is filled
   ///
   /// In en, this message translates to:
-  /// **'Edit today\'s answers'**
-  String get editTodaysAnswers;
+  /// **'Already filled in'**
+  String get alreadyFilled;
+
+  /// Next to it in the same button: a tap re-opens today's answers
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAnswers;
 
   /// Message when patient code is not set
   ///

@@ -60,13 +60,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allQuestionnairesUpToDate => 'Все опросники заполнены';
 
   @override
-  String get allDoneToday => 'На сегодня всё';
-
-  @override
   String get fillItNow => 'Заполнить сейчас';
 
   @override
-  String get editTodaysAnswers => 'Изменить ответы за сегодня';
+  String get alreadyFilled => 'Уже заполнено';
+
+  @override
+  String get editAnswers => 'Изменить';
 
   @override
   String get pleaseSetPatientCode =>

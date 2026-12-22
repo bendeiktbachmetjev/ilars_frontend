@@ -40,7 +40,8 @@ class AndroidScaler extends TextScaler {
   };
 }
 
-/// A patient with a month of data and the daily questionnaire due.
+/// A patient with a month of data and the daily questionnaire due, or filled
+/// already for the patient [filledToday].
 Future<http.Response> server(http.Request request) async {
   String day(int daysAgo) => DateTime.now()
       .subtract(Duration(days: daysAgo))
@@ -50,6 +51,9 @@ Future<http.Response> server(http.Request request) async {
     jsonEncode({
       'status': 'ok',
       ...switch (request.url.path) {
+        '/getNextQuestionnaire'
+            when request.headers['X-Patient-Code'] == filledToday =>
+          {'is_today_filled': true, 'today_filled_type': 'daily'},
         '/getNextQuestionnaire' => {
           'questionnaire_type': 'daily',
           'is_today_filled': false,
@@ -73,6 +77,8 @@ Future<http.Response> server(http.Request request) async {
   );
 }
 
+const filledToday = 'DEMO-0002';
+
 void expectWholeWords(WidgetTester tester) {
   final texts = tester.renderObjectList<RenderParagraph>(find.byType(RichText));
   expect(texts, isNotEmpty);
@@ -90,6 +96,7 @@ void main() {
 
   final screens = {
     'home': () => const DashboardScreen(),
+    'home, filled': () => const DashboardScreen(),
     'login': () => const DashboardScreen(),
     'recommendations': () => const RecommendationsScreen(),
     'profile': () => const ProfileScreen(),
@@ -118,7 +125,10 @@ void main() {
 
         for (final MapEntry(key: name, value: screen) in screens.entries) {
           SharedPreferences.setMockInitialValues({
-            if (name != 'login') 'patient_code': 'DEMO-0001',
+            if (name != 'login')
+              'patient_code': name == 'home, filled'
+                  ? filledToday
+                  : 'DEMO-0001',
           });
           await http.runWithClient(() async {
             await tester.pumpWidget(

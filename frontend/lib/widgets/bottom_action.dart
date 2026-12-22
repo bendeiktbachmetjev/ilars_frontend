@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../screens/dashboard/widgets/pill_button.dart';
 import '../theme/apple_style.dart';
 import 'content_width.dart';
 
@@ -9,7 +8,7 @@ import 'content_width.dart';
 class BottomAction extends StatelessWidget {
   const BottomAction(this.button, {super.key});
 
-  final PillButton button;
+  final Widget button;
 
   @override
   Widget build(BuildContext context) {

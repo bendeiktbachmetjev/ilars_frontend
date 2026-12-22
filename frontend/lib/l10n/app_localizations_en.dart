@@ -61,13 +61,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allQuestionnairesUpToDate => 'All questionnaires are up to date';
 
   @override
-  String get allDoneToday => 'All done for today';
-
-  @override
   String get fillItNow => 'Fill It Now';
 
   @override
-  String get editTodaysAnswers => 'Edit today\'s answers';
+  String get alreadyFilled => 'Already filled in';
+
+  @override
+  String get editAnswers => 'Edit';
 
   @override
   String get pleaseSetPatientCode => 'Please set your patient code in Profile';

@@ -61,13 +61,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get allQuestionnairesUpToDate => 'Visi klausimynai užpildyti';
 
   @override
-  String get allDoneToday => 'Šiandien viskas atlikta';
-
-  @override
   String get fillItNow => 'Užpildyti dabar';
 
   @override
-  String get editTodaysAnswers => 'Redaguoti šiandienos atsakymus';
+  String get alreadyFilled => 'Jau užpildyta';
+
+  @override
+  String get editAnswers => 'Keisti';
 
   @override
   String get pleaseSetPatientCode =>

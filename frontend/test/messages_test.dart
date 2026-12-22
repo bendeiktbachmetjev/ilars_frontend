@@ -75,13 +75,13 @@ void main() {
     server.answers['sendWeekly'] = {'status': 'ok', 'id': '1'};
     await server.run(() async {
       await pumpHome(tester, const Scaffold(body: DashboardScreen()));
-      await tester.tap(find.text("Edit today's answers"));
+      await tester.tap(find.text('Edit'));
       await settle(tester);
       await tester.tap(find.text('Submit'));
       await settle(tester);
       expect(find.text('Submitted successfully'), findsOneWidget);
       server.answers['getTodayEntry'] = offline();
-      await tester.tap(find.text("Edit today's answers"));
+      await tester.tap(find.text('Edit'));
       await settle(tester);
       expect(
         find.textContaining("Today's answers could not be opened"),

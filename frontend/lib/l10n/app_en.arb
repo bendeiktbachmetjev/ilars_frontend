@@ -68,17 +68,17 @@
   "@allQuestionnairesUpToDate": {
     "description": "Message when all questionnaires are completed"
   },
-  "allDoneToday": "All done for today",
-  "@allDoneToday": {
-    "description": "Headline once today's questionnaire is filled"
-  },
   "fillItNow": "Fill It Now",
   "@fillItNow": {
     "description": "Button to fill questionnaire"
   },
-  "editTodaysAnswers": "Edit today's answers",
-  "@editTodaysAnswers": {
-    "description": "Button to re-open and correct the questionnaire already filled today"
+  "alreadyFilled": "Already filled in",
+  "@alreadyFilled": {
+    "description": "What the button says once today's questionnaire is filled"
+  },
+  "editAnswers": "Edit",
+  "@editAnswers": {
+    "description": "Next to it in the same button: a tap re-opens today's answers"
   },
   "pleaseSetPatientCode": "Please set your patient code in Profile",
   "@pleaseSetPatientCode": {

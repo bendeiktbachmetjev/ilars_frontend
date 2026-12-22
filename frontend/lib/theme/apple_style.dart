@@ -57,6 +57,9 @@ class AppleStyle {
   /// Light tint of [accent]: a chosen answer, a note, an icon's backing.
   static const Color accentWash = Color(0xFFEFEDFD);
 
+  /// Light tint of [success]: what is done.
+  static const Color successWash = Color(0xFFE2F1EA);
+
   /// The warm side of the app icon. Only the step bars of the chart use it;
   /// the darker shade is the bar whose value is written out.
   static const Color steps = Color(0xFFEF9A6B);
