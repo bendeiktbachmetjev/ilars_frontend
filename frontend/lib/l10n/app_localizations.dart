@@ -1317,6 +1317,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your email address'**
   String get enterEmailFirst;
+
+  /// Dialog before the phone asks for the step data: title
+  ///
+  /// In en, this message translates to:
+  /// **'Health Data Access'**
+  String get healthDialogTitle;
+
+  /// Dialog before the phone asks for the step data: what is read, why and who sees it
+  ///
+  /// In en, this message translates to:
+  /// **'iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'**
+  String healthDialogBody(String source);
+
+  /// Dialog before the phone asks for the step data: the only button
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand'**
+  String get healthDialogOk;
 }
 
 class _AppLocalizationsDelegate

@@ -675,4 +675,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterEmailFirst => 'Please enter your email address';
+
+  @override
+  String get healthDialogTitle => 'Health Data Access';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS collects your daily Steps data from $source. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.';
+  }
+
+  @override
+  String get healthDialogOk => 'I Understand';
 }

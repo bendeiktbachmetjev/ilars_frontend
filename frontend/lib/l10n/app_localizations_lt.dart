@@ -686,4 +686,15 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get enterEmailFirst => 'Įveskite el. pašto adresą';
+
+  @override
+  String get healthDialogTitle => 'Prieiga prie sveikatos duomenų';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS kasdien nuskaito jūsų žingsnių skaičių iš „$source“. Šie duomenys rodomi suvestinėje šalia jūsų LARS balų ir perduodami jūsų gydytojui, kad jis galėtų geriau stebėti jūsų sveikimą ir sveikatą.';
+  }
+
+  @override
+  String get healthDialogOk => 'Supratau';
 }

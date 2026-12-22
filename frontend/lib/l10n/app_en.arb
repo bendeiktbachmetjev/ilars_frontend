@@ -756,6 +756,15 @@
   "scaleSymptom": "0 = none, 10 = worst",
   "@scaleSymptom": {"description": "Small line under the 0-10 sliders of the daily questionnaire"},
   "enterEmailFirst": "Please enter your email address",
-  "@enterEmailFirst": {"description": "Subscribe with an empty email field"}
+  "@enterEmailFirst": {"description": "Subscribe with an empty email field"},
+  "healthDialogTitle": "Health Data Access",
+  "@healthDialogTitle": {"description": "Dialog before the phone asks for the step data: title"},
+  "healthDialogBody": "iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.",
+  "@healthDialogBody": {
+    "description": "Dialog before the phone asks for the step data: what is read, why and who sees it",
+    "placeholders": {"source": {"type": "String", "example": "Health Connect"}}
+  },
+  "healthDialogOk": "I Understand",
+  "@healthDialogOk": {"description": "Dialog before the phone asks for the step data: the only button"}
 }
 

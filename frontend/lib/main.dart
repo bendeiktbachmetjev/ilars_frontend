@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
@@ -108,33 +109,42 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     await _checkAndShowHealthDisclosure();
   }
 
+  bool _healthDialogOpen = false;
+
+  /// Before the first sync: what is read, why and who sees it. Only for a
+  /// signed-in patient; see [_updateRemindersAndSteps].
   Future<void> _checkAndShowHealthDisclosure() async {
     final prefs = await SharedPreferences.getInstance();
     final hasSeen = prefs.getBool('has_seen_health_disclosure') ?? false;
     
     if (!hasSeen) {
-      if (!mounted) return;
+      if (!mounted || _healthDialogOpen) return;
+      _healthDialogOpen = true;
+
+      final l10n = AppLocalizations.of(context)!;
+      final source = defaultTargetPlatform == TargetPlatform.iOS
+          ? 'Apple Health'
+          : 'Health Connect';
       
       await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Health Data Access'),
-          content: const Text(
-            'iLARS collects your daily Steps data from Health Connect. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'
-          ),
+          title: Text(l10n.healthDialogTitle),
+          content: Text(l10n.healthDialogBody(source)),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('I Understand'),
+              child: Text(l10n.healthDialogOk),
             ),
           ],
         ),
       );
       
       await prefs.setBool('has_seen_health_disclosure', true);
+      _healthDialogOpen = false;
     }
     
     // ignore: unawaited_futures

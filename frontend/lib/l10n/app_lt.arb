@@ -204,5 +204,8 @@
   "scaleControl": "0 = visai ne, 10 = visiškai",
   "scaleSatisfaction": "0 = labai nepatenkintas (-a), 10 = labai patenkintas (-a)",
   "scaleSymptom": "0 = nėra, 10 = blogiausia",
-  "enterEmailFirst": "Įveskite el. pašto adresą"
+  "enterEmailFirst": "Įveskite el. pašto adresą",
+  "healthDialogTitle": "Prieiga prie sveikatos duomenų",
+  "healthDialogBody": "iLARS kasdien nuskaito jūsų žingsnių skaičių iš „{source}“. Šie duomenys rodomi suvestinėje šalia jūsų LARS balų ir perduodami jūsų gydytojui, kad jis galėtų geriau stebėti jūsų sveikimą ir sveikatą.",
+  "healthDialogOk": "Supratau"
 }
