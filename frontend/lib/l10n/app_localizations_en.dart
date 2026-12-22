@@ -110,6 +110,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get language => 'Language';
+
+  @override
   String get patientCodeSaved => 'Patient code saved';
 
   @override

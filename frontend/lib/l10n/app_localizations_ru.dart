@@ -110,6 +110,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logout => 'Выйти';
 
   @override
+  String get language => 'Язык';
+
+  @override
   String get patientCodeSaved => 'Код пациента сохранен';
 
   @override

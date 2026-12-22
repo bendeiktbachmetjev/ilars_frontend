@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/main.dart';
+import 'package:lars_app/services/app_language.dart';
 import 'package:lars_app/widgets/lars_line_chart.dart';
 
 import 'support/fake_server.dart';
@@ -18,6 +19,7 @@ import 'support/fake_server.dart';
 void main() {
   late FakeServer server;
   setUp(() {
+    appLanguage.value = const Locale('en');
     server = FakeServer();
     server.answers['getLarsData'] = {
       'status': 'ok',

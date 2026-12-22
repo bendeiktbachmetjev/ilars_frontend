@@ -292,6 +292,12 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
+  /// Title of the card in the profile where the patient chooses the language of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
   /// Success message when patient code is saved
   ///
   /// In en, this message translates to:

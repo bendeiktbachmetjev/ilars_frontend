@@ -71,7 +71,13 @@ class DashboardScreenState extends State<DashboardScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadNextQuestionnaire();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // At the start, and when the language changes: a failure is kept as text
+    _refresh();
   }
 
   @override

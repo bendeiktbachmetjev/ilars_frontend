@@ -14,6 +14,7 @@ import 'package:lars_app/main.dart';
 import 'package:lars_app/screens/recommendations/recommendations_screen.dart';
 import 'package:lars_app/screens/recommendations/widgets/exercise_animation.dart';
 import 'package:lars_app/screens/recommendations/widgets/motion.dart';
+import 'package:lars_app/services/app_language.dart';
 
 const kegelKey = 'rec_kegel_unlocked_for';
 const codeKey = 'patient_code'; // where ApiService keeps the logged-in code
@@ -83,6 +84,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.7;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({'has_seen_health_disclosure': true});
+    appLanguage.value = const Locale('en');
     await tester.pumpWidget(const MyApp());
     await settle(tester);
 

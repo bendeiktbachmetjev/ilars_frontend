@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/main.dart';
+import 'package:lars_app/services/app_language.dart';
 
 import 'support/fake_server.dart';
 
@@ -28,6 +29,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'has_seen_health_disclosure': true,
     });
+    appLanguage.value = const Locale('en');
     await tester.pumpWidget(const MyApp());
     await settle(tester);
   }

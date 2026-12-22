@@ -111,6 +111,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get logout => 'Atsijungti';
 
   @override
+  String get language => 'Kalba';
+
+  @override
   String get patientCodeSaved => 'Paciento kodas išsaugotas';
 
   @override

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../services/app_language.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/content_width.dart';
 import '../../widgets/fitted_text.dart';
+import '../../widgets/segmented_control.dart';
 import '../../widgets/show_message.dart';
 import '../dashboard/widgets/pill_button.dart';
 import 'privacy_policy_screen.dart';
@@ -189,6 +191,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context);
     if (_loading) {
       return Material(
         color: AppleStyle.surface,
@@ -270,6 +273,29 @@ class ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ],
                   ),
+
+                _buildCard(
+                  title: l10n.language,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(
+                        end: appLanguages
+                            .indexWhere((l) => l.$1 == language)
+                            .toDouble(),
+                      ),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, position, _) => SegmentedControl(
+                        segments: [
+                          for (final (_, name) in appLanguages) (null, name),
+                        ],
+                        position: position,
+                        onSelected: (i) =>
+                            chooseAppLanguage(appLanguages[i].$1),
+                      ),
+                    ),
+                  ],
+                ),
 
                 // ---- Legal list card -------------------------------------
                 Material(

@@ -42,6 +42,7 @@ import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/main.dart';
 import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart';
+import 'package:lars_app/services/app_language.dart';
 
 const _out = 'store/pictures/raw';
 final _fixture = jsonDecode(
@@ -212,8 +213,7 @@ void _phone(WidgetTester tester, Locale locale) {
       top: _device.top * _device.ratio, bottom: _device.bottom * _device.ratio);
   tester.view.padding = insets;
   tester.view.viewPadding = insets;
-  tester.platformDispatcher.localesTestValue = [locale];
-  tester.platformDispatcher.localeTestValue = locale;
+  appLanguage.value = locale;
   tester.platformDispatcher.textScaleFactorTestValue = 1.0;
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
   addTearDown(tester.view.reset);

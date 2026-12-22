@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/main.dart';
 import 'package:lars_app/screens/dashboard/dashboard_screen.dart';
+import 'package:lars_app/services/app_language.dart';
 
 import 'support/fake_phone.dart';
 
@@ -28,9 +29,7 @@ Future<void> openApp(
   Locale locale = const Locale('en'),
 }) async {
   SharedPreferences.setMockInitialValues(saved);
-  tester.platformDispatcher.localesTestValue = [locale];
-  tester.platformDispatcher.localeTestValue = locale;
-  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  appLanguage.value = locale;
   await tester.pumpWidget(const MyApp());
   await settle(tester);
 }
@@ -40,7 +39,7 @@ void main() {
 
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
-      'in the language of the phone: ${locale.languageCode}',
+      'in the language of the app: ${locale.languageCode}',
       (tester) async {
         final phone = FakePhone();
         await phone.serve(() async {

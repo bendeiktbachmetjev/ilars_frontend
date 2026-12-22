@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/main.dart';
+import 'package:lars_app/services/app_language.dart';
 
 import 'real_fonts.dart';
 import 'support/fake_phone.dart';
@@ -34,9 +35,8 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        tester.platformDispatcher
-          ..localesTestValue = [locale]
-          ..textScaleFactorTestValue = scale;
+        appLanguage.value = locale;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
 

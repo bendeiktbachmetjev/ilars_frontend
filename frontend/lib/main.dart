@@ -7,6 +7,7 @@ import 'screens/dashboard/dashboard_screen.dart'
 import 'screens/profile/profile_screen.dart';
 import 'screens/recommendations/recommendations_screen.dart';
 import 'services/api_service.dart';
+import 'services/app_language.dart';
 import 'services/notification_service.dart';
 import 'services/step_tracking_service.dart';
 import 'theme/apple_style.dart';
@@ -17,7 +18,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_brand.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadAppLanguage();
   runApp(const MyApp());
 }
 
@@ -26,21 +29,25 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: kAppDisplayName,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('en'), // English
-        Locale('lt'), // Lithuanian
-        Locale('ru'), // Russian
-      ],
-      theme: AppleStyle.theme(),
-      home: const HomePage(),
+    return ValueListenableBuilder(
+      valueListenable: appLanguage,
+      builder: (context, language, _) => MaterialApp(
+        title: kAppDisplayName,
+        locale: language,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'), // English
+          Locale('lt'), // Lithuanian
+          Locale('ru'), // Russian
+        ],
+        theme: AppleStyle.theme(),
+        home: const HomePage(),
+      ),
     );
   }
 }

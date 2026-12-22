@@ -96,7 +96,7 @@ void main() {
   ) async {
     await openApp(tester);
     expect(phone.planned.values, evenings(from: firstEvening));
-    expect(phone.title, 'Time to fill questionnaire');
+    expect(phone.title, 'Laikas užpildyti klausimyną');
   });
 
   onPhone('today is filled: the reminders begin tomorrow', signedIn, (

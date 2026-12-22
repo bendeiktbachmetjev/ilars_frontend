@@ -133,6 +133,10 @@
   "@logout": {
     "description": "Logout button label"
   },
+  "language": "Language",
+  "@language": {
+    "description": "Title of the card in the profile where the patient chooses the language of the app"
+  },
   "patientCodeSaved": "Patient code saved",
   "@patientCodeSaved": {
     "description": "Success message when patient code is saved"
