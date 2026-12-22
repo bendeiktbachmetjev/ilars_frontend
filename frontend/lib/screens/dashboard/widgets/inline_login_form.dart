@@ -26,6 +26,13 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
   bool _agreedToPromos = false;
   bool _isSubmitting = false;
 
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit(AppLocalizations l10n) async {
     final code = _codeController.text.trim();
     if (code.isEmpty) {

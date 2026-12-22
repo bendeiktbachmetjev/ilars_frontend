@@ -35,6 +35,13 @@ class ProfileScreenState extends State<ProfileScreen> {
     loadProfile();
   }
 
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> loadProfile() async {
     final number = ++_loadNumber;
     final code = await ApiService().getPatientCode();
