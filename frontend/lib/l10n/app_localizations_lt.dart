@@ -181,7 +181,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get flatusControlQuestion =>
-      'Ar kada nors yra buvę, kad negalėjote kontroliuoti dujų susikaupimą (pagadinti orą)?';
+      'Ar kada nors yra buvę, kad negalėjote kontroliuoti dujų susikaupimo (pagadinote orą)?';
 
   @override
   String get liquidStoolLeakageQuestion =>
