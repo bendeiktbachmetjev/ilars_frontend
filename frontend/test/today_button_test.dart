@@ -11,8 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/main.dart';
+import 'package:lars_app/screens/dashboard/widgets/week_section.dart';
 import 'package:lars_app/services/app_language.dart';
-import 'package:lars_app/widgets/lars_line_chart.dart';
 
 import 'support/fake_server.dart';
 
@@ -21,12 +21,14 @@ void main() {
   setUp(() {
     appLanguage.value = const Locale('en');
     server = FakeServer();
-    server.answers['getLarsData'] = {
-      'status': 'ok',
-      'data': [
-        {'date': DateTime.now().toIso8601String(), 'score': 21},
+    server.answers['getDiary'] = diaryOf(
+      daily: [
+        {'date': daysAgo(1), 'stool_count': 3, 'night_stools': 'No'},
       ],
-    };
+      steps: [
+        {'date': daysAgo(1), 'step_count': 5000},
+      ],
+    );
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final plugin in const [
@@ -85,7 +87,7 @@ void main() {
         await settle(tester);
         expect(button(tester, 'Fill It Now'), place);
         expect(
-          tester.getRect(find.byType(LarsLineChart)).bottom,
+          tester.getRect(find.byType(WeekSection)).bottom,
           lessThanOrEqualTo(place.top),
         );
       });
@@ -131,7 +133,7 @@ void main() {
       server.answers['sendWeekly'] = {'status': 'ok', 'id': '1'};
       await startApp(tester, const Size(393, 852));
       final place = button(tester, 'Fill It Now');
-      final chart = tester.getRect(find.byType(LarsLineChart));
+      final week = tester.getRect(find.byType(WeekSection));
       await tester.tapAt(place.center);
       await settle(tester);
       await answerWeekly(tester);
@@ -149,7 +151,7 @@ void main() {
       await settle(tester);
 
       expect(button(tester, 'Already filled in'), place);
-      expect(tester.getRect(find.byType(LarsLineChart)), chart);
+      expect(tester.getRect(find.byType(WeekSection)), week);
       expect(find.byType(SnackBar), findsNothing);
       expect(server.to('getTodayEntry'), isEmpty);
       expect(
@@ -194,7 +196,7 @@ void main() {
       server.answers['getNextQuestionnaire'] = offline();
       await startApp(tester, const Size(393, 852));
       final retry = button(tester, 'Retry');
-      final chart = tester.getRect(find.byType(LarsLineChart));
+      final week = tester.getRect(find.byType(WeekSection));
 
       // The words stay while it is trying, so the page under them stays too.
       final slow = Completer<Object>();
@@ -203,7 +205,7 @@ void main() {
       await settle(tester);
       expect(find.text('Retry'), findsNothing);
       expect(find.textContaining('No connection'), findsOneWidget);
-      expect(tester.getRect(find.byType(LarsLineChart)), chart);
+      expect(tester.getRect(find.byType(WeekSection)), week);
       slow.complete(offline());
       await settle(tester);
       expect(button(tester, 'Retry'), retry);

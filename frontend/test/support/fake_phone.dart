@@ -133,7 +133,8 @@ class FakePhone {
         'start_date':
             stepsFrom ??
             DateTime(now.year, now.month, now.day).toString().substring(0, 10),
-        'data': <Object>[],
+        for (final part in ['daily', 'weekly', 'monthly', 'eq5d5l', 'steps'])
+          part: <Object>[],
       }),
       200,
     );

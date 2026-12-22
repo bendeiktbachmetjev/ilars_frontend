@@ -114,15 +114,16 @@ void main() {
     final phone = FakePhone()..offline = true;
     await phone.serve(() async {
       await openApp(tester, saved: signedIn);
-      // Of the questionnaire and of the chart
-      expect(find.text(lt.errorNoConnection), findsNWidgets(2));
+      expect(find.text(lt.errorNoConnection), findsOneWidget);
       await tester.tap(find.text(lt.profile));
       await settle(tester);
       await tester.tap(find.text('Русский'));
       await settle(tester);
-      await tester.tap(find.text(ru.dashboard));
-      await settle(tester);
-      expect(find.text(ru.errorNoConnection), findsNWidgets(2));
+      for (final tab in [ru.dashboard, ru.diary]) {
+        await tester.tap(find.text(tab));
+        await settle(tester);
+        expect(find.text(ru.errorNoConnection), findsOneWidget);
+      }
     });
   });
 }

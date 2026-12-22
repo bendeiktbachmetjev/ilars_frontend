@@ -21,9 +21,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
-  String get statistics => 'Statistics';
-
-  @override
   String get steps => 'Steps';
 
   @override
@@ -40,6 +37,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sixMonths => '6 Mo';
+
+  @override
+  String get diary => 'Diary';
+
+  @override
+  String get myWeek => 'My week';
+
+  @override
+  String get stool => 'Stool';
+
+  @override
+  String timesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'times a day',
+      one: 'time a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nightsWithoutStool => 'Nights without stool';
+
+  @override
+  String outOf(int total) {
+    return 'of $total';
+  }
+
+  @override
+  String get aDay => 'a day';
+
+  @override
+  String get answersAppearHere =>
+      'Fill in a questionnaire, and your answers will appear here.';
+
+  @override
+  String get atNight => 'At night';
+
+  @override
+  String get urgently => 'Urgent';
+
+  @override
+  String get leakage => 'Leakage';
+
+  @override
+  String get urgentNeed => 'Urgent need';
+
+  @override
+  String get food => 'Food';
+
+  @override
+  String get drinks => 'Drinks';
+
+  @override
+  String get noAnswers => 'No answers on this day';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
 
   @override
   String get dailyQuestionnaire => 'Daily Questionnaire';
@@ -77,10 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
-
-  @override
-  String get completeWeeklyQuestionnairesToSeeStatistics =>
-      'Complete weekly questionnaires to see your LARS score statistics';
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
@@ -377,9 +432,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extremelyAnxiousDepressed => 'I am extremely anxious or depressed';
 
   @override
-  String get noPatientCodeSet => 'No patient code set';
-
-  @override
   String get foodVegetablesAllTypes => 'Vegetables (all types)';
 
   @override
@@ -669,7 +721,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthDialogBody(String source) {
-    return 'iLARS collects your daily Steps data from $source. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.';
+    return 'iLARS collects your daily Steps data from $source. This data is used to visibly track your physical activity alongside your LARS scores in your diary, and is shared with your doctor to help comprehensively monitor your recovery and health.';
   }
 
   @override

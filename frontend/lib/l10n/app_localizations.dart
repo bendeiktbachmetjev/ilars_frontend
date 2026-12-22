@@ -124,13 +124,7 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
-  /// Statistics section title
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statistics;
-
-  /// Step count in the statistics
+  /// Step count: a row of Home and of the diary
   ///
   /// In en, this message translates to:
   /// **'Steps'**
@@ -165,6 +159,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'6 Mo'**
   String get sixMonths;
+
+  /// Tab, title and link: the patient's own answers by day
+  ///
+  /// In en, this message translates to:
+  /// **'Diary'**
+  String get diary;
+
+  /// Section of Home: the last seven days
+  ///
+  /// In en, this message translates to:
+  /// **'My week'**
+  String get myWeek;
+
+  /// How often there was stool: a row of Home and of the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Stool'**
+  String get stool;
+
+  /// After a larger number or a range (3–5 times a day); count is the last number of it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{time a day} other{times a day}}'**
+  String timesADay(int count);
+
+  /// Row of Home, for example 4 of 5
+  ///
+  /// In en, this message translates to:
+  /// **'Nights without stool'**
+  String get nightsWithoutStool;
+
+  /// After a number: 4 of 5 nights, bloating 4 of 10
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String outOf(int total);
+
+  /// After the average number of steps
+  ///
+  /// In en, this message translates to:
+  /// **'a day'**
+  String get aDay;
+
+  /// Home and the diary while there are no answers
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in a questionnaire, and your answers will appear here.'**
+  String get answersAppearHere;
+
+  /// Row of the diary's chart: nights with stool
+  ///
+  /// In en, this message translates to:
+  /// **'At night'**
+  String get atNight;
+
+  /// Row of the diary's chart: days with an urgent need
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get urgently;
+
+  /// Row of the diary's chart: days with stool leakage
+  ///
+  /// In en, this message translates to:
+  /// **'Leakage'**
+  String get leakage;
+
+  /// An answer in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent need'**
+  String get urgentNeed;
+
+  /// Before the list of what the patient ate that day
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get food;
+
+  /// Before the list of what the patient drank that day
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get drinks;
+
+  /// A day of the diary without a questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'No answers on this day'**
+  String get noAnswers;
+
+  /// Arrow in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// Arrow in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
 
   /// Daily questionnaire name
   ///
@@ -237,12 +333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
-
-  /// Message prompting to complete weekly questionnaires
-  ///
-  /// In en, this message translates to:
-  /// **'Complete weekly questionnaires to see your LARS score statistics'**
-  String get completeWeeklyQuestionnairesToSeeStatistics;
 
   /// Message when need more data for trends
   ///
@@ -790,12 +880,6 @@ abstract class AppLocalizations {
   /// **'I am extremely anxious or depressed'**
   String get extremelyAnxiousDepressed;
 
-  /// Message when patient code is not set in chart widget
-  ///
-  /// In en, this message translates to:
-  /// **'No patient code set'**
-  String get noPatientCodeSet;
-
   /// Vegetables food item name
   ///
   /// In en, this message translates to:
@@ -1321,7 +1405,7 @@ abstract class AppLocalizations {
   /// Dialog before the phone asks for the step data: what is read, why and who sees it
   ///
   /// In en, this message translates to:
-  /// **'iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'**
+  /// **'iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores in your diary, and is shared with your doctor to help comprehensively monitor your recovery and health.'**
   String healthDialogBody(String source);
 
   /// Dialog before the phone asks for the step data: the only button

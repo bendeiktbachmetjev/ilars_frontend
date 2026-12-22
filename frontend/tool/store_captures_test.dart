@@ -106,14 +106,6 @@ String _day(int daysAgo) {
       '${d.day.toString().padLeft(2, '0')}';
 }
 
-int _windowDays(String? period) => switch (period) {
-      'weekly' => 7,
-      'monthly' => 30,
-      '3months' => 90,
-      '6months' => 180,
-      _ => 365,
-    };
-
 Future<http.Response> _server(http.Request request) async {
   final path = request.url.path;
   final code = request.headers['X-Patient-Code'] ??
@@ -124,26 +116,25 @@ Future<http.Response> _server(http.Request request) async {
     _unknownRequests.add('$path (patient code "$code")');
     return http.Response('{"status":"error"}', 401);
   }
-  final window = _windowDays(request.url.queryParameters['period']);
   switch (path) {
     case '/getNextQuestionnaire':
       body = Map<String, dynamic>.from(_fixture['next_questionnaire'] as Map);
-    case '/getLarsData':
+    case '/getDiary':
       body = {
         'status': 'ok',
-        'data': [
-          for (final w in _fixture['weekly_lars'] as List)
-            if ((w['days_ago'] as int) <= window)
-              {'date': _day(w['days_ago'] as int), 'score': w['score']},
+        'daily': [
+          for (final d in _fixture['daily'] as List)
+            {...d as Map, 'date': _day(d['days_ago'] as int)},
         ],
-      };
-    case '/getStepsChartData':
-      body = {
-        'status': 'ok',
-        'data': [
+        'weekly': [
+          for (final w in _fixture['weekly_lars'] as List)
+            {'date': _day(w['days_ago'] as int), 'total_score': w['score']},
+        ],
+        'monthly': <Object>[],
+        'eq5d5l': <Object>[],
+        'steps': [
           for (final s in _fixture['steps'] as List)
-            if ((s['days_ago'] as int) <= window)
-              {'date': _day(s['days_ago'] as int), 'steps': s['steps']},
+            {'date': _day(s['days_ago'] as int), 'step_count': s['steps']},
         ],
       };
     case '/getStepsSyncInfo':
@@ -347,10 +338,15 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
   await tester.pumpWidget(RepaintBoundary(key: _shotKey, child: const MyApp()));
   await _settleData(tester);
 
-  // 1. Dashboard: the chart over three months (weekly LARS + daily steps).
-  await _tapText(tester, l10n.threeMonths);
-  await _settleData(tester);
+  // 1. Dashboard: today's questionnaire and the week.
   await _save(tester, lang, 'dashboard');
+
+  // The diary: a month of answers, and yesterday in full.
+  await tester.tap(find.text(l10n.diary).last);
+  await _frames(tester);
+  await _save(tester, lang, 'diary');
+  await tester.tap(find.text(l10n.dashboard));
+  await _frames(tester);
 
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
 

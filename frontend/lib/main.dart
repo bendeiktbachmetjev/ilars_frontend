@@ -4,10 +4,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/dashboard/dashboard_screen.dart'
     show DashboardScreen, DashboardScreenState;
+import 'screens/diary/diary_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/recommendations/recommendations_screen.dart';
 import 'services/api_service.dart';
 import 'services/app_language.dart';
+import 'services/diary.dart';
 import 'services/notification_service.dart';
 import 'services/step_tracking_service.dart';
 import 'theme/apple_style.dart';
@@ -64,14 +66,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final GlobalKey<DashboardScreenState> _dashboardKey = GlobalKey<DashboardScreenState>();
   final GlobalKey<RecommendationsScreenState> _recommendationsKey = GlobalKey<RecommendationsScreenState>();
   final GlobalKey<ProfileScreenState> _profileKey = GlobalKey<ProfileScreenState>();
+  final GlobalKey<DiaryScreenState> _diaryKey = GlobalKey<DiaryScreenState>();
+  final Diary _diary = Diary();
 
   late final List<Widget> _screens = [
     DashboardScreen(
       key: _dashboardKey,
+      diary: _diary,
       onQuestionnaireSubmitted: () =>
           _updateRemindersAndSteps(submitted: true),
       onPatientCodeChanged: _refreshProfile,
+      onOpenDiary: ([day]) {
+        _onItemTapped(1);
+        if (day != null) _diaryKey.currentState?.show(day);
+      },
     ),
+    DiaryScreen(key: _diaryKey, diary: _diary),
     RecommendationsScreen(key: _recommendationsKey),
     ProfileScreen(
       key: _profileKey,
@@ -150,8 +160,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _healthDialogOpen = false;
     }
     
-    // ignore: unawaited_futures
-    StepTrackingService.instance.syncSteps();
+    // The diary was loaded without the steps that were sent only now.
+    if (await StepTrackingService.instance.syncSteps() && mounted) {
+      _diary.refresh();
+    }
   }
 
   @override
@@ -163,6 +175,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _diary.dispose();
     super.dispose();
   }
 
@@ -183,7 +196,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void _onItemTapped(int index) {
     // A message of the tab that is left would cover the button of the next one.
     ScaffoldMessenger.of(context).clearSnackBars();
-    if (index == 1 && _selectedIndex != 1) {
+    if (index == 2 && _selectedIndex != 2) {
       _recommendationsKey.currentState?.playEntrance();
     }
     setState(() {
@@ -248,14 +261,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
         ),
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        // Hidden tabs keep their state but do not animate (the
-        // Recommendations tab has looping exercise animations).
-        children: [
-          for (final (i, screen) in _screens.indexed)
-            TickerMode(enabled: i == _selectedIndex, child: screen),
-        ],
+      // "Back" on Android leads to Home first, for example from a day of the
+      // diary that was opened there.
+      body: PopScope(
+        canPop: _selectedIndex == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onItemTapped(0);
+        },
+        child: IndexedStack(
+          index: _selectedIndex,
+          // Hidden tabs keep their state but do not animate (the
+          // Recommendations tab has looping exercise animations).
+          children: [
+            for (final (i, screen) in _screens.indexed)
+              TickerMode(enabled: i == _selectedIndex, child: screen),
+          ],
+        ),
       ),
       bottomNavigationBar: _CompactNavBar(
         selectedIndex: _selectedIndex,
@@ -279,6 +300,16 @@ class _CompactNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final items = [
+      (Icons.home_outlined, Icons.home_rounded, l10n.dashboard),
+      (Icons.event_note_outlined, Icons.event_note_rounded, l10n.diary),
+      (
+        Icons.lightbulb_outline_rounded,
+        Icons.lightbulb_rounded,
+        l10n.recommendations,
+      ),
+      (Icons.person_outline_rounded, Icons.person_rounded, l10n.profile),
+    ];
     return Container(
       decoration: const BoxDecoration(
         color: AppleStyle.surface,
@@ -293,42 +324,23 @@ class _CompactNavBar extends StatelessWidget {
               // All labels in the size at which the longest one fits.
               final double labelSize = fittingFontSize(
                 context,
-                [l10n.dashboard, l10n.recommendations, l10n.profile],
+                [for (final (_, _, label) in items) label],
                 _CompactNavItem.labelStyle,
-                constraints.maxWidth / 3 - 2 * _CompactNavItem.inset,
+                constraints.maxWidth / items.length - 2 * _CompactNavItem.inset,
               );
               return Row(
                 children: [
-                  Expanded(
-                    child: _CompactNavItem(
-                      icon: Icons.home_outlined,
-                      selectedIcon: Icons.home_rounded,
-                      label: l10n.dashboard,
-                      labelSize: labelSize,
-                      selected: selectedIndex == 0,
-                      onTap: () => onTap(0),
+                  for (final (i, (icon, selectedIcon, label)) in items.indexed)
+                    Expanded(
+                      child: _CompactNavItem(
+                        icon: icon,
+                        selectedIcon: selectedIcon,
+                        label: label,
+                        labelSize: labelSize,
+                        selected: i == selectedIndex,
+                        onTap: () => onTap(i),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: _CompactNavItem(
-                      icon: Icons.lightbulb_outline_rounded,
-                      selectedIcon: Icons.lightbulb_rounded,
-                      label: l10n.recommendations,
-                      labelSize: labelSize,
-                      selected: selectedIndex == 1,
-                      onTap: () => onTap(1),
-                    ),
-                  ),
-                  Expanded(
-                    child: _CompactNavItem(
-                      icon: Icons.person_outline_rounded,
-                      selectedIcon: Icons.person_rounded,
-                      label: l10n.profile,
-                      labelSize: labelSize,
-                      selected: selectedIndex == 2,
-                      onTap: () => onTap(2),
-                    ),
-                  ),
                 ],
               );
             },

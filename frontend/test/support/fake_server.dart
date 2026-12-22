@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/l10n/app_localizations.dart';
+import 'package:lars_app/services/diary.dart';
 
 const testCode = 'TEST-0001';
 
@@ -31,6 +32,28 @@ Map<String, dynamic> filled(String type) => {
   'reason': 'done',
 };
 
+/// /getDiary: rows of the server, each with its date (see [daysAgo]).
+Map<String, dynamic> diaryOf({
+  List<Map<String, dynamic>> daily = const [],
+  List<Map<String, dynamic>> weekly = const [],
+  List<Map<String, dynamic>> monthly = const [],
+  List<Map<String, dynamic>> eq5d5l = const [],
+  List<Map<String, dynamic>> steps = const [],
+}) => {
+  'status': 'ok',
+  'daily': daily,
+  'weekly': weekly,
+  'monthly': monthly,
+  'eq5d5l': eq5d5l,
+  'steps': steps,
+};
+
+/// The date of the day [days] before today on the phone's clock.
+String daysAgo(int days) => diaryToday()
+    .subtract(Duration(days: days))
+    .toIso8601String()
+    .substring(0, 10);
+
 /// What the http package throws when the phone is offline. The text names the
 /// server, which the patient must never see.
 http.ClientException offline() => http.ClientException(
@@ -43,8 +66,7 @@ class FakeServer {
   /// a Future of one of these (to answer later), or a function of the request.
   final Map<String, Object> answers = {
     'getNextQuestionnaire': due('daily'),
-    'getLarsData': {'status': 'ok', 'data': []},
-    'getStepsChartData': {'status': 'ok', 'data': []},
+    'getDiary': diaryOf(),
     'getPatientProfile': {
       'status': 'ok',
       'email': null,

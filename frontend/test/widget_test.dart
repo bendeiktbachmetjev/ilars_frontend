@@ -52,6 +52,11 @@ void main() {
   ) async {
     final server = FakeServer();
     server.answers['updatePatientProfile'] = {'status': 'ok'};
+    server.answers['getDiary'] = diaryOf(
+      weekly: [
+        {'date': daysAgo(1), 'total_score': 30},
+      ],
+    );
     await server.run(() async {
       await startApp(tester);
       await tester.enterText(find.byType(TextField).first, testCode);
@@ -59,6 +64,9 @@ void main() {
       await tester.tap(find.text('Log In'));
       await settle(tester);
       expect(find.text('Fill It Now'), findsOneWidget);
+      await tester.tap(find.text('Diary').last);
+      await settle(tester);
+      expect(find.text('LARS: 30'), findsOneWidget);
 
       await tester.tap(find.text('Profile'));
       await settle(tester);
@@ -69,6 +77,9 @@ void main() {
       await settle(tester);
       expect(find.text('Log In'), findsOneWidget);
       expect(find.text('Fill It Now'), findsNothing);
+      await tester.tap(find.text('Diary'));
+      await settle(tester);
+      expect(find.text('LARS: 30'), findsNothing);
     });
   });
 }

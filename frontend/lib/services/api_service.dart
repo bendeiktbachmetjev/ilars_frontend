@@ -165,11 +165,10 @@ class ApiService {
     return _success(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
-  Future<Map<String, dynamic>> getLarsData({
-    required String patientCode,
-    required String period, // "weekly", "monthly", or "yearly"
-  }) async {
-    final uri = Uri.parse('$_baseUrl/getLarsData?period=$period');
+  /// The patient's own answers and steps of the last year: what they said in
+  /// the daily questionnaires, the LARS totals, and when the others were filled.
+  Future<Map<String, dynamic>> getDiary({required String patientCode}) async {
+    final uri = Uri.parse('$_baseUrl/getDiary');
     return _json(http.get(uri, headers: _headers(patientCode)));
   }
 
@@ -234,14 +233,6 @@ class ApiService {
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/getStepsSyncInfo');
-    return _json(http.get(uri, headers: _headers(patientCode)));
-  }
-
-  Future<Map<String, dynamic>> getStepsChartData({
-    required String patientCode,
-    required String period, // "weekly", "monthly", or "yearly"
-  }) async {
-    final uri = Uri.parse('$_baseUrl/getStepsChartData?period=$period');
     return _json(http.get(uri, headers: _headers(patientCode)));
   }
 

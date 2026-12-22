@@ -21,9 +21,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get profile => 'Profilis';
 
   @override
-  String get statistics => 'Statistika';
-
-  @override
   String get steps => 'Žingsniai';
 
   @override
@@ -40,6 +37,70 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get sixMonths => '6 mėn.';
+
+  @override
+  String get diary => 'Dienoraštis';
+
+  @override
+  String get myWeek => 'Mano savaitė';
+
+  @override
+  String get stool => 'Tuštinimasis';
+
+  @override
+  String timesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kartų per dieną',
+      many: 'karto per dieną',
+      few: 'kartus per dieną',
+      one: 'kartą per dieną',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nightsWithoutStool => 'Naktys be tuštinimosi';
+
+  @override
+  String outOf(int total) {
+    return 'iš $total';
+  }
+
+  @override
+  String get aDay => 'per dieną';
+
+  @override
+  String get answersAppearHere =>
+      'Užpildykite klausimyną, ir čia matysite savo atsakymus.';
+
+  @override
+  String get atNight => 'Naktį';
+
+  @override
+  String get urgently => 'Staigus noras';
+
+  @override
+  String get leakage => 'Nelaikymas';
+
+  @override
+  String get urgentNeed => 'Staigus noras tuštintis';
+
+  @override
+  String get food => 'Maistas';
+
+  @override
+  String get drinks => 'Gėrimai';
+
+  @override
+  String get noAnswers => 'Šią dieną atsakymų nėra';
+
+  @override
+  String get previousDay => 'Ankstesnė diena';
+
+  @override
+  String get nextDay => 'Kita diena';
 
   @override
   String get dailyQuestionnaire => 'Kasdieninis klausimynas';
@@ -78,10 +139,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get retry => 'Bandyti dar kartą';
-
-  @override
-  String get completeWeeklyQuestionnairesToSeeStatistics =>
-      'Užbaikite savaitinius klausimynus, kad pamatytumėte savo LARS balo statistiką';
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
@@ -386,9 +443,6 @@ class AppLocalizationsLt extends AppLocalizations {
       'Esu nepaprastai sunerimęs (-usi) ar apimtas (-a) depresijos';
 
   @override
-  String get noPatientCodeSet => 'Paciento kodas nenustatytas';
-
-  @override
   String get foodVegetablesAllTypes => 'Daržovės (visų tipų)';
 
   @override
@@ -679,7 +733,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String healthDialogBody(String source) {
-    return 'iLARS kasdien nuskaito jūsų žingsnių skaičių iš „$source“. Šie duomenys rodomi pagrindiniame ekrane šalia jūsų LARS balų ir perduodami jūsų gydytojui, kad jis galėtų geriau stebėti jūsų sveikimą ir sveikatą.';
+    return 'iLARS kasdien nuskaito jūsų žingsnių skaičių iš „$source“. Šie duomenys rodomi dienoraštyje šalia jūsų LARS balų ir perduodami jūsų gydytojui, kad jis galėtų geriau stebėti jūsų sveikimą ir sveikatą.';
   }
 
   @override

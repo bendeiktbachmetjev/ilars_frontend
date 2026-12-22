@@ -16,13 +16,9 @@
   "@profile": {
     "description": "Profile tab label"
   },
-  "statistics": "Statistics",
-  "@statistics": {
-    "description": "Statistics section title"
-  },
   "steps": "Steps",
   "@steps": {
-    "description": "Step count in the statistics"
+    "description": "Step count: a row of Home and of the diary"
   },
   "weekly": "Week",
   "@weekly": {
@@ -44,6 +40,40 @@
   "@sixMonths": {
     "description": "6 months time period short label"
   },
+  "diary": "Diary",
+  "@diary": {"description": "Tab, title and link: the patient's own answers by day"},
+  "myWeek": "My week",
+  "@myWeek": {"description": "Section of Home: the last seven days"},
+  "stool": "Stool",
+  "@stool": {"description": "How often there was stool: a row of Home and of the diary"},
+  "timesADay": "{count, plural, =1{time a day} other{times a day}}",
+  "@timesADay": {"description": "After a larger number or a range (3–5 times a day); count is the last number of it", "placeholders": {"count": {"type": "int"}}},
+  "nightsWithoutStool": "Nights without stool",
+  "@nightsWithoutStool": {"description": "Row of Home, for example 4 of 5"},
+  "outOf": "of {total}",
+  "@outOf": {"description": "After a number: 4 of 5 nights, bloating 4 of 10", "placeholders": {"total": {"type": "int"}}},
+  "aDay": "a day",
+  "@aDay": {"description": "After the average number of steps"},
+  "answersAppearHere": "Fill in a questionnaire, and your answers will appear here.",
+  "@answersAppearHere": {"description": "Home and the diary while there are no answers"},
+  "atNight": "At night",
+  "@atNight": {"description": "Row of the diary's chart: nights with stool"},
+  "urgently": "Urgent",
+  "@urgently": {"description": "Row of the diary's chart: days with an urgent need"},
+  "leakage": "Leakage",
+  "@leakage": {"description": "Row of the diary's chart: days with stool leakage"},
+  "urgentNeed": "Urgent need",
+  "@urgentNeed": {"description": "An answer in the diary"},
+  "food": "Food",
+  "@food": {"description": "Before the list of what the patient ate that day"},
+  "drinks": "Drinks",
+  "@drinks": {"description": "Before the list of what the patient drank that day"},
+  "noAnswers": "No answers on this day",
+  "@noAnswers": {"description": "A day of the diary without a questionnaire"},
+  "previousDay": "Previous day",
+  "@previousDay": {"description": "Arrow in the diary"},
+  "nextDay": "Next day",
+  "@nextDay": {"description": "Arrow in the diary"},
   "dailyQuestionnaire": "Daily Questionnaire",
   "@dailyQuestionnaire": {
     "description": "Daily questionnaire name"
@@ -91,10 +121,6 @@
   "retry": "Retry",
   "@retry": {
     "description": "Retry button label"
-  },
-  "completeWeeklyQuestionnairesToSeeStatistics": "Complete weekly questionnaires to see your LARS score statistics",
-  "@completeWeeklyQuestionnairesToSeeStatistics": {
-    "description": "Message prompting to complete weekly questionnaires"
   },
   "completeMoreWeeklyQuestionnaires": "Complete more weekly questionnaires to see improvement trends",
   "@completeMoreWeeklyQuestionnaires": {
@@ -473,10 +499,6 @@
   "@extremelyAnxiousDepressed": {
     "description": "Extremely anxious or depressed option"
   },
-  "noPatientCodeSet": "No patient code set",
-  "@noPatientCodeSet": {
-    "description": "Message when patient code is not set in chart widget"
-  },
   "foodVegetablesAllTypes": "Vegetables (all types)",
   "@foodVegetablesAllTypes": {
     "description": "Vegetables food item name"
@@ -743,7 +765,7 @@
   "@enterEmailFirst": {"description": "Subscribe with an empty email field"},
   "healthDialogTitle": "Health Data Access",
   "@healthDialogTitle": {"description": "Dialog before the phone asks for the step data: title"},
-  "healthDialogBody": "iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.",
+  "healthDialogBody": "iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores in your diary, and is shared with your doctor to help comprehensively monitor your recovery and health.",
   "@healthDialogBody": {
     "description": "Dialog before the phone asks for the step data: what is read, why and who sees it",
     "placeholders": {"source": {"type": "String", "example": "Health Connect"}}

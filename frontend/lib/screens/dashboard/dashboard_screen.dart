@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../services/diary.dart';
 import '../../services/phone_date.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/bottom_action.dart';
@@ -16,9 +17,9 @@ import '../questionnaires/monthly_questionnaire_screen.dart';
 import '../questionnaires/questionnaire_route.dart';
 import '../questionnaires/weekly_questionnaire_screen.dart';
 import 'widgets/inline_login_form.dart';
-import 'widgets/statistics_section.dart';
 import 'widgets/today_button.dart';
 import 'widgets/today_questionnaire_card.dart';
+import 'widgets/week_section.dart';
 
 /// Dashboard root. Owns all state and controllers; defers presentation to
 /// small widgets in the `widgets/` folder so this file stays focused on
@@ -26,12 +27,17 @@ import 'widgets/today_questionnaire_card.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
+    required this.diary,
     this.onQuestionnaireSubmitted,
     this.onPatientCodeChanged,
+    this.onOpenDiary,
   });
 
+  /// Refreshed together with today's questionnaire.
+  final Diary diary;
   final VoidCallback? onQuestionnaireSubmitted;
   final VoidCallback? onPatientCodeChanged;
+  final void Function([DateTime? day])? onOpenDiary;
 
   @override
   State<DashboardScreen> createState() => DashboardScreenState();
@@ -50,9 +56,6 @@ class DashboardScreenState extends State<DashboardScreen>
   String? _todayFilledType;
   bool _isLoadingQuestionnaire = true;
   String? _errorMessage;
-
-  final GlobalKey<StatisticsSectionState> _statisticsKey =
-      GlobalKey<StatisticsSectionState>();
 
   // Each load gets a number; only the newest one may change the screen.
   int _loadNumber = 0;
@@ -94,7 +97,7 @@ class DashboardScreenState extends State<DashboardScreen>
 
   Future<void> _refresh() => Future.wait([
         _loadNextQuestionnaire(),
-        _statisticsKey.currentState?.refresh() ?? Future.value(),
+        widget.diary.refresh(),
       ]);
 
   Future<void> refreshAllData() async {
@@ -273,10 +276,7 @@ class DashboardScreenState extends State<DashboardScreen>
       _loadedDate = phoneDate();
     });
     widget.onQuestionnaireSubmitted?.call();
-    // Weekly (LARS) submissions move the chart, so refresh statistics too.
-    if (type == 'weekly') {
-      _statisticsKey.currentState?.refresh();
-    }
+    widget.diary.addToday(type);
   }
 
   String _questionnaireNameFor(BuildContext context, String? type) {
@@ -338,8 +338,12 @@ class DashboardScreenState extends State<DashboardScreen>
                           questionnaireName: _questionnaireNameFor(
                               context, _todayFilledType ?? _nextQuestionnaireType),
                         ),
-                        const SizedBox(height: 32),
-                        StatisticsSection(key: _statisticsKey),
+                        const SizedBox(height: 20),
+                        WeekSection(
+                          diary: widget.diary,
+                          homeFailed: status == TodayStatus.failed,
+                          onOpenDiary: ([day]) => widget.onOpenDiary?.call(day),
+                        ),
                       ],
                     ),
             ),

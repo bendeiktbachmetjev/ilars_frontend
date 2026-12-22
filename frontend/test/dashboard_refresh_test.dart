@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lars_app/screens/dashboard/dashboard_screen.dart';
 import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart';
+import 'package:lars_app/services/diary.dart';
 import 'package:lars_app/services/phone_date.dart';
 
 import 'support/fake_server.dart';
@@ -38,7 +39,9 @@ void main() {
     String? code = testCode,
   }) => pumpHome(
     tester,
-    Scaffold(body: DashboardScreen(key: dashboard)),
+    Scaffold(
+      body: DashboardScreen(key: dashboard, diary: Diary()),
+    ),
     locale: locale,
     code: code,
   );
@@ -64,11 +67,11 @@ void main() {
       server.answers['getNextQuestionnaire'] = filled(
         'daily',
       ); // on the website
-      final charts = server.to('getLarsData').length;
+      final diaries = server.to('getDiary').length;
       await leaveAndComeBack(tester);
       expect(find.text('Fill It Now'), findsNothing);
       expect(find.text('Edit'), findsOneWidget);
-      expect(server.to('getLarsData').length, charts + 1);
+      expect(server.to('getDiary').length, diaries + 1);
     });
   });
 
@@ -96,6 +99,11 @@ void main() {
     await server.run(() async {
       phoneClock = () => DateTime(2026, 3, 8, 23, 59, 30);
       server.answers['getNextQuestionnaire'] = filled('weekly');
+      server.answers['getDiary'] = diaryOf(
+        weekly: [
+          {'date': '2026-03-08', 'total_score': 20},
+        ],
+      );
       await show(tester);
       expect(find.text('Edit'), findsOneWidget);
       phoneClock = () => DateTime(2026, 3, 9, 0, 0, 1);
@@ -104,10 +112,15 @@ void main() {
       await settle(tester);
       expect(find.text('Edit'), findsNothing);
       expect(find.text('Fill It Now'), findsOneWidget);
-      expect(
-        server.to('getNextQuestionnaire').last.headers['X-Local-Date'],
-        '2026-03-09',
-      );
+      for (final path in ['getNextQuestionnaire', 'getDiary']) {
+        expect(server.to(path).last.headers['X-Local-Date'], '2026-03-09');
+      }
+      for (final day in [
+        'Sunday, March 8, Already filled in',
+        'Monday, March 9, No answers on this day',
+      ]) {
+        expect(find.bySemanticsLabel(day), findsOneWidget);
+      }
     });
   });
 
@@ -273,7 +286,12 @@ void main() {
       var told = 0;
       await pumpHome(
         tester,
-        Scaffold(body: DashboardScreen(onQuestionnaireSubmitted: () => told++)),
+        Scaffold(
+          body: DashboardScreen(
+            diary: Diary(),
+            onQuestionnaireSubmitted: () => told++,
+          ),
+        ),
       );
       await tester.tap(find.text('Fill It Now'));
       await tester.pumpAndSettle();
@@ -284,10 +302,14 @@ void main() {
       }
       await tester.pump();
       server.answers['getNextQuestionnaire'] = offline();
+      server.answers['getDiary'] = offline();
+      expect(find.text('LARS'), findsNothing);
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
       expect(find.text('Fill It Now'), findsNothing);
       expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('LARS'), findsOneWidget); // on today's circle
+      expect(server.to('getDiary'), hasLength(2));
       expect(told, 1);
     });
   });

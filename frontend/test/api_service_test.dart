@@ -36,7 +36,7 @@ final calls = <String, Future<Object?> Function()>{
     painDiscomfort: 0,
     anxietyDepression: 0,
   ),
-  'getLarsData': () => api.getLarsData(patientCode: testCode, period: 'weekly'),
+  'getDiary': () => api.getDiary(patientCode: testCode),
   'validatePatientCode': () => api.validatePatientCode(patientCode: testCode),
   'updatePatientProfile': () => api.updatePatientProfile(
     patientCode: testCode,
@@ -49,8 +49,6 @@ final calls = <String, Future<Object?> Function()>{
       api.subscribePatient(patientCode: testCode, email: 'test@example.com'),
   'sendSteps': () => api.sendSteps(patientCode: testCode, steps: []),
   'getStepsSyncInfo': () => api.getStepsSyncInfo(patientCode: testCode),
-  'getStepsChartData': () =>
-      api.getStepsChartData(patientCode: testCode, period: 'weekly'),
   'getNextQuestionnaire': () => api.getNextQuestionnaire(patientCode: testCode),
   'getTodayEntry': () =>
       api.getTodayEntry(patientCode: testCode, type: 'daily'),

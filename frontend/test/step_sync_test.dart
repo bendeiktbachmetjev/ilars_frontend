@@ -7,9 +7,11 @@
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lars_app/main.dart';
 import 'package:lars_app/services/step_tracking_service.dart';
 
 import 'support/fake_phone.dart';
@@ -171,6 +173,29 @@ void main() {
       phone.mayReadSteps = false;
       await sync();
       expect((asked(), synced()), (0, 0));
+    });
+  });
+
+  testWidgets('steps that were just sent get into the diary', (tester) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    phone.steps[yesterday] = 4321;
+    phone.stepsFrom = date(yesterday);
+    SharedPreferences.setMockInitialValues({
+      'patient_code': 'TEST01',
+      'has_seen_health_disclosure': true,
+    });
+    await phone.serve(() async {
+      await tester.pumpWidget(const MyApp());
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(phone.sentSteps, {date(yesterday): 4321});
+      expect(
+        phone.requests.lastIndexOf('/getDiary'),
+        greaterThan(phone.requests.indexOf('/sendSteps')),
+      );
+      await tester.pumpWidget(const SizedBox());
     });
   });
 }

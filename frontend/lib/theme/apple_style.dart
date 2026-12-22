@@ -57,11 +57,15 @@ class AppleStyle {
   /// Light tint of [accent]: a chosen answer, a note, an icon's backing.
   static const Color accentWash = Color(0xFFEFEDFD);
 
+  /// Softer [accent], 3:1 on [card]: the days of the diary's chart around the
+  /// chosen one.
+  static const Color accentSoft = Color(0xFF9487EE);
+
   /// Light tint of [success]: what is done.
   static const Color successWash = Color(0xFFE2F1EA);
 
-  /// The warm side of the app icon. Only the step bars of the chart use it;
-  /// the darker shade is the bar whose value is written out.
+  /// The warm side of the app icon. Only the step bars of the diary use it; the
+  /// darker shade is the bar of the chosen day.
   static const Color steps = Color(0xFFEF9A6B);
   static const Color stepsShown = Color(0xFFBF5722);
 

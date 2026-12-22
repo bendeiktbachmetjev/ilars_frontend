@@ -21,9 +21,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profile => 'Профиль';
 
   @override
-  String get statistics => 'Статистика';
-
-  @override
   String get steps => 'Шаги';
 
   @override
@@ -40,6 +37,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sixMonths => '6 мес.';
+
+  @override
+  String get diary => 'Дневник';
+
+  @override
+  String get myWeek => 'Моя неделя';
+
+  @override
+  String get stool => 'Стул';
+
+  @override
+  String timesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'раза в день',
+      many: 'раз в день',
+      few: 'раза в день',
+      one: 'раз в день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nightsWithoutStool => 'Ночи без стула';
+
+  @override
+  String outOf(int total) {
+    return 'из $total';
+  }
+
+  @override
+  String get aDay => 'в день';
+
+  @override
+  String get answersAppearHere =>
+      'Заполните опросник, и здесь появятся ваши ответы.';
+
+  @override
+  String get atNight => 'Ночью';
+
+  @override
+  String get urgently => 'Срочно';
+
+  @override
+  String get leakage => 'Подтекание';
+
+  @override
+  String get urgentNeed => 'Срочные позывы';
+
+  @override
+  String get food => 'Еда';
+
+  @override
+  String get drinks => 'Напитки';
+
+  @override
+  String get noAnswers => 'За этот день ответов нет';
+
+  @override
+  String get previousDay => 'Предыдущий день';
+
+  @override
+  String get nextDay => 'Следующий день';
 
   @override
   String get dailyQuestionnaire => 'Ежедневный опросник';
@@ -77,10 +138,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
-
-  @override
-  String get completeWeeklyQuestionnairesToSeeStatistics =>
-      'Заполняйте еженедельные опросники, чтобы увидеть статистику LARS';
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
@@ -386,9 +443,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Я испытываю крайнюю тревогу или депрессию';
 
   @override
-  String get noPatientCodeSet => 'Код пациента не задан';
-
-  @override
   String get foodVegetablesAllTypes => 'Овощи (любые)';
 
   @override
@@ -678,7 +732,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String healthDialogBody(String source) {
-    return 'iLARS ежедневно считывает количество ваших шагов из $source. Эти данные показываются на главном экране рядом с вашими баллами LARS и передаются вашему врачу, чтобы он мог лучше следить за вашим восстановлением и здоровьем.';
+    return 'iLARS ежедневно считывает количество ваших шагов из $source. Эти данные показываются в дневнике рядом с вашими баллами LARS и передаются вашему врачу, чтобы он мог лучше следить за вашим восстановлением и здоровьем.';
   }
 
   @override

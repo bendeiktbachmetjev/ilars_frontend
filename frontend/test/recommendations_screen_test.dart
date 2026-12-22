@@ -75,7 +75,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 void main() {
   testWidgets('the tab sits between Home and Profile, label fitting',
       (tester) async {
-    // Wide window, large text: the label must shrink into its third. At
+    // Wide window, large text: the label must shrink into its quarter. At
     // phone width the existing Dashboard and Profile screens overflow in the
     // wide test font, so this test cannot use 375 px.
     tester.view.physicalSize = const Size(800, 600);
@@ -91,8 +91,8 @@ void main() {
     final label = tester.getRect(find.text('Recommendations'));
     expect(tester.getCenter(find.text('Home')).dx, lessThan(label.left));
     expect(tester.getCenter(find.text('Profile')).dx, greaterThan(label.right));
-    expect(label.left, greaterThanOrEqualTo(800 / 3));
-    expect(label.right, lessThanOrEqualTo(800 * 2 / 3));
+    expect(label.left, greaterThanOrEqualTo(800 / 2));
+    expect(label.right, lessThanOrEqualTo(800 * 3 / 4));
     expect(label.bottom, lessThanOrEqualTo(600));
 
     // Opening the tab replays the entrance; tapping it again does not.

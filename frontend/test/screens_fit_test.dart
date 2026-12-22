@@ -14,12 +14,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/screens/dashboard/dashboard_screen.dart';
+import 'package:lars_app/screens/diary/diary_screen.dart';
 import 'package:lars_app/screens/profile/profile_screen.dart';
 import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/eq5d5l_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/monthly_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart';
 import 'package:lars_app/screens/recommendations/recommendations_screen.dart';
+import 'package:lars_app/services/diary.dart';
 import 'package:lars_app/theme/apple_style.dart';
 
 import 'real_fonts.dart';
@@ -40,8 +42,41 @@ class AndroidScaler extends TextScaler {
   };
 }
 
+/// A daily questionnaire with something in every answer, and long numbers.
+const Map<String, Object> fullDay = {
+  'bristol_scale': 7,
+  'stool_count': 12,
+  'pads_used': 10,
+  'urgency': 'Yes',
+  'night_stools': 'Yes',
+  'leakage': 'Liquid',
+  'incomplete_evacuation': 'Yes',
+  'bloating': 10,
+  'impact_score': 10,
+  'activity_interfere': 10,
+  'food_vegetables_all': 10,
+  'food_root_vegetables': 10,
+  'food_whole_grains': 10,
+  'food_whole_grain_bread': 10,
+  'food_nuts_and_seeds': 10,
+  'food_legumes': 10,
+  'food_fruits_with_skin': 10,
+  'food_berries': 10,
+  'food_soft_fruits_no_skin': 10,
+  'food_muesli_and_bran': 10,
+  'drink_water': 10,
+  'drink_coffee': 10,
+  'drink_tea': 10,
+  'drink_alcohol': 10,
+  'drink_carbonated': 10,
+  'drink_juices': 10,
+  'drink_dairy': 10,
+  'drink_energy': 10,
+};
+
 /// A patient with a month of data and the daily questionnaire due, or filled
-/// already for the patient [filledToday].
+/// already for the patient [filledToday]. Yesterday every questionnaire was
+/// filled in.
 Future<http.Response> server(http.Request request) async {
   String day(int daysAgo) => DateTime.now()
       .subtract(Duration(days: daysAgo))
@@ -58,15 +93,23 @@ Future<http.Response> server(http.Request request) async {
           'questionnaire_type': 'daily',
           'is_today_filled': false,
         },
-        '/getLarsData' => {
-          'data': [
-            for (final ago in [23, 16, 9, 2]) {'date': day(ago), 'score': 31},
+        '/getDiary' => {
+          'daily': [
+            for (final ago in [20, 5, 3, 1]) {'date': day(ago), ...fullDay},
           ],
-        },
-        '/getStepsChartData' => {
-          'data': [
+          'weekly': [
+            for (final ago in [22, 15, 8, 1])
+              {'date': day(ago), 'total_score': 31},
+          ],
+          'monthly': [
+            {'date': day(1)},
+          ],
+          'eq5d5l': [
+            {'date': day(1)},
+          ],
+          'steps': [
             for (var ago = 30; ago > 0; ago--)
-              {'date': day(ago), 'steps': 12345},
+              {'date': day(ago), 'step_count': 12345},
           ],
         },
         '/getPatientProfile' => {'email': 'patient@example.com'},
@@ -95,9 +138,10 @@ void main() {
   setUpAll(loadRealFonts);
 
   final screens = {
-    'home': () => const DashboardScreen(),
-    'home, filled': () => const DashboardScreen(),
-    'login': () => const DashboardScreen(),
+    'home': () => DashboardScreen(diary: Diary()),
+    'home, filled': () => DashboardScreen(diary: Diary()),
+    'login': () => DashboardScreen(diary: Diary()),
+    'diary': () => DiaryScreen(diary: Diary()..refresh()),
     'recommendations': () => const RecommendationsScreen(),
     'profile': () => const ProfileScreen(),
     'daily': () => const DailyQuestionnaireScreen(),

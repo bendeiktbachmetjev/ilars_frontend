@@ -13,6 +13,7 @@ import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart'
 import 'package:lars_app/screens/questionnaires/eq5d5l_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/monthly_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart';
+import 'package:lars_app/services/diary.dart';
 
 import 'support/fake_server.dart';
 
@@ -74,7 +75,7 @@ void main() {
     };
     server.answers['sendWeekly'] = {'status': 'ok', 'id': '1'};
     await server.run(() async {
-      await pumpHome(tester, const Scaffold(body: DashboardScreen()));
+      await pumpHome(tester, Scaffold(body: DashboardScreen(diary: Diary())));
       await tester.tap(find.text('Edit'));
       await settle(tester);
       await tester.tap(find.text('Submit'));

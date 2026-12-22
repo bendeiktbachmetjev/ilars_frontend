@@ -47,31 +47,34 @@ class StepTrackingService {
     }
   }
 
-  /// Sync steps from the backend-determined start date up to yesterday.
+  /// Sync steps from the backend-determined start date up to yesterday. True
+  /// if there were any to send.
   /// Never two at once: a call during a sync starts one more after it, because
   /// the patient code may have changed.
-  Future<void> syncSteps() async {
+  Future<bool> syncSteps() async {
     _syncAgain = true;
-    if (_syncing) return;
+    if (_syncing) return false;
     _syncing = true;
+    var sent = false;
     try {
       while (_syncAgain) {
         _syncAgain = false;
-        await _syncOnce();
+        if (await _syncOnce()) sent = true;
       }
     } finally {
       _syncing = false;
     }
+    return sent;
   }
 
-  Future<void> _syncOnce() async {
+  Future<bool> _syncOnce() async {
     debugPrint('[Steps] syncSteps called (authorized=$_authorized)');
 
     final api = ApiService();
     final patientCode = await api.getPatientCode();
     if (patientCode == null || patientCode.isEmpty) {
       debugPrint('[Steps] No patient code — aborting sync');
-      return;
+      return false;
     }
 
     // Only request Health Connect permission when we know we can actually use the data
@@ -80,7 +83,7 @@ class StepTrackingService {
       final ok = await requestPermission();
       if (!ok) {
         debugPrint('[Steps] Not authorized — aborting sync');
-        return;
+        return false;
       }
     }
 
@@ -91,19 +94,19 @@ class StepTrackingService {
       final raw = syncInfo['start_date'] as String?;
       if (raw == null) {
         debugPrint('[Steps] Backend returned no start_date — aborting');
-        return;
+        return false;
       }
       startDate = DateTime.parse(raw);
       debugPrint('[Steps] Backend says sync from: $raw');
     } catch (e) {
       debugPrint('[Steps] Failed to get sync info: $e');
-      return;
+      return false;
     }
 
     final days = stepDaysToSync(startDate, DateTime.now());
     if (days.isEmpty) {
       debugPrint('[Steps] Already up to date (start=$startDate)');
-      return;
+      return false;
     }
 
     debugPrint('[Steps] Range: ${days.first} → ${days.last}');
@@ -133,15 +136,17 @@ class StepTrackingService {
     debugPrint('[Steps] Collected ${entries.length} day(s) with step data');
     if (entries.isEmpty) {
       debugPrint('[Steps] No step data to send — done');
-      return;
+      return false;
     }
 
     try {
       debugPrint('[Steps] Sending ${entries.length} entries to backend...');
       final response = await api.sendSteps(patientCode: patientCode, steps: entries);
       debugPrint('[Steps] Backend response: ${response.statusCode} ${response.body}');
+      return true;
     } catch (e) {
       debugPrint('[Steps] Send error: $e');
+      return false;
     }
   }
 }
