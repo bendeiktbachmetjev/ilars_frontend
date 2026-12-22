@@ -196,23 +196,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get flatusControlQuestion =>
-      'Случалось ли вам не контролировать газы?';
+      'Бывают ли у Вас случаи неконтролируемого отхождения газов?';
 
   @override
   String get liquidStoolLeakageQuestion =>
-      'Было ли у вас случайное подтекание жидкого стула?';
+      'Случаются ли у Вас эпизоды недержания жидкого кишечного содержимого?';
 
   @override
-  String get bowelFrequencyQuestion =>
-      'Как часто вы ходите в туалет по-большому?';
+  String get bowelFrequencyQuestion => 'Как часто Вы опорожняете кишечник?';
 
   @override
   String get repeatBowelOpeningQuestion =>
-      'Приходилось ли вам снова идти в туалет менее чем через час?';
+      'Возникает ли у Вас необходимость повторно опорожнить кишечник в течение часа после последнего стула?';
 
   @override
   String get urgencyToToiletQuestion =>
-      'Бывало ли у вас такое сильное желание сходить в туалет, что приходилось бежать?';
+      'Бывают ли у Вас позывы опорожнить кишечник настолько сильные, что посетить туалет необходимо немедленно?';
 
   @override
   String get totalScore => 'Общий балл:';
@@ -221,13 +220,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noNever => 'Нет, никогда';
 
   @override
-  String get yesLessThanOncePerWeek => 'Да, реже одного раза в неделю';
+  String get yesLessThanOncePerWeek => 'Да, но реже 1 раза в неделю';
 
   @override
-  String get yesAtLeastOncePerWeek => 'Да, не менее одного раза в неделю';
+  String get yesAtLeastOncePerWeek => 'Да, как минимум 1 раз в неделю';
 
   @override
-  String get moreThan7TimesPerDay => 'Чаще 7 раз в день (24 часа)';
+  String get moreThan7TimesPerDay => 'Более 7 раз в день (24 часа)';
 
   @override
   String timesPerDay(String min, String max) {
@@ -236,7 +235,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get lessThanOncePerDay => 'Реже одного раза в день (24 часа)';
+  String get lessThanOncePerDay => 'Реже 1 раза в день (24 часа)';
 
   @override
   String get monthlyQualityOfLife => 'Качество жизни за месяц';
