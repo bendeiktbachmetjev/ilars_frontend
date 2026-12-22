@@ -125,6 +125,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(l10n.healthDialogTitle),
           content: Text(l10n.healthDialogBody(source)),
           actions: [

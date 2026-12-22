@@ -57,6 +57,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
     final bool? learned = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.recKegelDialogTitle),
         actions: [
           TextButton(
