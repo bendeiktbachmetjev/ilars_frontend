@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../services/api_error.dart';
 import '../services/api_service.dart';
 import '../l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -19,8 +20,13 @@ class LarsLineChartState extends State<LarsLineChart> {
   List<FlSpot> _stepsData = [];
   bool _isLoading = true;
   String? _errorMessage;
-  bool _isLoadingInProgress = false;
   double _maxSteps = 0;
+
+  // Each load gets a number; only the newest one may change the chart.
+  int _loadNumber = 0;
+
+  // Whose data is on screen and for which period; null when there is none.
+  (String, TimePeriod)? _shown;
 
   @override
   void initState() {
@@ -28,38 +34,41 @@ class LarsLineChartState extends State<LarsLineChart> {
     _loadData();
   }
 
-  Future<void> refresh() async {
-    _isLoadingInProgress = false;
-    await _loadData();
-  }
+  Future<void> refresh() => _loadData();
 
+  /// Data of the same patient and period stays on screen during a refresh, and
+  /// also if the refresh fails.
   Future<void> _loadData() async {
-    if (_isLoadingInProgress) return;
-    
+    final number = ++_loadNumber;
+    final period = _selectedPeriod;
     setState(() {
-      _isLoading = true;
+      _isLoading = _shown?.$2 != period;
       _errorMessage = null;
-      _isLoadingInProgress = true;
     });
 
+    var keepData = false;
     try {
       final api = ApiService();
       final patientCode = await api.getPatientCode();
       
+      if (!mounted || number != _loadNumber) return;
+
       if (patientCode == null || patientCode.isEmpty) {
-        if (!mounted) return;
         setState(() {
           _isLoading = false;
           _larsData = [];
           _stepsData = [];
           _errorMessage = 'No patient code set';
-          _isLoadingInProgress = false;
+          _shown = null;
         });
         return;
       }
 
+      keepData = _shown == (patientCode, period);
+      if (!keepData) setState(() => _isLoading = true);
+
       // Backend accepts: weekly | monthly | 3months | 6months | yearly.
-      final periodStr = switch (_selectedPeriod) {
+      final periodStr = switch (period) {
         TimePeriod.weekly => 'weekly',
         TimePeriod.monthly => 'monthly',
         TimePeriod.threeMonths => '3months',
@@ -106,7 +115,7 @@ class LarsLineChartState extends State<LarsLineChart> {
         stepsSpots.sort((a, b) => a.x.compareTo(b.x));
       }
 
-      if (!mounted) return;
+      if (!mounted || number != _loadNumber) return;
 
       setState(() {
         _larsData = larsSpots;
@@ -115,18 +124,17 @@ class LarsLineChartState extends State<LarsLineChart> {
         _maxSteps = absoluteMaxSteps < 1000 ? 1000 : absoluteMaxSteps;
         _isLoading = false;
         _errorMessage = null;
-        _isLoadingInProgress = false;
+        _shown = (patientCode, period);
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to fetch LARS data:${e.toString()}';
-          _larsData = [];
-          _stepsData = [];
-          _isLoadingInProgress = false;
-        });
-      }
+      if (!mounted || number != _loadNumber || keepData) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = apiErrorText(AppLocalizations.of(context)!, e);
+        _larsData = [];
+        _stepsData = [];
+        _shown = null;
+      });
     }
   }
 
