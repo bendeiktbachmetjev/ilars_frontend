@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../screens/dashboard/widgets/pill_button.dart';
 import '../../theme/apple_style.dart';
+import '../bottom_action.dart';
 import '../content_width.dart';
 import '../fitted_text.dart';
 import 'answer_fields.dart';
@@ -55,25 +56,12 @@ class QuestionnaireScaffold extends StatelessWidget {
         ),
       ),
       // In this slot, messages float above the button instead of over it.
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppleStyle.surface,
-          border: Border(top: BorderSide(color: AppleStyle.track)),
-        ),
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: ContentWidth(
-              child: PillButton(
-                label: AppLocalizations.of(context)!.submit,
-                onPressed: onSubmit,
-                style: PillButtonStyle.primary,
-                busy: submitting,
-              ),
-            ),
-          ),
+      bottomNavigationBar: BottomAction(
+        PillButton(
+          label: AppLocalizations.of(context)!.submit,
+          onPressed: onSubmit,
+          style: PillButtonStyle.primary,
+          busy: submitting,
         ),
       ),
     );

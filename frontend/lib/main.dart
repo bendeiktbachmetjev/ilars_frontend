@@ -174,6 +174,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   void _onItemTapped(int index) {
+    // A message of the tab that is left would cover the button of the next one.
+    ScaffoldMessenger.of(context).clearSnackBars();
     if (index == 1 && _selectedIndex != 1) {
       _recommendationsKey.currentState?.playEntrance();
     }

@@ -7,6 +7,7 @@ import '../../services/api_error.dart';
 import '../../services/api_service.dart';
 import '../../services/phone_date.dart';
 import '../../theme/apple_style.dart';
+import '../../widgets/bottom_action.dart';
 import '../../widgets/content_width.dart';
 import '../../widgets/show_message.dart';
 import '../questionnaires/daily_questionnaire_screen.dart';
@@ -14,6 +15,7 @@ import '../questionnaires/eq5d5l_questionnaire_screen.dart';
 import '../questionnaires/monthly_questionnaire_screen.dart';
 import '../questionnaires/weekly_questionnaire_screen.dart';
 import 'widgets/inline_login_form.dart';
+import 'widgets/pill_button.dart';
 import 'widgets/statistics_section.dart';
 import 'widgets/today_questionnaire_card.dart';
 
@@ -263,48 +265,78 @@ class DashboardScreenState extends State<DashboardScreen>
     }
   }
 
+  TodayStatus get _status {
+    if (_errorMessage == 'patient_code_not_set') return TodayStatus.loggedOut;
+    // Loading while today's card is there: its answers are being opened.
+    if (_isLoadingQuestionnaire && _loadedDate == null) {
+      return TodayStatus.loading;
+    }
+    if (_errorMessage != null) return TodayStatus.failed;
+    if (_todayFilledType != null) return TodayStatus.filled;
+    // Or is_today_filled=true without a type from the server.
+    if (_nextQuestionnaireType == null || _isTodayFilled) {
+      return TodayStatus.nothingDue;
+    }
+    return TodayStatus.due;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Loading while today's card is there: its answers are being opened.
-    final bool isOpening = _isLoadingQuestionnaire && _loadedDate != null;
+    final l10n = AppLocalizations.of(context)!;
+    final status = _status;
+    final PillButton? button = switch (status) {
+      TodayStatus.due => PillButton(
+          label: l10n.fillItNow,
+          onPressed: () => _openNextQuestionnaire(context),
+          style: PillButtonStyle.primary,
+        ),
+      TodayStatus.failed => PillButton(
+          label: l10n.retry,
+          icon: Icons.refresh_rounded,
+          onPressed: refreshAllData,
+          style: PillButtonStyle.primary,
+        ),
+      _ => null,
+    };
     // Material (instead of Container) so the surface color fills the full
     // IndexedStack viewport even when scroll content is shorter than screen.
     return Material(
       color: AppleStyle.surface,
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
+      child: Column(
+        children: [
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: ContentWidth(
+                  child: status == TodayStatus.loggedOut
+                      ? InlineLoginForm(onLoginSuccess: refreshAllData)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TodayQuestionnaireCard(
+                              status: status,
+                              errorMessage: _errorMessage,
+                              questionnaireName: _questionnaireNameFor(context,
+                                  _todayFilledType ?? _nextQuestionnaireType),
+                              isOpening: _isLoadingQuestionnaire,
+                              onEditToday: () =>
+                                  _editTodayQuestionnaire(context),
+                            ),
+                            const SizedBox(height: 32),
+                            StatisticsSection(key: _statisticsKey),
+                          ],
+                        ),
+                ),
+              ),
+            ),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          child: ContentWidth(
-            child: _errorMessage == 'patient_code_not_set'
-                ? InlineLoginForm(onLoginSuccess: refreshAllData)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TodayQuestionnaireCard(
-                        isLoading: _isLoadingQuestionnaire && !isOpening,
-                        isOpening: isOpening,
-                        errorMessage: _errorMessage,
-                        nextQuestionnaireType: _nextQuestionnaireType,
-                        isTodayFilled: _isTodayFilled,
-                        todayFilledType: _todayFilledType,
-                        nextQuestionnaireName: _questionnaireNameFor(
-                            context, _nextQuestionnaireType),
-                        todayFilledQuestionnaireName:
-                            _questionnaireNameFor(context, _todayFilledType),
-                        onFillNow: () => _openNextQuestionnaire(context),
-                        onEditToday: () => _editTodayQuestionnaire(context),
-                        onRetry: refreshAllData,
-                      ),
-                      const SizedBox(height: 32),
-                      StatisticsSection(key: _statisticsKey),
-                    ],
-                  ),
-          ),
-        ),
+          if (button != null) BottomAction(button),
+        ],
       ),
     );
   }

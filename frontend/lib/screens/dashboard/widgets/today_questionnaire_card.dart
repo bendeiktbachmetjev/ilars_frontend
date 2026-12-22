@@ -4,82 +4,48 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
 import '../../../widgets/fitted_text.dart';
 import '../../../widgets/screen_headline.dart';
-import 'pill_button.dart';
 
-/// Top of the dashboard: today's date, the state of today's questionnaire
-/// and its primary CTA.
+/// What the dashboard has to say about today.
+enum TodayStatus { loggedOut, loading, failed, filled, nothingDue, due }
+
+/// Top of the dashboard: today's date and the state of today's questionnaire.
+/// The button that fills it in is at the bottom of the screen.
 ///
-/// Pure presentation widget: all business logic (deciding which branch to
-/// show, opening a questionnaire, editing today's answers) stays inside the
-/// dashboard state. This widget only maps already-computed state into the
-/// corresponding UI.
+/// Pure presentation widget: all business logic (deciding on the [status],
+/// editing today's answers) stays inside the dashboard state.
 class TodayQuestionnaireCard extends StatelessWidget {
   const TodayQuestionnaireCard({
     super.key,
-    required this.isLoading,
-    required this.isOpening,
+    required this.status,
     required this.errorMessage,
-    required this.nextQuestionnaireType,
-    required this.isTodayFilled,
-    required this.todayFilledType,
-    required this.nextQuestionnaireName,
-    required this.todayFilledQuestionnaireName,
-    required this.onFillNow,
+    required this.questionnaireName,
+    required this.isOpening,
     required this.onEditToday,
-    required this.onRetry,
   });
 
-  final bool isLoading;
+  final TodayStatus status;
+
+  /// What went wrong, if [status] is failed.
+  final String? errorMessage;
+
+  /// The questionnaire that is due or filled.
+  final String questionnaireName;
 
   /// Today's answers were tapped and are on their way.
   final bool isOpening;
-  final String? errorMessage;
-  final String? nextQuestionnaireType;
-  final bool isTodayFilled;
-  final String? todayFilledType;
-  final String nextQuestionnaireName;
-  final String todayFilledQuestionnaireName;
-  final VoidCallback onFillNow;
   final VoidCallback onEditToday;
-  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final String locale = Localizations.localeOf(context).toString();
-
-    final String headline;
-    Widget? action;
-
-    if (isLoading) {
-      headline = '';
-    } else if (errorMessage != null) {
-      headline = errorMessage!;
-      action = PillButton(
-        label: l10n.retry,
-        icon: Icons.refresh_rounded,
-        onPressed: onRetry,
-        style: PillButtonStyle.primary,
-      );
-    } else if (todayFilledType != null) {
-      // Completed today + edit affordance.
-      headline = l10n.allDoneToday;
-      action = _FilledToday(
-        name: todayFilledQuestionnaireName,
-        isOpening: isOpening,
-        onEdit: onEditToday,
-      );
-    } else if (nextQuestionnaireType == null || isTodayFilled) {
-      // Nothing due, or is_today_filled=true without a type from the server.
-      headline = l10n.allQuestionnairesUpToDate;
-    } else {
-      headline = nextQuestionnaireName;
-      action = PillButton(
-        label: l10n.fillItNow,
-        onPressed: onFillNow,
-        style: PillButtonStyle.primary,
-      );
-    }
+    final String headline = switch (status) {
+      TodayStatus.loggedOut || TodayStatus.loading => '',
+      TodayStatus.failed => errorMessage!,
+      TodayStatus.filled => l10n.allDoneToday,
+      TodayStatus.nothingDue => l10n.allQuestionnairesUpToDate,
+      TodayStatus.due => questionnaireName,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,19 +60,32 @@ class TodayQuestionnaireCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        if (isLoading)
-          // As tall as a one-line headline with its button.
-          const SizedBox(
-            height: 110,
-            child: Center(child: CircularProgressIndicator()),
+        if (status == TodayStatus.loading)
+          // In the place of a one-line headline.
+          Container(
+            height: 32,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 4),
+            child: const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
           )
         else
           ScreenHeadline(
             headline,
-            style:
-                errorMessage == null ? AppleStyle.headline : AppleStyle.title,
+            style: status == TodayStatus.failed
+                ? AppleStyle.title
+                : AppleStyle.headline,
           ),
-        if (action != null) ...[const SizedBox(height: 18), action],
+        if (status == TodayStatus.filled) ...[
+          const SizedBox(height: 18),
+          _FilledToday(
+            name: questionnaireName,
+            isOpening: isOpening,
+            onEdit: onEditToday,
+          ),
+        ],
       ],
     );
   }
