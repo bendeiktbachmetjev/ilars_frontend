@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../services/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/apple_style.dart';
+import 'send_answers.dart';
 
 class MonthlyQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -25,6 +25,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
   int? control;
   int? satisfaction;
   bool showMissing = false;
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -47,8 +48,11 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
   /// [value] is null until the patient touches the slider: the thumb then sits
   /// at [min] greyed out and "—" is shown. A tap where the thumb already is
   /// only fires onChangeStart, so it is used to record that first answer too.
+  /// [scale] says what the ends mean: 4 is the worst answer in the first five
+  /// questions, 10 is the best one in the last two.
   Widget _buildLikertSlider({
     required String label,
+    required String scale,
     required int? value,
     required int min,
     required int max,
@@ -69,6 +73,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
             Text(value?.toString() ?? '—', style: labelStyle),
           ],
         ),
+        Text(scale, style: const TextStyle(fontSize: 13, color: Colors.black54)),
         Row(
           children: [
             Text('$min', style: const TextStyle(fontSize: 14)),
@@ -90,6 +95,45 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
         ),
       ],
     );
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    if (avoidTravel == null ||
+        avoidSocial == null ||
+        embarrassed == null ||
+        worryNotice == null ||
+        depressed == null ||
+        control == null ||
+        satisfaction == null) {
+      setState(() => showMissing = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
+      );
+      return;
+    }
+    final overall = ((control! + satisfaction!) / 2).round();
+    final raw = {
+      'avoid_travel': avoidTravel,
+      'avoid_social': avoidSocial,
+      'embarrassed': embarrassed,
+      'worry_notice': worryNotice,
+      'depressed': depressed,
+      'control': control,
+      'satisfaction': satisfaction,
+    };
+
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendMonthly(
+        patientCode: code,
+        qolScore: overall,
+        rawData: raw,
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
   }
 
   @override
@@ -116,6 +160,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 12),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.avoidTraveling,
+                      scale: AppLocalizations.of(context)!.scaleOneToFour,
                       value: avoidTravel,
                       min: 1,
                       max: 4,
@@ -124,6 +169,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.avoidSocialActivities,
+                      scale: AppLocalizations.of(context)!.scaleOneToFour,
                       value: avoidSocial,
                       min: 1,
                       max: 4,
@@ -132,6 +178,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.feelEmbarrassed,
+                      scale: AppLocalizations.of(context)!.scaleOneToFour,
                       value: embarrassed,
                       min: 1,
                       max: 4,
@@ -140,6 +187,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.worryOthersNotice,
+                      scale: AppLocalizations.of(context)!.scaleOneToFour,
                       value: worryNotice,
                       min: 1,
                       max: 4,
@@ -148,6 +196,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.feelDepressed,
+                      scale: AppLocalizations.of(context)!.scaleOneToFour,
                       value: depressed,
                       min: 1,
                       max: 4,
@@ -156,6 +205,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.feelInControl,
+                      scale: AppLocalizations.of(context)!.scaleControl,
                       value: control,
                       min: 0,
                       max: 10,
@@ -164,6 +214,7 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                     const SizedBox(height: 24),
                     _buildLikertSlider(
                       label: AppLocalizations.of(context)!.overallSatisfaction,
+                      scale: AppLocalizations.of(context)!.scaleSatisfaction,
                       value: satisfaction,
                       min: 0,
                       max: 10,
@@ -195,68 +246,14 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         elevation: 0,
                       ),
-                      onPressed: () async {
-                        if (avoidTravel == null ||
-                            avoidSocial == null ||
-                            embarrassed == null ||
-                            worryNotice == null ||
-                            depressed == null ||
-                            control == null ||
-                            satisfaction == null) {
-                          setState(() => showMissing = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-                          );
-                          return;
-                        }
-                        final api = ApiService();
-                        final code = await api.getPatientCode();
-                        if (code == null || code.isEmpty) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-                          );
-                          return;
-                        }
-
-                        final overall = ((control! + satisfaction!) / 2).round();
-                        final raw = {
-                          'avoid_travel': avoidTravel,
-                          'avoid_social': avoidSocial,
-                          'embarrassed': embarrassed,
-                          'worry_notice': worryNotice,
-                          'depressed': depressed,
-                          'control': control,
-                          'satisfaction': satisfaction,
-                        };
-
-                        try {
-                          final resp = await api.sendMonthly(
-                            patientCode: code,
-                            qolScore: overall,
-                            rawData: raw,
-                          );
-                          if (resp.statusCode >= 200 && resp.statusCode < 300) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-                            );
-                            // Return true to indicate successful submission, so dashboard can refresh chart
-                            Navigator.of(context).pop(true);
-                          } else {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-                            );
-                          }
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-                          );
-                        }
-                      },
-                      child: Text(AppLocalizations.of(context)!.submit),
+                      onPressed: _submitting ? null : _submit,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
+                          : Text(AppLocalizations.of(context)!.submit),
                     ),
                   ),
                 ),

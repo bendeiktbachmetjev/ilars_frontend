@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../services/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/apple_style.dart';
+import 'send_answers.dart';
 
 class WeeklyQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -23,6 +23,7 @@ class _WeeklyQuestionnaireScreenState extends State<WeeklyQuestionnaireScreen> {
   int? repeatBowelOpening;
   int? urgencyToToilet;
   bool showMissing = false;
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -116,6 +117,34 @@ class _WeeklyQuestionnaireScreenState extends State<WeeklyQuestionnaireScreen> {
            scores[2][bowelFrequency!] + 
            scores[3][repeatBowelOpening!] + 
            scores[4][urgencyToToilet!];
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final totalScore = _calculateTotalScore();
+    if (totalScore == null) {
+      setState(() => showMissing = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
+      );
+      return;
+    }
+
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendWeekly(
+        patientCode: code,
+        flatusControl: flatusControl!,
+        liquidStoolLeakage: liquidStoolLeakage!,
+        bowelFrequency: bowelFrequency!,
+        repeatBowelOpening: repeatBowelOpening!,
+        urgencyToToilet: urgencyToToilet!,
+        rawData: {"total_score": totalScore},
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
   }
 
   @override
@@ -278,55 +307,14 @@ class _WeeklyQuestionnaireScreenState extends State<WeeklyQuestionnaireScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         elevation: 0,
                       ),
-                      onPressed: () async {
-                        if (totalScore == null) {
-                          setState(() => showMissing = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-                          );
-                          return;
-                        }
-                        final api = ApiService();
-                        final code = await api.getPatientCode();
-                        if (code == null || code.isEmpty) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-                          );
-                          return;
-                        }
-
-                        try {
-                          final resp = await api.sendWeekly(
-                            patientCode: code,
-                            flatusControl: flatusControl!,
-                            liquidStoolLeakage: liquidStoolLeakage!,
-                            bowelFrequency: bowelFrequency!,
-                            repeatBowelOpening: repeatBowelOpening!,
-                            urgencyToToilet: urgencyToToilet!,
-                            rawData: {"total_score": totalScore},
-                          );
-                          if (resp.statusCode >= 200 && resp.statusCode < 300) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-                            );
-                            // Return true to indicate successful submission, so dashboard can refresh chart
-                            Navigator.of(context).pop(true);
-                          } else {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-                            );
-                          }
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-                          );
-                        }
-                      },
-                      child: Text(AppLocalizations.of(context)!.submit),
+                      onPressed: _submitting ? null : _submit,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
+                          : Text(AppLocalizations.of(context)!.submit),
                     ),
                   ),
                 ),

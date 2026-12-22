@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../services/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/apple_style.dart';
+import 'send_answers.dart';
 
 class Eq5d5lQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -24,6 +24,7 @@ class _Eq5d5lQuestionnaireScreenState extends State<Eq5d5lQuestionnaireScreen> {
   int? anxietyDepression;
   int? healthVas; // VAS 0..100, set on the patient's first touch of the slider
   bool showMissing = false;
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -93,6 +94,46 @@ class _Eq5d5lQuestionnaireScreenState extends State<Eq5d5lQuestionnaireScreen> {
         );
       }),
     );
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    if (mobility == null ||
+        selfCare == null ||
+        usualActivities == null ||
+        painDiscomfort == null ||
+        anxietyDepression == null ||
+        healthVas == null) {
+      setState(() => showMissing = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
+      );
+      return;
+    }
+
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendEq5d5l(
+        patientCode: code,
+        mobility: mobility!,
+        selfCare: selfCare!,
+        usualActivities: usualActivities!,
+        painDiscomfort: painDiscomfort!,
+        anxietyDepression: anxietyDepression!,
+        healthVas: healthVas,
+        rawData: {
+          'mobility': mobility,
+          'self_care': selfCare,
+          'usual_activities': usualActivities,
+          'pain_discomfort': painDiscomfort,
+          'anxiety_depression': anxietyDepression,
+          'health_vas': healthVas,
+        },
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
   }
 
   @override
@@ -281,68 +322,14 @@ class _Eq5d5lQuestionnaireScreenState extends State<Eq5d5lQuestionnaireScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         elevation: 0,
                       ),
-                      onPressed: () async {
-                        if (mobility == null ||
-                            selfCare == null ||
-                            usualActivities == null ||
-                            painDiscomfort == null ||
-                            anxietyDepression == null ||
-                            healthVas == null) {
-                          setState(() => showMissing = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-                          );
-                          return;
-                        }
-                        final api = ApiService();
-                        final code = await api.getPatientCode();
-                        if (code == null || code.isEmpty) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-                          );
-                          return;
-                        }
-
-                        try {
-                          final resp = await api.sendEq5d5l(
-                            patientCode: code,
-                            mobility: mobility!,
-                            selfCare: selfCare!,
-                            usualActivities: usualActivities!,
-                            painDiscomfort: painDiscomfort!,
-                            anxietyDepression: anxietyDepression!,
-                            healthVas: healthVas,
-                            rawData: {
-                              'mobility': mobility,
-                              'self_care': selfCare,
-                              'usual_activities': usualActivities,
-                              'pain_discomfort': painDiscomfort,
-                              'anxiety_depression': anxietyDepression,
-                              'health_vas': healthVas,
-                            },
-                          );
-                          if (resp.statusCode >= 200 && resp.statusCode < 300) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-                            );
-                            // Return true to indicate successful submission, so dashboard can refresh chart
-                            Navigator.of(context).pop(true);
-                          } else {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-                            );
-                          }
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-                          );
-                        }
-                      },
-                      child: Text(AppLocalizations.of(context)!.submit),
+                      onPressed: _submitting ? null : _submit,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
+                          : Text(AppLocalizations.of(context)!.submit),
                     ),
                   ),
                 ),

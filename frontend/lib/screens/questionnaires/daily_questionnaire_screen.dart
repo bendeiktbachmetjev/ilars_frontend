@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../widgets/bristol_scale_selector.dart';
-import '../../services/api_service.dart';
 import '../../widgets/food_consumption_selector.dart';
 import '../../widgets/drink_consumption_selector.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/apple_style.dart';
+import 'send_answers.dart';
 
 class DailyQuestionnaireScreen extends StatefulWidget {
   /// When non-null, the screen opens in "edit" mode and pre-fills its state
@@ -32,6 +32,7 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
   int? activityInterfere;
   int? bristolScale; // optional: stays null (saved as empty) if skipped
   bool showMissing = false;
+  bool _submitting = false;
   
   // Variables for food and drink consumption
   Map<String, int> consumedFoodItems = {};
@@ -220,6 +221,10 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
             Text(value?.toString() ?? '—', style: labelStyle),
           ],
         ),
+        Text(
+          AppLocalizations.of(context)!.scaleSymptom,
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
         Row(
           children: [
             const Text('0', style: TextStyle(fontSize: 14)),
@@ -244,6 +249,48 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
   }
 
 
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    if (urgency == null ||
+        nightStools == null ||
+        leakage == null ||
+        incompleteEvac == null ||
+        bloating == null ||
+        impactScore == null ||
+        activityInterfere == null) {
+      setState(() => showMissing = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
+      );
+      return;
+    }
+    final raw = {
+      'stool_count': stoolCount,
+      'pads_used': padsUsed,
+      'urgency': urgency,
+      'night_stools': nightStools,
+      'leakage': leakage,
+      'incomplete_evacuation': incompleteEvac,
+      'bloating': bloating,
+      'impact_score': impactScore,
+      'activity_interfere': activityInterfere,
+    };
+
+    setState(() => _submitting = true);
+    final sent = await sendAnswers(
+      context,
+      (api, code) => api.sendDaily(
+        patientCode: code,
+        bristolScale: bristolScale,
+        foodConsumption: consumedFoodItems,
+        drinkConsumption: consumedDrinkItems,
+        rawData: raw,
+      ),
+    );
+    // After a success it stays true: the form is closing.
+    if (!sent && mounted) setState(() => _submitting = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -531,71 +578,14 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         elevation: 0,
                       ),
-                      onPressed: () async {
-                        if (urgency == null ||
-                            nightStools == null ||
-                            leakage == null ||
-                            incompleteEvac == null ||
-                            bloating == null ||
-                            impactScore == null ||
-                            activityInterfere == null) {
-                          setState(() => showMissing = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-                          );
-                          return;
-                        }
-                        final api = ApiService();
-                        final code = await api.getPatientCode();
-                        if (code == null || code.isEmpty) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSetPatientCode)),
-                          );
-                          return;
-                        }
-
-                        final raw = {
-                          'stool_count': stoolCount,
-                          'pads_used': padsUsed,
-                          'urgency': urgency,
-                          'night_stools': nightStools,
-                          'leakage': leakage,
-                          'incomplete_evacuation': incompleteEvac,
-                          'bloating': bloating,
-                          'impact_score': impactScore,
-                          'activity_interfere': activityInterfere,
-                        };
-
-                        try {
-                          final resp = await api.sendDaily(
-                            patientCode: code,
-                            bristolScale: bristolScale,
-                            foodConsumption: consumedFoodItems,
-                            drinkConsumption: consumedDrinkItems,
-                            rawData: raw,
-                          );
-                          if (resp.statusCode >= 200 && resp.statusCode < 300) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submittedSuccessfully)),
-                            );
-                            // Return true to indicate successful submission, so dashboard can refresh chart
-                            Navigator.of(context).pop(true);
-                          } else {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.submitFailed(resp.statusCode))),
-                            );
-                          }
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
-                          );
-                        }
-                      },
-                      child: Text(AppLocalizations.of(context)!.submit),
+                      onPressed: _submitting ? null : _submit,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                            )
+                          : Text(AppLocalizations.of(context)!.submit),
                     ),
                   ),
                 ),
