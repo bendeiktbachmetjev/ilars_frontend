@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -31,9 +33,26 @@ class DiaryScreenState extends State<DiaryScreen> {
 
   final GlobalKey _dayCard = GlobalKey();
 
+  /// The least height of the day card, see [_keepPageInPlace].
+  double _dayHeight = 0;
+
+  /// Before another day comes: if it has fewer answers, the page must not get
+  /// so short that it moves. The chart and the arrows stay under the finger.
+  void _keepPageInPlace() {
+    final card = _dayCard.currentContext!;
+    final below = Scrollable.of(card).position.extentAfter;
+    _dayHeight = math.max(0, card.size!.height - below);
+  }
+
+  void _choose(DateTime day) {
+    _keepPageInPlace();
+    widget.diary.choose(day);
+  }
+
   /// Opens [day]. Its card is under the chart, so on a small phone the page
   /// has to scroll there.
   void show(DateTime day) {
+    _dayHeight = 0;
     widget.diary.choose(day);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final card = _dayCard.currentContext;
@@ -121,19 +140,23 @@ class DiaryScreenState extends State<DiaryScreen> {
             data: data,
             period: _period,
             chosenDay: day,
-            onPeriod: (period) => setState(() => _period = period),
-            onDay: diary.choose,
+            onPeriod: (period) => setState(() {
+              _keepPageInPlace();
+              _period = period;
+            }),
+            onDay: _choose,
           ),
         ),
       DayCard(
         key: _dayCard,
         data: data,
         day: day,
+        minHeight: _dayHeight,
         onPrevious: day.isAfter(firstDay)
-            ? () => diary.choose(day.subtract(const Duration(days: 1)))
+            ? () => _choose(day.subtract(const Duration(days: 1)))
             : null,
         onNext: day.isBefore(lastDay)
-            ? () => diary.choose(day.add(const Duration(days: 1)))
+            ? () => _choose(day.add(const Duration(days: 1)))
             : null,
       ),
     ];

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/screens/diary/diary_screen.dart';
+import 'package:lars_app/screens/diary/widgets/day_card.dart';
 import 'package:lars_app/screens/diary/widgets/diary_chart_painter.dart';
 import 'package:lars_app/services/diary.dart';
 import 'package:lars_app/services/phone_date.dart';
@@ -385,6 +386,52 @@ void main() {
     await tester.pump();
     expect(find.text('December 22'), findsOneWidget);
     await finger.up();
+  });
+
+  testWidgets('nothing moves from under the finger when a day with fewer '
+      'answers comes', (tester) async {
+    await show(
+      tester,
+      diaryOf(
+        daily: [
+          quietDay(2),
+          {
+            ...quietDay(1),
+            'urgency': 'Yes',
+            'night_stools': 'Yes',
+            for (final column in [...foods, ...drinks]) column: 2,
+          },
+        ],
+        weekly: [
+          {'date': daysAgo(9), 'total_score': 27},
+        ],
+      ),
+    );
+    // A small phone, scrolled to the end of the page.
+    tester.view.physicalSize = const Size(360, 740);
+    await tester.pump();
+    final unscrolled = tester.getTopLeft(chart);
+    await tester.drag(find.byType(DiaryScreen), const Offset(0, -900));
+    await settle(tester);
+    final top = tester.getTopLeft(chart);
+    expect(top.dy, lessThan(unscrolled.dy));
+
+    await tester.tap(find.byTooltip('Previous day'));
+    await settle(tester);
+    expect(find.text('December 20'), findsOneWidget);
+    expect(tester.getTopLeft(chart), top);
+
+    await tester.tap(find.text('Week'));
+    await settle(tester);
+    expect(tester.getTopLeft(chart), top);
+
+    // Opened from Home, the card is only as high as its answers.
+    final height = tester.getSize(find.byType(DayCard)).height;
+    tester
+        .state<DiaryScreenState>(find.byType(DiaryScreen))
+        .show(DateTime.utc(2026, 12, 20));
+    await settle(tester);
+    expect(tester.getSize(find.byType(DayCard)).height, lessThan(height));
   });
 
   testWidgets('where the days are too thin to aim at, a tap finds the closest '

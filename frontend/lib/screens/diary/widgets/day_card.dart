@@ -14,12 +14,14 @@ class DayCard extends StatelessWidget {
     super.key,
     required this.data,
     required this.day,
+    required this.minHeight,
     required this.onPrevious,
     required this.onNext,
   });
 
   final DiaryData data;
   final DateTime day;
+  final double minHeight;
 
   /// Null at the edge of the period.
   final VoidCallback? onPrevious;
@@ -53,9 +55,7 @@ class DayCard extends StatelessWidget {
     ];
     return Container(
       decoration: AppleStyle.cardDecoration(),
-      // Room for the answers of a usual day, so that the arrows stay under the
-      // finger when a day with fewer of them comes.
-      constraints: const BoxConstraints(minHeight: 220),
+      constraints: BoxConstraints(minHeight: minHeight),
       // The icons of the arrows end where the text does.
       padding: const EdgeInsets.fromLTRB(18, 14, 6, 18),
       child: Column(
