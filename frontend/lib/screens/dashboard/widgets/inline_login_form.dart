@@ -5,6 +5,7 @@ import '../../../services/api_service.dart';
 import '../../../theme/apple_style.dart';
 import '../../../widgets/fitted_text.dart';
 import '../../../widgets/screen_headline.dart';
+import '../../../widgets/show_message.dart';
 import 'pill_button.dart';
 
 /// Login form embedded on the dashboard when no patient code is stored yet.
@@ -35,16 +36,12 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
   Future<void> _submit(AppLocalizations l10n) async {
     final code = _codeController.text.trim();
     if (code.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.enterPatientCodeFirst)),
-      );
+      ScaffoldMessenger.of(context).showMessage(l10n.enterPatientCodeFirst);
       return;
     }
 
     if (!_agreedToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.acceptTermsToLogIn)),
-      );
+      ScaffoldMessenger.of(context).showMessage(l10n.acceptTermsToLogIn);
       return;
     }
 
@@ -59,12 +56,8 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
       final validateResponse = await api.validatePatientCode(patientCode: code);
       if (validateResponse['status'] != 'ok') {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorCodeNotFound),
-            backgroundColor: Colors.red[700],
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showMessage(l10n.errorCodeNotFound, color: Colors.red[700]);
         setState(() {
           _isSubmitting = false;
         });
@@ -96,12 +89,8 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
       widget.onLoginSuccess();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(apiErrorText(l10n, e)),
-          backgroundColor: Colors.red[700],
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showMessage(apiErrorText(l10n, e), color: Colors.red[700]);
       setState(() {
         _isSubmitting = false;
       });

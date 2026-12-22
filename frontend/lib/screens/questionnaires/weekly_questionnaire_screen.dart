@@ -3,6 +3,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/form/answer_fields.dart';
 import '../../widgets/form/questionnaire_scaffold.dart';
+import '../../widgets/show_message.dart';
 import 'send_answers.dart';
 
 class WeeklyQuestionnaireScreen extends StatefulWidget {
@@ -71,9 +72,8 @@ class _WeeklyQuestionnaireScreenState extends State<WeeklyQuestionnaireScreen> {
     if (totalScore == null) {
       setState(() => showMissing = true);
       scrollToFirstMissing(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-      );
+      ScaffoldMessenger.of(context)
+          .showMessage(AppLocalizations.of(context)!.answerAllQuestions);
       return;
     }
 

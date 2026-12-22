@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../widgets/show_message.dart';
 
 /// Sends a filled questionnaire and tells the patient how it went.
 ///
@@ -29,11 +30,7 @@ Future<bool> sendAnswers(
   } catch (e) {
     problem = l10n.answersNotSent(apiErrorText(l10n, e));
   }
-  messenger
-    ..clearSnackBars() // an older "not sent" must not outlive a success
-    ..showSnackBar(
-      SnackBar(content: Text(problem ?? l10n.submittedSuccessfully)),
-    );
+  messenger.showMessage(problem ?? l10n.submittedSuccessfully);
   // If the patient has left the form, popping would close the page under it.
   if (problem == null && (form?.isCurrent ?? false)) navigator.pop(true);
   return problem == null;

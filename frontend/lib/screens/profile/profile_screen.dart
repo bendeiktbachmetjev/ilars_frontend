@@ -6,6 +6,7 @@ import '../../services/api_service.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/content_width.dart';
 import '../../widgets/fitted_text.dart';
+import '../../widgets/show_message.dart';
 import '../dashboard/widgets/pill_button.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_use_screen.dart';
@@ -76,9 +77,7 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   /// Says what went wrong and gives the screen back.
   void _showProblem(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text), backgroundColor: Colors.red[700]),
-    );
+    ScaffoldMessenger.of(context).showMessage(text, color: Colors.red[700]);
     setState(() => _loading = false);
   }
 
@@ -93,9 +92,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.unsubscribed)),
-        );
+        ScaffoldMessenger.of(context).showMessage(l10n.unsubscribed);
         // The server forgets the email together with the consent.
         _email = null;
         _agreedToPromos = false;
@@ -124,9 +121,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.subscribed)),
-        );
+        ScaffoldMessenger.of(context).showMessage(l10n.subscribed);
         _email = email;
         _agreedToPromos = true;
         await loadProfile();
@@ -160,9 +155,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       widget.onPatientCodeChanged?.call();
       await loadProfile();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.patientCodeSaved)),
-      );
+      ScaffoldMessenger.of(context).showMessage(l10n.patientCodeSaved);
     } catch (e) {
       if (mounted) _showProblem(apiErrorText(l10n, e));
     }
@@ -172,9 +165,8 @@ class ProfileScreenState extends State<ProfileScreen> {
     await ApiService().clearPatientCode();
     await loadProfile();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.patientCodeCleared)),
-    );
+    ScaffoldMessenger.of(context)
+        .showMessage(AppLocalizations.of(context)!.patientCodeCleared);
     if (widget.onPatientCodeChanged != null) {
       widget.onPatientCodeChanged!();
     }

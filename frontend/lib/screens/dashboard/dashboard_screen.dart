@@ -8,6 +8,7 @@ import '../../services/api_service.dart';
 import '../../services/phone_date.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/content_width.dart';
+import '../../widgets/show_message.dart';
 import '../questionnaires/daily_questionnaire_screen.dart';
 import '../questionnaires/eq5d5l_questionnaire_screen.dart';
 import '../questionnaires/monthly_questionnaire_screen.dart';
@@ -190,11 +191,8 @@ class DashboardScreenState extends State<DashboardScreen>
     if (initialData == null) {
       // Not an empty form: sending it would replace the saved answers.
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.todaysAnswersNotOpened(apiErrorText(l10n, problem))),
-        ),
-      );
+      ScaffoldMessenger.of(context).showMessage(
+          l10n.todaysAnswersNotOpened(apiErrorText(l10n, problem)));
       _refresh();
       return;
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/form/answer_fields.dart';
 import '../../widgets/form/questionnaire_scaffold.dart';
+import '../../widgets/show_message.dart';
 import 'send_answers.dart';
 
 class MonthlyQuestionnaireScreen extends StatefulWidget {
@@ -54,9 +55,8 @@ class _MonthlyQuestionnaireScreenState extends State<MonthlyQuestionnaireScreen>
         satisfaction == null) {
       setState(() => showMissing = true);
       scrollToFirstMissing(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-      );
+      ScaffoldMessenger.of(context)
+          .showMessage(AppLocalizations.of(context)!.answerAllQuestions);
       return;
     }
     final overall = ((control! + satisfaction!) / 2).round();

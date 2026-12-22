@@ -5,6 +5,7 @@ import '../../widgets/drink_consumption_selector.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/form/answer_fields.dart';
 import '../../widgets/form/questionnaire_scaffold.dart';
+import '../../widgets/show_message.dart';
 import 'send_answers.dart';
 
 class DailyQuestionnaireScreen extends StatefulWidget {
@@ -106,9 +107,8 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
         activityInterfere == null) {
       setState(() => showMissing = true);
       scrollToFirstMissing(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.answerAllQuestions)),
-      );
+      ScaffoldMessenger.of(context)
+          .showMessage(AppLocalizations.of(context)!.answerAllQuestions);
       return;
     }
     final raw = {
