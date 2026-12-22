@@ -126,9 +126,9 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       phone.beforeAnswer = null;
       service.syncSteps();
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 9));
       expect(phone.requests, hasLength(1));
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 1)); // 20 s: the call gives up
       await tester.pump();
       expect(phone.requests, hasLength(2));
     });

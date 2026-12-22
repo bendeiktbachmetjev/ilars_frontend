@@ -12,9 +12,6 @@ class StepTrackingService {
   StepTrackingService();
   static final StepTrackingService instance = StepTrackingService();
 
-  /// A request that hangs must not hold up the next sync.
-  static const _serverTimeout = Duration(seconds: 30);
-
   final _health = Health();
   bool _authorized = false;
   bool _asked = false;
@@ -90,9 +87,7 @@ class StepTrackingService {
     // Ask backend for the start date
     final DateTime startDate;
     try {
-      final syncInfo = await api
-          .getStepsSyncInfo(patientCode: patientCode)
-          .timeout(_serverTimeout);
+      final syncInfo = await api.getStepsSyncInfo(patientCode: patientCode);
       final raw = syncInfo['start_date'] as String?;
       if (raw == null) {
         debugPrint('[Steps] Backend returned no start_date — aborting');
@@ -143,9 +138,7 @@ class StepTrackingService {
 
     try {
       debugPrint('[Steps] Sending ${entries.length} entries to backend...');
-      final response = await api
-          .sendSteps(patientCode: patientCode, steps: entries)
-          .timeout(_serverTimeout);
+      final response = await api.sendSteps(patientCode: patientCode, steps: entries);
       debugPrint('[Steps] Backend response: ${response.statusCode} ${response.body}');
     } catch (e) {
       debugPrint('[Steps] Send error: $e');

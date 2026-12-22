@@ -190,9 +190,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   /// whether user fills from app or browser. Null if the backend can't tell.
   Future<bool?> _isTodayDone(String patientCode) async {
     try {
-      final response = await ApiService()
-          .getNextQuestionnaire(patientCode: patientCode)
-          .timeout(const Duration(seconds: 30));
+      final response =
+          await ApiService().getNextQuestionnaire(patientCode: patientCode);
       if (response['status'] != 'ok') return null;
       return response['questionnaire_type'] == null ||
           response['is_today_filled'] == true;
