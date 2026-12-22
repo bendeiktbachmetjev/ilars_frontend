@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// Urgent label
   ///
   /// In en, this message translates to:
-  /// **'Urgent'**
+  /// **'Urgent need to defecate?'**
   String get urgent;
 
   /// Night stools label
@@ -1239,6 +1239,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet'**
   String get recKegelDialogNo;
+
+  /// The phone could not reach the server in time
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the internet and try again.'**
+  String get errorNoConnection;
+
+  /// Any problem on the server side
+  ///
+  /// In en, this message translates to:
+  /// **'The server is not responding. Please try again later.'**
+  String get errorServer;
+
+  /// The server asks to slow down
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get errorTooManyRequests;
+
+  /// The server does not know the patient code
+  ///
+  /// In en, this message translates to:
+  /// **'This patient code was not found. Check it or ask your doctor.'**
+  String get errorCodeNotFound;
+
+  /// Log in or save with an empty code field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your patient code'**
+  String get enterPatientCodeFirst;
+
+  /// Log in without the required tick
+  ///
+  /// In en, this message translates to:
+  /// **'To log in, agree to the Terms of Use and Privacy Policy'**
+  String get acceptTermsToLogIn;
+
+  /// Submitting failed; the answers are still in the form. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers were not sent. {reason}'**
+  String answersNotSent(String reason);
+
+  /// The saved answers could not be loaded for editing. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s answers could not be opened. {reason}'**
+  String todaysAnswersNotOpened(String reason);
+
+  /// Small line under the 1-4 questions of the monthly questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'1 = not at all, 4 = very much'**
+  String get scaleOneToFour;
+
+  /// Small line under the question about control
+  ///
+  /// In en, this message translates to:
+  /// **'0 = not at all, 10 = completely'**
+  String get scaleControl;
+
+  /// Small line under the question about satisfaction
+  ///
+  /// In en, this message translates to:
+  /// **'0 = very dissatisfied, 10 = very satisfied'**
+  String get scaleSatisfaction;
+
+  /// Small line under the 0-10 sliders of the daily questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'0 = none, 10 = worst'**
+  String get scaleSymptom;
+
+  /// Subscribe with an empty email field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get enterEmailFirst;
 }
 
 class _AppLocalizationsDelegate

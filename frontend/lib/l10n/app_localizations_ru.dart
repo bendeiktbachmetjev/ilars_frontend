@@ -24,13 +24,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statistics => 'Статистика';
 
   @override
-  String get weekly => 'Еженедельно';
+  String get weekly => 'Неделя';
 
   @override
-  String get monthly => 'Ежемесячно';
+  String get monthly => 'Месяц';
 
   @override
-  String get yearly => 'Ежегодно';
+  String get yearly => 'Год';
 
   @override
   String get threeMonths => '3 мес.';
@@ -126,10 +126,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get padsUsed => 'Использовано прокладок';
 
   @override
-  String get urgent => 'Позывы';
+  String get urgent => 'Срочные позывы к дефекации';
 
   @override
-  String get nightStools => 'Ночной стул';
+  String get nightStools => 'Стул ночью';
 
   @override
   String get yes => 'Да';
@@ -165,7 +165,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get whatDidYouConsumeToday => 'Что вы сегодня ели?';
 
   @override
-  String get whatDidYouDrinkToday => 'Что вы пили';
+  String get whatDidYouDrinkToday => 'Что вы сегодня пили?';
 
   @override
   String quantity(String unit) {
@@ -204,7 +204,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bowelFrequencyQuestion =>
-      'Как часто вы ходите в туалет по большому?';
+      'Как часто вы ходите в туалет по-большому?';
 
   @override
   String get repeatBowelOpeningQuestion =>
@@ -231,7 +231,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String timesPerDay(String min, String max) {
-    return '$min-$max раз в день (24 часа)';
+    String _temp0 = intl.Intl.selectLogic(max, {'3': 'раза', 'other': 'раз'});
+    return '$min-$max $_temp0 в день (24 часа)';
   }
 
   @override
@@ -254,7 +255,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feelDepressed =>
-      'Я чувствую себя подавленным из-за работы кишечника';
+      'Я чувствую себя подавленным(-ой) из-за работы кишечника';
 
   @override
   String get feelInControl => 'Я чувствую, что контролирую симптомы кишечника';
@@ -266,10 +267,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get eq5d5lQuestionnaire => 'Опросник EQ-5D-5L';
 
   @override
-  String get mobility => '1. ПОДВИЖНОСТЬ';
+  String get mobility => 'ПОДВИЖНОСТЬ';
 
   @override
-  String get selfCare => '2. УХОД ЗА СОБОЙ';
+  String get selfCare => 'УХОД ЗА СОБОЙ';
 
   @override
   String get usualActivities => 'ПРИВЫЧНАЯ ДЕЯТЕЛЬНОСТЬ';
@@ -279,7 +280,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'ПРИВЫЧНАЯ ДЕЯТЕЛЬНОСТЬ\n(например: учеба, работа, работа по дому, семейная жизнь или досуг)';
 
   @override
-  String get painDiscomfort => 'БОЛЬ / КОМФОРТ';
+  String get painDiscomfort => 'БОЛЬ / ДИСКОМФОРТ';
 
   @override
   String get anxietyDepression => 'ТРЕВОГА / ДЕПРЕССИЯ';
@@ -400,7 +401,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get foodRootVegetablesExamples =>
-      'Картофель в мундире, морковь, корнеплоды';
+      'Картофель с кожурой, морковь, пастернак, корень сельдерея';
 
   @override
   String get foodWholeGrains => 'Цельнозерновые продукты';
@@ -576,11 +577,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get agreeToTerms =>
-      'Я согласен с Условиями использования и Политикой конфиденциальности';
+      'Я согласен(-на) с Условиями использования и Политикой конфиденциальности';
 
   @override
   String get agreeToPromos =>
-      'Я согласен получать рекламные письма (Необязательно)';
+      'Я согласен(-на) получать рекламные письма (Необязательно)';
 
   @override
   String get logIn => 'Войти';
@@ -610,7 +611,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recLevelRecommended => 'Рекомендуется';
 
   @override
-  String get recLevelLimit => 'Избегать или ограничить';
+  String get recLevelLimit => 'Избегать или ограничивать';
 
   @override
   String get recLevelAvoid => 'Отказаться';
@@ -637,4 +638,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recKegelDialogNo => 'Пока нет';
+
+  @override
+  String get errorNoConnection =>
+      'Нет связи. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get errorServer => 'Сервер сейчас не отвечает. Попробуйте позже.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Слишком много попыток. Подождите минуту и попробуйте ещё раз.';
+
+  @override
+  String get errorCodeNotFound =>
+      'Такой код пациента не найден. Проверьте его или спросите у врача.';
+
+  @override
+  String get enterPatientCodeFirst => 'Введите код пациента';
+
+  @override
+  String get acceptTermsToLogIn =>
+      'Чтобы войти, примите Условия использования и Политику конфиденциальности';
+
+  @override
+  String answersNotSent(String reason) {
+    return 'Ответы не отправлены. $reason';
+  }
+
+  @override
+  String todaysAnswersNotOpened(String reason) {
+    return 'Не удалось открыть ответы за сегодня. $reason';
+  }
+
+  @override
+  String get scaleOneToFour => '1 = совсем нет, 4 = очень сильно';
+
+  @override
+  String get scaleControl => '0 = совсем нет, 10 = полностью';
+
+  @override
+  String get scaleSatisfaction => '0 = очень низкая, 10 = очень высокая';
+
+  @override
+  String get scaleSymptom => '0 = нет, 10 = самое сильное';
+
+  @override
+  String get enterEmailFirst => 'Введите адрес электронной почты';
 }

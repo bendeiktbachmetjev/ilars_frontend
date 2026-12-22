@@ -153,7 +153,7 @@
   "@padsUsed": {
     "description": "Pads used label"
   },
-  "urgent": "Urgent",
+  "urgent": "Urgent need to defecate?",
   "@urgent": {
     "description": "Urgent label"
   },
@@ -730,6 +730,32 @@
   "recKegelDialogYes": "Yes, I did",
   "@recKegelDialogYes": {"description": "Kegel unlock question: confirm"},
   "recKegelDialogNo": "Not yet",
-  "@recKegelDialogNo": {"description": "Kegel unlock question: cancel"}
+  "@recKegelDialogNo": {"description": "Kegel unlock question: cancel"},
+  "errorNoConnection": "No connection. Check the internet and try again.",
+  "@errorNoConnection": {"description": "The phone could not reach the server in time"},
+  "errorServer": "The server is not responding. Please try again later.",
+  "@errorServer": {"description": "Any problem on the server side"},
+  "errorTooManyRequests": "Too many attempts. Wait a minute and try again.",
+  "@errorTooManyRequests": {"description": "The server asks to slow down"},
+  "errorCodeNotFound": "This patient code was not found. Check it or ask your doctor.",
+  "@errorCodeNotFound": {"description": "The server does not know the patient code"},
+  "enterPatientCodeFirst": "Please enter your patient code",
+  "@enterPatientCodeFirst": {"description": "Log in or save with an empty code field"},
+  "acceptTermsToLogIn": "To log in, agree to the Terms of Use and Privacy Policy",
+  "@acceptTermsToLogIn": {"description": "Log in without the required tick"},
+  "answersNotSent": "Your answers were not sent. {reason}",
+  "@answersNotSent": {"description": "Submitting failed; the answers are still in the form. The reason is one of the error texts", "placeholders": {"reason": {"type": "String"}}},
+  "todaysAnswersNotOpened": "Today's answers could not be opened. {reason}",
+  "@todaysAnswersNotOpened": {"description": "The saved answers could not be loaded for editing. The reason is one of the error texts", "placeholders": {"reason": {"type": "String"}}},
+  "scaleOneToFour": "1 = not at all, 4 = very much",
+  "@scaleOneToFour": {"description": "Small line under the 1-4 questions of the monthly questionnaire"},
+  "scaleControl": "0 = not at all, 10 = completely",
+  "@scaleControl": {"description": "Small line under the question about control"},
+  "scaleSatisfaction": "0 = very dissatisfied, 10 = very satisfied",
+  "@scaleSatisfaction": {"description": "Small line under the question about satisfaction"},
+  "scaleSymptom": "0 = none, 10 = worst",
+  "@scaleSymptom": {"description": "Small line under the 0-10 sliders of the daily questionnaire"},
+  "enterEmailFirst": "Please enter your email address",
+  "@enterEmailFirst": {"description": "Subscribe with an empty email field"}
 }
 
