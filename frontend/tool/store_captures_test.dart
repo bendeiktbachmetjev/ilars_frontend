@@ -412,7 +412,9 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
   // 6. Recommendations, Exercise: goals, the walking card open with its
   // figure (it opens by itself), the training cards folded below.
   await _tapText(tester, l10n.recSegmentExercise);
-  await _frames(tester, 1500);
+  for (var i = 0; i < 5; i++) {
+    await _settleData(tester); // the pictures of the walker, decoded
+  }
   await _frames(tester, 1900); // the walker mid-step
   await _save(tester, lang, 'recommendations-exercise');
 

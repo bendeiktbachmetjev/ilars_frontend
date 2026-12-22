@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
@@ -12,62 +11,24 @@ import 'motion.dart';
 /// the rhythm of one repetition. The ring and the number around the close-up
 /// count the seconds; the words below say what to do.
 ///
-/// The pictures are rendered in Blender by tool/pelvic_floor/render.py.
-class PelvicFloorAnimation extends StatefulWidget {
-  const PelvicFloorAnimation({super.key, required this.progress});
+/// The pictures are rendered in Blender by tool/exercises/render.py.
+class PelvicFloorAnimation extends StatelessWidget {
+  const PelvicFloorAnimation({
+    super.key,
+    required this.progress,
+    required this.images,
+  });
 
   /// One repetition, 0 to 1: first [phase] seconds squeezed, then as long
   /// relaxed.
   final Animation<double> progress;
 
+  /// The figure and the frames of the close-up; empty until decoded.
+  final List<ui.Image> images;
+
   /// Seconds. The squeeze lasts as long as the steps on the card say. They
   /// name no rest; St Mark's LARS toolkit asks for at least ten seconds.
   static const double phase = 10;
-
-  @override
-  State<PelvicFloorAnimation> createState() => _PelvicFloorAnimationState();
-}
-
-class _PelvicFloorAnimationState extends State<PelvicFloorAnimation> {
-  /// The figure and the frames of the close-up; empty until decoded.
-  List<ui.Image> _images = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final images = [
-      for (final name in const ['figure', 'close_up'])
-        await _decode('assets/images/pelvic_floor/$name.webp'),
-    ];
-    if (mounted) {
-      setState(() => _images = images);
-    } else {
-      for (final image in images) {
-        image.dispose();
-      }
-    }
-  }
-
-  static Future<ui.Image> _decode(String asset) async {
-    final codec = await ui.instantiateImageCodecFromBuffer(
-      await rootBundle.loadBuffer(asset),
-    );
-    final frame = await codec.getNextFrame();
-    codec.dispose();
-    return frame.image;
-  }
-
-  @override
-  void dispose() {
-    for (final image in _images) {
-      image.dispose();
-    }
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +41,7 @@ class _PelvicFloorAnimationState extends State<PelvicFloorAnimation> {
             aspectRatio: _PelvicFloorPainter.width / _PelvicFloorPainter.height,
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _PelvicFloorPainter(widget.progress, _images),
+                painter: _PelvicFloorPainter(progress, images),
               ),
             ),
           ),
@@ -91,19 +52,25 @@ class _PelvicFloorAnimationState extends State<PelvicFloorAnimation> {
             spacing: 4,
             children: [
               AnimatedBuilder(
-                animation: widget.progress,
+                animation: progress,
                 builder: (context, _) {
-                  final bool squeezed = widget.progress.value < 0.5;
+                  final bool squeezed = progress.value < 0.5;
                   // Both lie on top of each other, so nothing below moves.
                   return Stack(
                     alignment: Alignment.center,
                     children: [
                       _phase(
+                        context,
                         l10n.recKegelSqueeze,
                         AppleStyle.stepsShown,
                         squeezed,
                       ),
-                      _phase(l10n.recKegelRelax, AppleStyle.accent, !squeezed),
+                      _phase(
+                        context,
+                        l10n.recKegelRelax,
+                        AppleStyle.accent,
+                        !squeezed,
+                      ),
                     ],
                   );
                 },
@@ -120,7 +87,7 @@ class _PelvicFloorAnimationState extends State<PelvicFloorAnimation> {
     );
   }
 
-  Widget _phase(String text, Color color, bool shown) {
+  Widget _phase(BuildContext context, String text, Color color, bool shown) {
     return AnimatedOpacity(
       opacity: shown ? 1 : 0,
       duration: motionDuration(context, 240),
@@ -143,10 +110,10 @@ class _PelvicFloorPainter extends CustomPainter {
   static const double width = 320;
   static const double height = 212;
 
-  static const Rect _figure = Rect.fromLTWH(4, 6, 125, 200);
+  static const Rect _figure = Rect.fromLTWH(8, 6, 130, 200);
 
   /// The pelvic floor on the figure.
-  static const Offset _spot = Offset(40, 127);
+  static const Offset _spot = Offset(46.5, 127);
 
   static final Rect _closeUp = Rect.fromCircle(
     center: const Offset(226, 106),

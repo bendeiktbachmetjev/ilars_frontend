@@ -4,8 +4,6 @@
 // and run its exercise animations only while they can be seen. Texts come
 // from the content files, so the tests survive new translations.
 
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -231,6 +229,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('every animation has its pictures, cut into whole frames', () async {
+    // Columns and rows of the pictures that hold many frames.
+    const grids = {
+      'walk': (8, 4),
+      'sit': (8, 7),
+      'ball': (4, 2),
+      'kegel_close_up': (4, 4),
+    };
+    for (final scene in ExerciseScene.values) {
+      for (final name in scene.pictures) {
+        final data =
+            await rootBundle.load('assets/images/exercises/$name.webp');
+        final image = await decodeImageFromList(data.buffer.asUint8List());
+        final (columns, rows) = grids[name] ?? (1, 1);
+        expect(image.width % columns, 0, reason: name);
+        expect(image.height % rows, 0, reason: name);
+      }
+    }
+  });
+
   group('Kegel exercises', () {
     final kegel = recommendationsFor(const Locale('en'))
         .exercise
@@ -320,20 +338,6 @@ void main() {
         expect(says('Relax'), !squeezed);
       }
       expect(tester.takeException(), isNull);
-    });
-
-    test('have their pictures: a figure and a square of 4 by 4 frames',
-        () async {
-      Future<ui.Image> picture(String name) async {
-        final data =
-            await rootBundle.load('assets/images/pelvic_floor/$name.webp');
-        return decodeImageFromList(data.buffer.asUint8List());
-      }
-
-      expect((await picture('figure')).height, greaterThan(0));
-      final frames = await picture('close_up');
-      expect(frames.width, frames.height);
-      expect(frames.width % 4, 0);
     });
 
     testWidgets('lock again when another patient logs in', (tester) async {
