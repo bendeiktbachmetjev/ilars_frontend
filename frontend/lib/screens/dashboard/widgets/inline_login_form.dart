@@ -98,95 +98,82 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: AppleStyle.cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.pleaseSetPatientCode,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppleStyle.primaryText,
-              letterSpacing: -0.3,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Semantics(
+            header: true,
+            child: Text(l10n.enterYourCode, style: AppleStyle.headline),
           ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _codeController,
-            decoration: AppleStyle.appleInputDecoration(
-              l10n.enterYourCode,
-              label: l10n.patientCode,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: AppleStyle.appleInputDecoration(
-              l10n.emailOptional,
-              label: l10n.emailAddress,
-            ),
-          ),
-          const SizedBox(height: 10),
-          CheckboxListTile(
-            title: Text(
-              l10n.agreeToTerms,
-              style: const TextStyle(fontSize: 14),
-            ),
-            value: _agreedToTerms,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            activeColor: AppleStyle.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            onChanged: (bool? value) {
-              setState(() {
-                _agreedToTerms = value ?? false;
-              });
-            },
-          ),
-          CheckboxListTile(
-            title: Text(
-              l10n.agreeToPromos,
-              style: const TextStyle(fontSize: 14),
-            ),
-            value: _agreedToPromos,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            activeColor: AppleStyle.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            onChanged: (bool? value) {
-              setState(() {
-                _agreedToPromos = value ?? false;
-              });
-            },
-          ),
-          const SizedBox(height: 16),
-          PillButton(
-            label: l10n.logIn,
-            icon: _isSubmitting ? null : Icons.arrow_forward_rounded,
-            onPressed: _isSubmitting ? () {} : () => _submit(l10n),
-            style: PillButtonStyle.primary,
-          ),
-          if (_isSubmitting) ...[
-            const SizedBox(height: 12),
-            const Center(
-              child: SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+          decoration: AppleStyle.cardDecoration(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _codeController,
+                decoration: AppleStyle.appleInputDecoration(
+                  l10n.enterYourCode,
+                  label: l10n.patientCode,
+                ),
               ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: AppleStyle.appleInputDecoration(
+                  l10n.emailOptional,
+                  label: l10n.emailOptional,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _consent(
+                l10n.agreeToTerms,
+                _agreedToTerms,
+                (value) => _agreedToTerms = value,
+              ),
+              _consent(
+                l10n.agreeToPromos,
+                _agreedToPromos,
+                (value) => _agreedToPromos = value,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        PillButton(
+          label: l10n.logIn,
+          onPressed: _isSubmitting ? () {} : () => _submit(l10n),
+          style: PillButtonStyle.primary,
+        ),
+        if (_isSubmitting) ...[
+          const SizedBox(height: 12),
+          const Center(
+            child: SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
+    );
+  }
+
+  Widget _consent(String text, bool value, ValueChanged<bool> onChanged) {
+    return CheckboxListTile(
+      title: Text(text, style: AppleStyle.body.copyWith(fontSize: 15)),
+      value: value,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      activeColor: AppleStyle.accent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onChanged: (value) => setState(() => onChanged(value ?? false)),
     );
   }
 }

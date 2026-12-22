@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 import '../../theme/apple_style.dart';
+import '../../widgets/content_width.dart';
 import '../questionnaires/daily_questionnaire_screen.dart';
 import '../questionnaires/eq5d5l_questionnaire_screen.dart';
 import '../questionnaires/monthly_questionnaire_screen.dart';
 import '../questionnaires/weekly_questionnaire_screen.dart';
 import 'widgets/inline_login_form.dart';
 import 'widgets/statistics_section.dart';
-import 'widgets/today_glance_card.dart';
 import 'widgets/today_questionnaire_card.dart';
 
 /// Dashboard root. Owns all state and controllers; defers presentation to
@@ -41,7 +41,6 @@ class DashboardScreenState extends State<DashboardScreen> {
   // pre-filled with today's saved values.
   String? _todayFilledType;
   bool _isLoadingQuestionnaire = true;
-  String? _questionnaireReason;
   String? _errorMessage;
 
   final GlobalKey<StatisticsSectionState> _statisticsKey =
@@ -106,7 +105,6 @@ class DashboardScreenState extends State<DashboardScreen> {
           _nextQuestionnaireType = response['questionnaire_type'];
           _isTodayFilled = response['is_today_filled'] ?? false;
           _todayFilledType = response['today_filled_type'] as String?;
-          _questionnaireReason = response['reason'];
           _isLoadingQuestionnaire = false;
           _isLoadingQuestionnaireInProgress = false;
         });
@@ -231,48 +229,32 @@ class DashboardScreenState extends State<DashboardScreen> {
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: _errorMessage == 'patient_code_not_set'
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: InlineLoginForm(onLoginSuccess: refreshAllData),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Statistics block: chart lives inside a rounded card.
-                    Container(
-                      decoration: AppleStyle.cardDecoration(),
-                      padding: const EdgeInsets.fromLTRB(4, 18, 4, 14),
-                      child: StatisticsSection(key: _statisticsKey),
-                    ),
-                    const SizedBox(height: 14),
-                    // Secondary "at a glance" strip — reads only state the
-                    // dashboard already holds, no extra API calls.
-                    TodayGlanceCard(
-                      isLoading: _isLoadingQuestionnaire,
-                      hasError: _errorMessage != null,
-                      todayFilled:
-                          _todayFilledType != null || _isTodayFilled,
-                    ),
-                    const SizedBox(height: 14),
-                    // Anchored at the bottom of the scroll content.
-                    TodayQuestionnaireCard(
-                      isLoading: _isLoadingQuestionnaire,
-                      errorMessage: _errorMessage,
-                      nextQuestionnaireType: _nextQuestionnaireType,
-                      isTodayFilled: _isTodayFilled,
-                      todayFilledType: _todayFilledType,
-                      questionnaireReason: _questionnaireReason,
-                      nextQuestionnaireName:
-                          _questionnaireNameFor(context, _nextQuestionnaireType),
-                      todayFilledQuestionnaireName:
-                          _questionnaireNameFor(context, _todayFilledType),
-                      onFillNow: () => _openNextQuestionnaire(context),
-                      onEditToday: () => _editTodayQuestionnaire(context),
-                    ),
-                  ],
-                ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: ContentWidth(
+            child: _errorMessage == 'patient_code_not_set'
+                ? InlineLoginForm(onLoginSuccess: refreshAllData)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TodayQuestionnaireCard(
+                        isLoading: _isLoadingQuestionnaire,
+                        errorMessage: _errorMessage,
+                        nextQuestionnaireType: _nextQuestionnaireType,
+                        isTodayFilled: _isTodayFilled,
+                        todayFilledType: _todayFilledType,
+                        nextQuestionnaireName: _questionnaireNameFor(
+                            context, _nextQuestionnaireType),
+                        todayFilledQuestionnaireName:
+                            _questionnaireNameFor(context, _todayFilledType),
+                        onFillNow: () => _openNextQuestionnaire(context),
+                        onEditToday: () => _editTodayQuestionnaire(context),
+                        onRetry: refreshAllData,
+                      ),
+                      const SizedBox(height: 32),
+                      StatisticsSection(key: _statisticsKey),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

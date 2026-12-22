@@ -3,17 +3,18 @@ import '../../../theme/apple_style.dart';
 
 /// Visual variants for [PillButton].
 enum PillButtonStyle {
-  /// Brand gradient fill. Use for the primary action on a screen/card.
+  /// Solid accent. The one main action on a screen.
   primary,
 
-  /// Soft neutral fill. Use for secondary actions (edit, logout, cancel).
+  /// Light accent tint. Secondary actions (edit, unlock, subscribe).
   secondary,
 
-  /// Soft neutral fill with destructive red text + icon (unsubscribe, etc).
+  /// No fill, red text (log out, unsubscribe).
   destructive,
 }
 
-/// Full-width rounded button shared across dashboard and profile screens.
+/// Full-width rounded button shared by all screens. It grows with its text
+/// instead of clipping it.
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
@@ -21,95 +22,45 @@ class PillButton extends StatelessWidget {
     required this.onPressed,
     required this.style,
     this.icon,
-    this.height,
   });
 
   final String label;
   final IconData? icon;
   final VoidCallback onPressed;
   final PillButtonStyle style;
-  final double? height;
 
   @override
   Widget build(BuildContext context) {
-    if (style == PillButtonStyle.primary) {
-      return SizedBox(
-        width: double.infinity,
-        height: height ?? 52,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: AppleStyle.brandGradient,
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x263A8DFF),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ],
-            ),
-            child: InkWell(
-              onTap: onPressed,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  if (icon != null) ...[
-                    const SizedBox(width: 8),
-                    Icon(icon, color: Colors.white, size: 18),
-                  ],
-                ],
-              ),
-            ),
-          ),
+    final (Color fill, Color text) = switch (style) {
+      PillButtonStyle.primary => (AppleStyle.accent, Colors.white),
+      PillButtonStyle.secondary => (AppleStyle.accentWash, AppleStyle.accent),
+      PillButtonStyle.destructive => (
+        Colors.transparent,
+        AppleStyle.destructiveText,
+      ),
+    };
+    final bool primary = style == PillButtonStyle.primary;
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: fill,
+        foregroundColor: text,
+        minimumSize: Size(double.infinity, primary ? 56 : 50),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: AppleStyle.label.copyWith(
+          fontSize: primary ? 17 : 16,
+          fontWeight: primary ? FontWeight.w700 : FontWeight.w600,
         ),
-      );
-    }
-
-    // secondary / destructive share the same soft neutral pill, differing
-    // only in foreground tint.
-    final Color fg = style == PillButtonStyle.destructive
-        ? AppleStyle.destructive
-        : AppleStyle.accent;
-    final Color labelFg = style == PillButtonStyle.destructive
-        ? AppleStyle.destructive
-        : AppleStyle.primaryText;
-
-    return SizedBox(
-      width: double.infinity,
-      height: height ?? 46,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          backgroundColor: AppleStyle.inputFill,
-          foregroundColor: labelFg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-        ),
-        onPressed: onPressed,
-        icon: Icon(icon ?? Icons.edit_outlined, size: 17, color: fg),
-        label: Text(
-          label,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.1,
-            color: labelFg,
-          ),
-        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 8,
+        children: [
+          if (icon != null) Icon(icon, size: 20),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
       ),
     );
   }

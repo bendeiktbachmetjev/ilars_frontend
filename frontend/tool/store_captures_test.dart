@@ -19,8 +19,8 @@
 // fixtures do not know fails the test, so nothing can silently show an error.
 //
 // Fonts: Roboto from the Flutter SDK stands in for the phone's system font,
-// plus the Material Icons font and Apple Color Emoji (macOS) for the food and
-// drink pictures.
+// plus the app's own Nunito, the Material Icons font and Apple Color Emoji
+// (macOS) for the food and drink pictures.
 
 // This file lives in tool/, so the analyzer does not see it as a test.
 // ignore_for_file: invalid_use_of_visible_for_testing_member, use_build_context_synchronously
@@ -80,6 +80,9 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
+  await (FontLoader('Nunito')
+        ..addFont(Future.value(read('assets/fonts/Nunito-ExtraBold.ttf'))))
+      .load();
   await (FontLoader('MaterialIcons')
         ..addFont(Future.value(read('$dir/MaterialIcons-Regular.otf'))))
       .load();
@@ -367,8 +370,14 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
             ...Map<String, dynamic>.from(_fixture['food_in_progress'] as Map),
           })));
   await _frames(tester, 1000);
-  await _scrollToTop(tester, l10n.whatDidYouConsumeToday,
-      offset: 4, within: find.byType(DailyQuestionnaireScreen));
+  // On the iPad the foods alone would not fill the screen.
+  await _scrollToTop(
+      tester,
+      _device == _ipad
+          ? l10n.whatDidYouDrinkToday
+          : l10n.whatDidYouConsumeToday,
+      offset: 4,
+      within: find.byType(DailyQuestionnaireScreen));
   // The Bristol stool pictures must stay out of the picture.
   final bristol = find.text(l10n.stoolConsistency);
   final screenBottom = tester.view.physicalSize.height / _device.ratio;

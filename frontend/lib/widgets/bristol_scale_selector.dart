@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
+import '../theme/apple_style.dart';
+import 'form/questionnaire_scaffold.dart';
 
+/// The seven Bristol stool types as pictures: 1–6 in two columns, 7 below.
 class BristolScaleSelector extends StatelessWidget {
   final int? selectedValue; // null = nothing chosen (allowed: the question is optional)
   final Function(int) onChanged;
@@ -14,107 +18,86 @@ class BristolScaleSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          AppLocalizations.of(context)!.stoolConsistency,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-        
-        // Grid for Bristol Scale 1-6 (2 columns x 3 rows)
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.2, // Slightly wider for better balance
-          ),
-          itemCount: 6,
-          itemBuilder: (context, index) {
-            final scaleValue = index + 1;
-            final isSelected = selectedValue == scaleValue;
-            
-            return _buildBristolScaleItem(
-              scaleValue: scaleValue,
-              isSelected: isSelected,
-              onTap: () => onChanged(scaleValue),
-            );
-          },
-        ),
-        
-        const SizedBox(height: 12),
-        
-        // Bristol Scale 7 (full width)
-        _buildBristolScaleItem(
-          scaleValue: 7,
-          isSelected: selectedValue == 7,
-          onTap: () => onChanged(7),
-          isFullWidth: true,
+        FormHeading(AppLocalizations.of(context)!.stoolConsistency),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            for (final left in const [1, 3, 5])
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(child: _tile(left)),
+                  Expanded(child: _tile(left + 1)),
+                ],
+              ),
+            _tile(7),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildBristolScaleItem({
-    required int scaleValue,
-    required bool isSelected,
-    required VoidCallback onTap,
-    bool isFullWidth = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: isFullWidth ? double.infinity : null,
-        height: 120, // Fixed height for all items
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected 
-            ? Border.all(color: Colors.black, width: 3)
-            : Border.all(color: Colors.grey[300]!, width: 1),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Bristol Scale image - much larger now
-            Container(
-              width: isFullWidth ? 260 : 140, // Much larger for Bristol 1-6
-              height: isFullWidth ? 70 : 90,  // Taller for better proportions
-              child: Image.asset(
-                'assets/images/bristol_scale/bristol_$scaleValue.png',
-                fit: BoxFit.contain, // Changed to contain for better display
-                errorBuilder: (context, error, stackTrace) {
-                  // Fallback if image not found
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.image,
-                      color: Colors.grey[600],
-                      size: isFullWidth ? 32 : 24,
-                    ),
-                  );
-                },
-              ),
+  Widget _tile(int type) {
+    final bool selected = type == selectedValue;
+    return Semantics(
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onChanged(type);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 128,
+          padding: const EdgeInsets.all(10),
+          decoration: AppleStyle.cardDecoration(radius: 20).copyWith(
+            border: Border.all(
+              color: selected ? AppleStyle.accent : AppleStyle.card,
+              width: 2.5,
             ),
-            const SizedBox(height: 8),
-            Text(
-              scaleValue.toString(),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.black : Colors.black,
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                  child: Image.asset(
+                    'assets/images/bristol_scale/bristol_$type.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.image_rounded,
+                      color: AppleStyle.outline,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? AppleStyle.accent : AppleStyle.inputFill,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$type',
+                  textScaler: TextScaler.noScaling,
+                  style: AppleStyle.number.copyWith(
+                    fontSize: 15,
+                    color: selected ? Colors.white : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-} 
+}

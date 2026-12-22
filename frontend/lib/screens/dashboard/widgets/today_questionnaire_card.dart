@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
 import 'pill_button.dart';
-import 'status_row.dart';
 
-/// Bottom card on the dashboard that holds the state of today's questionnaire
+/// Top of the dashboard: today's date, the state of today's questionnaire
 /// and its primary CTA.
 ///
 /// Pure presentation widget: all business logic (deciding which branch to
@@ -19,11 +19,11 @@ class TodayQuestionnaireCard extends StatelessWidget {
     required this.nextQuestionnaireType,
     required this.isTodayFilled,
     required this.todayFilledType,
-    required this.questionnaireReason,
     required this.nextQuestionnaireName,
     required this.todayFilledQuestionnaireName,
     required this.onFillNow,
     required this.onEditToday,
+    required this.onRetry,
   });
 
   final bool isLoading;
@@ -31,110 +31,146 @@ class TodayQuestionnaireCard extends StatelessWidget {
   final String? nextQuestionnaireType;
   final bool isTodayFilled;
   final String? todayFilledType;
-  final String? questionnaireReason;
   final String nextQuestionnaireName;
   final String todayFilledQuestionnaireName;
   final VoidCallback onFillNow;
   final VoidCallback onEditToday;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final String locale = Localizations.localeOf(context).toString();
 
-    Widget content;
+    final String headline;
+    Widget? action;
 
     if (isLoading) {
-      content = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      headline = '';
     } else if (errorMessage != null) {
-      content = StatusRow(
-        icon: Icons.error_outline_rounded,
-        iconColor: AppleStyle.destructive,
-        tintColor: AppleStyle.destructive,
-        title: errorMessage == 'failed_to_load'
-            ? l10n.failedToLoadQuestionnaireInfo
-            : errorMessage!.startsWith('error_prefix:')
-                ? l10n.error(errorMessage!.substring('error_prefix:'.length))
-                : errorMessage!,
+      headline = errorMessage == 'failed_to_load'
+          ? l10n.failedToLoadQuestionnaireInfo
+          : errorMessage!.startsWith('error_prefix:')
+              ? l10n.error(errorMessage!.substring('error_prefix:'.length))
+              : errorMessage!;
+      action = PillButton(
+        label: l10n.retry,
+        icon: Icons.refresh_rounded,
+        onPressed: onRetry,
+        style: PillButtonStyle.secondary,
       );
     } else if (todayFilledType != null) {
       // Completed today + edit affordance.
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StatusRow(
-            icon: Icons.check_circle_rounded,
-            iconColor: AppleStyle.success,
-            tintColor: AppleStyle.success,
-            // Keep the literal word to avoid introducing a new l10n key.
-            title: '$todayFilledQuestionnaireName · Completed',
-          ),
-          const SizedBox(height: 12),
-          PillButton(
-            label: l10n.editTodaysAnswers,
-            icon: Icons.edit_outlined,
-            onPressed: onEditToday,
-            style: PillButtonStyle.secondary,
-          ),
-        ],
+      headline = l10n.allDoneToday;
+      action = _FilledToday(
+        name: todayFilledQuestionnaireName,
+        onEdit: onEditToday,
       );
-    } else if (nextQuestionnaireType == null) {
-      content = StatusRow(
-        icon: Icons.check_circle_rounded,
-        iconColor: AppleStyle.success,
-        tintColor: AppleStyle.success,
-        title: l10n.allQuestionnairesUpToDate,
-      );
-    } else if (!isTodayFilled) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StatusRow(
-            icon: Icons.bolt_rounded,
-            iconColor: AppleStyle.accent,
-            tintColor: AppleStyle.primaryText,
-            title: nextQuestionnaireName,
-            subtitle: questionnaireReason,
-          ),
-          const SizedBox(height: 14),
-          PillButton(
-            label: l10n.fillItNow,
-            icon: Icons.arrow_forward_rounded,
-            onPressed: onFillNow,
-            style: PillButtonStyle.primary,
-          ),
-        ],
-      );
+    } else if (nextQuestionnaireType == null || isTodayFilled) {
+      // Nothing due, or is_today_filled=true without a type from the server.
+      headline = l10n.allQuestionnairesUpToDate;
     } else {
-      // Fallback: is_today_filled=true but no type was provided by the server.
-      content = StatusRow(
-        icon: Icons.check_circle_rounded,
-        iconColor: AppleStyle.success,
-        tintColor: AppleStyle.success,
-        title: l10n.allQuestionnairesUpToDate,
+      headline = nextQuestionnaireName;
+      action = PillButton(
+        label: l10n.fillItNow,
+        onPressed: onFillNow,
+        style: PillButtonStyle.primary,
       );
     }
 
-    return Container(
-      decoration: AppleStyle.cardDecoration(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.todaysQuestionnaire,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppleStyle.primaryText,
-              letterSpacing: -0.3,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            toBeginningOfSentenceCase(
+              DateFormat.MMMMEEEEd(locale).format(DateTime.now()),
+            ),
+            style: AppleStyle.note.copyWith(fontSize: 15),
+          ),
+        ),
+        const SizedBox(height: 2),
+        if (isLoading)
+          // As tall as a one-line headline with its button.
+          const SizedBox(
+            height: 110,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                headline,
+                style: errorMessage == null
+                    ? AppleStyle.headline
+                    : AppleStyle.title,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          content,
-        ],
+        if (action != null) ...[const SizedBox(height: 18), action],
+      ],
+    );
+  }
+}
+
+/// Today's questionnaire with a check mark; a tap opens its answers again.
+class _FilledToday extends StatelessWidget {
+  const _FilledToday({required this.name, required this.onEdit});
+
+  final String name;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppleStyle.card,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            spacing: 14,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppleStyle.success.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: AppleStyle.successText,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(name, style: AppleStyle.label),
+                    Text(
+                      AppLocalizations.of(context)!.editTodaysAnswers,
+                      style: AppleStyle.label.copyWith(
+                        fontSize: 15,
+                        color: AppleStyle.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppleStyle.outline,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

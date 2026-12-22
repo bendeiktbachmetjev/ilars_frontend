@@ -55,6 +55,20 @@ void main() {
     expect(find.text(passedValidation), findsNothing);
   });
 
+  testWidgets('A blocked submit scrolls to the first missing answer', (tester) async {
+    await pumpScreen(tester, const WeeklyQuestionnaireScreen());
+    tester.view.physicalSize = const Size(800, 600);
+    await tester.pump();
+    await tester.tap(find.text('No, never').first);
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -4000));
+    await tester.pumpAndSettle();
+
+    final missing = find.text('Do you ever have any accidental leakage of liquid stool?');
+    expect(missing.hitTestable(), findsNothing);
+    await submit(tester);
+    expect(missing.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('Weekly LARS: all answered gives the standard score and submits', (tester) async {
     await pumpScreen(tester, const WeeklyQuestionnaireScreen());
 
@@ -108,17 +122,26 @@ void main() {
     expect(find.text(passedValidation), findsNothing);
   });
 
-  testWidgets('Monthly: sliders have no value until touched; empty submit is blocked', (tester) async {
+  testWidgets('Monthly: nothing pre-selected, empty submit is blocked', (tester) async {
     await pumpScreen(tester, const MonthlyQuestionnaireScreen());
 
-    expect(find.text('—'), findsNWidgets(7));
+    expect(find.text('—'), findsNWidgets(2)); // control, satisfaction sliders
     await submit(tester);
     expect(find.text(answerAll), findsOneWidget);
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold))).clearSnackBars();
     await tester.pumpAndSettle();
 
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('1').at(i)); // the five 1-4 ratings
+    }
+    await submit(tester); // the sliders are still missing
+    expect(find.text(answerAll), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(find.byType(Scaffold))).clearSnackBars();
+    await tester.pumpAndSettle();
+
     final sliders = find.byType(Slider);
-    for (var i = 0; i < 7; i++) {
+    expect(sliders, findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
       await tapSliderStart(tester, sliders.at(i));
     }
     expect(find.text('—'), findsNothing);

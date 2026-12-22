@@ -72,7 +72,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('the tab sits between Dashboard and Profile, label fitting',
+  testWidgets('the tab sits between Home and Profile, label fitting',
       (tester) async {
     // Wide window, large text: the label must shrink into its third. At
     // phone width the existing Dashboard and Profile screens overflow in the
@@ -87,7 +87,7 @@ void main() {
     await settle(tester);
 
     final label = tester.getRect(find.text('Recommendations'));
-    expect(tester.getCenter(find.text('Dashboard')).dx, lessThan(label.left));
+    expect(tester.getCenter(find.text('Home')).dx, lessThan(label.left));
     expect(tester.getCenter(find.text('Profile')).dx, greaterThan(label.right));
     expect(label.left, greaterThanOrEqualTo(800 / 3));
     expect(label.right, lessThanOrEqualTo(800 * 2 / 3));

@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'iLARS';
 
   @override
-  String get dashboard => 'Dashboard';
+  String get dashboard => 'Home';
 
   @override
   String get profile => 'Profile';
@@ -24,13 +24,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statistics => 'Statistics';
 
   @override
-  String get weekly => 'Weekly';
+  String get steps => 'Steps';
 
   @override
-  String get monthly => 'Monthly';
+  String get weekly => 'Week';
 
   @override
-  String get yearly => 'Yearly';
+  String get monthly => 'Month';
+
+  @override
+  String get yearly => 'Year';
 
   @override
   String get threeMonths => '3 Mo';
@@ -59,6 +62,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allQuestionnairesUpToDate => 'All questionnaires are up to date';
+
+  @override
+  String get allDoneToday => 'All done for today';
 
   @override
   String get fillItNow => 'Fill It Now';
@@ -259,6 +265,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Overall satisfaction with bowel function';
+
+  @override
+  String get scaleNone => 'none';
+
+  @override
+  String get scaleVeryStrong => 'very strong';
+
+  @override
+  String get scaleNotAtAll => 'not at all';
+
+  @override
+  String get scaleVeryMuch => 'very much';
+
+  @override
+  String get scaleCompletely => 'completely';
+
+  @override
+  String get scaleVeryDissatisfied => 'very dissatisfied';
+
+  @override
+  String get scaleVerySatisfied => 'very satisfied';
 
   @override
   String get eq5d5lQuestionnaire => 'EQ-5D-5L Questionnaire';

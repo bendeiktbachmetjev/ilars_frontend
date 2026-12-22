@@ -9,6 +9,7 @@ import 'services/api_service.dart';
 import 'services/notification_service.dart';
 import 'services/step_tracking_service.dart';
 import 'theme/apple_style.dart';
+import 'widgets/content_width.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,14 +43,7 @@ class MyApp extends StatelessWidget {
         Locale('lt'), // Lithuanian
         Locale('ru'), // Russian
       ],
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-        // Unify the entire chrome (scaffold + app bar + nav bar) with the
-        // same iOS-like light surface tone so there are no visible seams
-        // between chrome and content.
-        scaffoldBackgroundColor: AppleStyle.surface,
-      ),
+      theme: AppleStyle.theme(),
       home: const HomePage(),
     );
   }
@@ -197,23 +191,23 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: AppleStyle.surface,
       appBar: AppBar(
-        centerTitle: true,
-        backgroundColor: AppleStyle.surface,
-        surfaceTintColor: AppleStyle.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        toolbarHeight: 56,
-        title: ShaderMask(
-          shaderCallback: (Rect bounds) {
-            return AppleStyle.brandGradient.createShader(bounds);
-          },
-          child: Text(
-            AppLocalizations.of(context)!.appTitle,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: 0.6,
+        titleSpacing: 16,
+        // Over the left edge of the content, on a tablet too.
+        title: ContentWidth(
+          child: Container(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 4),
+            child: ShaderMask(
+              shaderCallback: (Rect bounds) {
+                return AppleStyle.brandGradient.createShader(bounds);
+              },
+              child: Text(
+                AppLocalizations.of(context)!.appTitle,
+                style: AppleStyle.headline.copyWith(
+                  fontSize: 25,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ),
@@ -236,8 +230,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 }
 
 /// Compact custom bottom navigation bar. Same surface tone as the rest of
-/// the chrome, noticeably shorter than the default [BottomNavigationBar],
-/// and uses the brand gradient on the selected icon.
+/// the chrome, noticeably shorter than the default [BottomNavigationBar].
 class _CompactNavBar extends StatelessWidget {
   const _CompactNavBar({
     required this.selectedIndex,
@@ -253,19 +246,18 @@ class _CompactNavBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: AppleStyle.surface,
-        border: Border(
-          top: BorderSide(color: Color(0xFFE5E5EA), width: 0.5),
-        ),
+        border: Border(top: BorderSide(color: AppleStyle.track)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 54,
+          height: 56,
           child: Row(
             children: [
               Expanded(
                 child: _CompactNavItem(
-                  icon: Icons.grid_view_rounded,
+                  icon: Icons.home_outlined,
+                  selectedIcon: Icons.home_rounded,
                   label: l10n.dashboard,
                   selected: selectedIndex == 0,
                   onTap: () => onTap(0),
@@ -273,7 +265,8 @@ class _CompactNavBar extends StatelessWidget {
               ),
               Expanded(
                 child: _CompactNavItem(
-                  icon: Icons.tips_and_updates_rounded,
+                  icon: Icons.lightbulb_outline_rounded,
+                  selectedIcon: Icons.lightbulb_rounded,
                   label: l10n.recommendations,
                   selected: selectedIndex == 1,
                   onTap: () => onTap(1),
@@ -281,7 +274,8 @@ class _CompactNavBar extends StatelessWidget {
               ),
               Expanded(
                 child: _CompactNavItem(
-                  icon: Icons.person_rounded,
+                  icon: Icons.person_outline_rounded,
+                  selectedIcon: Icons.person_rounded,
                   label: l10n.profile,
                   selected: selectedIndex == 2,
                   onTap: () => onTap(2),
@@ -298,69 +292,53 @@ class _CompactNavBar extends StatelessWidget {
 class _CompactNavItem extends StatelessWidget {
   const _CompactNavItem({
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            selected
-                ? ShaderMask(
-                    shaderCallback: (bounds) =>
-                        AppleStyle.brandGradient.createShader(bounds),
-                    child: Icon(icon, color: Colors.white, size: 22),
-                  )
-                : Icon(icon, color: const Color(0xFF9CA3AF), size: 22),
-            const SizedBox(height: 2),
-            // Scales a long label (e.g. "Rekomendacijos") down instead of
-            // clipping it at large text sizes; Flexible caps its height to
-            // what the bar has left.
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: selected
-                      ? ShaderMask(
-                          shaderCallback: (bounds) =>
-                              AppleStyle.brandGradient.createShader(bounds),
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                              color: Colors.white,
-                              letterSpacing: -0.1,
-                            ),
-                          ),
-                        )
-                      : Text(
-                          label,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                            color: Color(0xFF9CA3AF),
-                            letterSpacing: -0.1,
-                          ),
-                        ),
+    final Color color =
+        selected ? AppleStyle.accent : AppleStyle.secondaryText;
+    return Semantics(
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(selected ? selectedIcon : icon, color: color, size: 25),
+              const SizedBox(height: 2),
+              // Scales a long label (e.g. "Rekomendacijos") down instead of
+              // clipping it at large text sizes; Flexible caps its height to
+              // what the bar has left.
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: AppleStyle.label.copyWith(
+                        fontSize: 11.5,
+                        color: color,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

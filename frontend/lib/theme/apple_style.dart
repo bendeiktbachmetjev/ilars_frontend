@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Shared Apple-style visual constants used across the dashboard, profile
-/// and questionnaire screens. Centralising the palette here keeps the look
-/// consistent and makes it easy to tweak without touching any screen logic.
+/// The look of the whole app: colors, text styles and the shared theme.
+///
+/// The idea is one thing at a time. Screens are a light paper tone with flat
+/// white cards (no shadows, no frames); one violet marks what can be tapped
+/// or is chosen; the brand gradient is kept for the iLARS wordmark. Every
+/// text color below reads at 4.5:1 or better on [surface], [card] and
+/// [accentWash].
 class AppleStyle {
   AppleStyle._();
 
@@ -10,41 +14,54 @@ class AppleStyle {
   /// Main app background. All top-level surfaces (scaffold, app bar, nav
   /// bar, screen bodies) use this tone so there are no visible "white vs
   /// grey" seams between chrome and content.
-  static const Color surface = Color(0xFFF5F5F7);
+  static const Color surface = Color(0xFFF5F5FA);
 
-  /// Elevated card fill — pops against [surface] thanks to a subtle shadow.
+  /// Card fill. Cards are told from [surface] by tone alone.
   static const Color card = Colors.white;
 
-  /// Filled-input / soft-neutral fill used for text fields and secondary
-  /// pill buttons.
-  static const Color inputFill = Color(0xFFF2F2F7);
+  /// Fill of controls that sit on a card: text fields, unchosen answers,
+  /// secondary buttons.
+  static const Color inputFill = surface;
 
-  /// Hairline dividers and the segmented-control track.
-  static const Color track = Color(0xFFE5E5EA);
+  /// Hairline dividers.
+  static const Color track = Color(0xFFE7E6F0);
+
+  /// Track of a segmented control that sits on [surface].
+  static const Color segmentTrack = Color(0xFFE9E8F2);
+
+  /// Outlines that must stay visible (radio marks, checkboxes): 3:1.
+  static const Color outline = Color(0xFF8E8BA3);
 
   // ---- Text ---------------------------------------------------------------
-  static const Color primaryText = Color(0xFF111111);
-  static const Color secondaryText = Color(0xFF6B7280);
+  static const Color primaryText = Color(0xFF1B1830);
+  static const Color secondaryText = Color(0xFF67647C);
 
   // ---- Semantic colors ----------------------------------------------------
-  static const Color success = Color(0xFF34C759);
-  static const Color warning = Color(0xFFFF9500);
-  static const Color destructive = Color(0xFFFF3B30);
+  static const Color success = Color(0xFF2E9E68);
+  static const Color warning = Color(0xFFE0952F);
+  static const Color destructive = Color(0xFFD9483E);
 
   /// Darker shades of the semantic colors, readable as text on their own
   /// light tint.
-  static const Color successText = Color(0xFF1F7A3A);
-  static const Color warningText = Color(0xFFA35A00);
-  static const Color destructiveText = Color(0xFFC4281C);
+  static const Color successText = Color(0xFF1E7A4C);
+  static const Color warningText = Color(0xFF9A5B00);
+  static const Color destructiveText = Color(0xFFC2362D);
 
   // ---- Brand / accent -----------------------------------------------------
-  /// Brand gradient endpoints (used for the iLARS wordmark and primary CTAs).
+  /// Brand gradient endpoints (the iLARS wordmark, the exercise figures).
   static const Color gradientStart = Color(0xFF3A8DFF);
   static const Color gradientEnd = Color(0xFF8F5CFF);
 
-  /// Purple accent used for neutral / primary iconography. Matches the end
-  /// of the brand gradient so icons feel at home next to the iLARS logo.
-  static const Color accent = Color(0xFF8F5CFF);
+  /// The one color of actions and choices.
+  static const Color accent = Color(0xFF5A47E0);
+
+  /// Light tint of [accent]: a chosen answer, a note, an icon's backing.
+  static const Color accentWash = Color(0xFFEFEDFD);
+
+  /// The warm side of the app icon. Only the step bars of the chart use it;
+  /// the darker shade is the bar whose value is written out.
+  static const Color steps = Color(0xFFEF9A6B);
+  static const Color stepsShown = Color(0xFFBF5722);
 
   static const LinearGradient brandGradient = LinearGradient(
     colors: [gradientStart, gradientEnd],
@@ -52,43 +69,164 @@ class AppleStyle {
     end: Alignment.bottomRight,
   );
 
-  // ---- Elevation ----------------------------------------------------------
-  static const List<BoxShadow> cardShadow = [
-    BoxShadow(
-      color: Color(0x0D000000),
-      blurRadius: 24,
-      offset: Offset(0, 8),
-    ),
-  ];
+  // ---- Text styles --------------------------------------------------------
+  /// Headlines and large numbers wear the typeface of the store pictures;
+  /// everything that is read, not glanced at, stays in the phone's own font.
+  static const String _brandFont = 'Nunito';
+
+  static const TextStyle headline = TextStyle(
+    fontFamily: _brandFont,
+    fontSize: 30,
+    fontWeight: FontWeight.w800,
+    height: 1.15,
+    letterSpacing: -0.2,
+    color: primaryText,
+  );
+
+  /// Title of a section or a card.
+  static const TextStyle title = TextStyle(
+    fontFamily: _brandFont,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    height: 1.25,
+    letterSpacing: 0,
+    color: primaryText,
+  );
+
+  /// A value the patient chose or measured.
+  static const TextStyle number = TextStyle(
+    fontFamily: _brandFont,
+    fontSize: 21,
+    fontWeight: FontWeight.w800,
+    height: 1.2,
+    letterSpacing: 0,
+    color: primaryText,
+  );
+
+  /// A question, or the name of a list row.
+  static const TextStyle label = TextStyle(
+    fontSize: 16.5,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+    letterSpacing: 0,
+    color: primaryText,
+  );
+
+  static const TextStyle body = TextStyle(
+    fontSize: 16,
+    height: 1.4,
+    letterSpacing: 0,
+    color: primaryText,
+  );
+
+  /// Longer explanations under a title.
+  static const TextStyle detail = TextStyle(
+    fontSize: 15,
+    height: 1.45,
+    letterSpacing: 0,
+    color: secondaryText,
+  );
+
+  /// Short remarks and captions.
+  static const TextStyle note = TextStyle(
+    fontSize: 14,
+    height: 1.4,
+    letterSpacing: 0,
+    color: secondaryText,
+  );
+
+  // ---- Shapes -------------------------------------------------------------
+  /// Content never grows wider than this, so lines stay readable on an iPad.
+  static const double maxContentWidth = 640;
 
   static BoxDecoration cardDecoration({Color? color, double radius = 22}) {
     return BoxDecoration(
       color: color ?? card,
       borderRadius: BorderRadius.circular(radius),
-      boxShadow: cardShadow,
     );
   }
 
   // ---- Inputs -------------------------------------------------------------
-  /// Rounded filled text-field decoration with a gradient-tinted focus ring.
+  /// Rounded filled text field with an accent focus ring.
   static InputDecoration appleInputDecoration(String hint, {String? label}) {
     return InputDecoration(
       hintText: hint,
       labelText: label,
+      hintStyle: body.copyWith(color: secondaryText),
+      labelStyle: body.copyWith(color: secondaryText),
       filled: true,
       fillColor: inputFill,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: gradientStart, width: 1.4),
+        borderSide: const BorderSide(color: accent, width: 1.6),
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
+      ),
+    );
+  }
+
+  // ---- Theme --------------------------------------------------------------
+  static ThemeData theme() {
+    final button = label.copyWith(fontSize: 16);
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: accent).copyWith(
+        primary: accent,
+        onPrimary: Colors.white,
+        surface: surface,
+        onSurface: primaryText,
+        onSurfaceVariant: secondaryText,
+        error: destructiveText,
+        outline: outline,
+        outlineVariant: track,
+      ),
+      scaffoldBackgroundColor: surface,
+      // Material's own styles are widely spaced; a phone's system font is not.
+      textTheme: TextTheme(
+        bodyLarge: body,
+        bodyMedium: note.copyWith(color: primaryText),
+        labelLarge: button,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: primaryText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: title.copyWith(fontSize: 18),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: track,
+        thickness: 1,
+        space: 1,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titleTextStyle: title,
+        contentTextStyle: body.copyWith(color: secondaryText),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: primaryText,
+        contentTextStyle: body.copyWith(fontSize: 15, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: accent, textStyle: button),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        side: const BorderSide(color: outline, width: 1.8),
       ),
     );
   }

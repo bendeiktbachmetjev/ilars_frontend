@@ -15,7 +15,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get appName => 'iLARS';
 
   @override
-  String get dashboard => 'Suvestinė';
+  String get dashboard => 'Pradžia';
 
   @override
   String get profile => 'Profilis';
@@ -24,13 +24,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get statistics => 'Statistika';
 
   @override
-  String get weekly => 'Savaitės';
+  String get steps => 'Žingsniai';
 
   @override
-  String get monthly => 'Mėnesio';
+  String get weekly => 'Savaitė';
 
   @override
-  String get yearly => 'Metų';
+  String get monthly => 'Mėnuo';
+
+  @override
+  String get yearly => 'Metai';
 
   @override
   String get threeMonths => '3 mėn.';
@@ -59,6 +62,9 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get allQuestionnairesUpToDate => 'Visi klausimynai užpildyti';
+
+  @override
+  String get allDoneToday => 'Šiandien viskas atlikta';
 
   @override
   String get fillItNow => 'Užpildyti dabar';
@@ -262,6 +268,27 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Bendras pasitenkinimas žarnyno funkcija';
+
+  @override
+  String get scaleNone => 'nėra';
+
+  @override
+  String get scaleVeryStrong => 'labai stiprus';
+
+  @override
+  String get scaleNotAtAll => 'visai ne';
+
+  @override
+  String get scaleVeryMuch => 'labai';
+
+  @override
+  String get scaleCompletely => 'visiškai';
+
+  @override
+  String get scaleVeryDissatisfied => 'labai nepatenkintas';
+
+  @override
+  String get scaleVerySatisfied => 'labai patenkintas';
 
   @override
   String get eq5d5lQuestionnaire => 'EQ-5D-5L klausimynas';

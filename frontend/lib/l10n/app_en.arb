@@ -8,7 +8,7 @@
   "@appName": {
     "description": "Application name for app store"
   },
-  "dashboard": "Dashboard",
+  "dashboard": "Home",
   "@dashboard": {
     "description": "Dashboard tab label"
   },
@@ -20,15 +20,19 @@
   "@statistics": {
     "description": "Statistics section title"
   },
-  "weekly": "Weekly",
+  "steps": "Steps",
+  "@steps": {
+    "description": "Step count in the statistics"
+  },
+  "weekly": "Week",
   "@weekly": {
     "description": "Weekly time period label"
   },
-  "monthly": "Monthly",
+  "monthly": "Month",
   "@monthly": {
     "description": "Monthly time period label"
   },
-  "yearly": "Yearly",
+  "yearly": "Year",
   "@yearly": {
     "description": "Yearly time period label"
   },
@@ -67,6 +71,10 @@
   "allQuestionnairesUpToDate": "All questionnaires are up to date",
   "@allQuestionnairesUpToDate": {
     "description": "Message when all questionnaires are completed"
+  },
+  "allDoneToday": "All done for today",
+  "@allDoneToday": {
+    "description": "Headline once today's questionnaire is filled"
   },
   "fillItNow": "Fill It Now",
   "@fillItNow": {
@@ -339,6 +347,34 @@
   "overallSatisfaction": "Overall satisfaction with bowel function",
   "@overallSatisfaction": {
     "description": "Overall satisfaction question"
+  },
+  "scaleNone": "none",
+  "@scaleNone": {
+    "description": "Low end of the 0-10 scales for bloating and its impact"
+  },
+  "scaleVeryStrong": "very strong",
+  "@scaleVeryStrong": {
+    "description": "High end of the 0-10 scales for bloating and its impact"
+  },
+  "scaleNotAtAll": "not at all",
+  "@scaleNotAtAll": {
+    "description": "Low end of the monthly scales"
+  },
+  "scaleVeryMuch": "very much",
+  "@scaleVeryMuch": {
+    "description": "High end of the monthly 1-4 scales"
+  },
+  "scaleCompletely": "completely",
+  "@scaleCompletely": {
+    "description": "High end of the monthly 0-10 control scale"
+  },
+  "scaleVeryDissatisfied": "very dissatisfied",
+  "@scaleVeryDissatisfied": {
+    "description": "Low end of the monthly satisfaction scale"
+  },
+  "scaleVerySatisfied": "very satisfied",
+  "@scaleVerySatisfied": {
+    "description": "High end of the monthly satisfaction scale"
   },
   "eq5d5lQuestionnaire": "EQ-5D-5L Questionnaire",
   "@eq5d5lQuestionnaire": {

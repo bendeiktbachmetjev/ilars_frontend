@@ -15,7 +15,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'iLARS';
 
   @override
-  String get dashboard => 'Дашборд';
+  String get dashboard => 'Главная';
 
   @override
   String get profile => 'Профиль';
@@ -24,13 +24,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statistics => 'Статистика';
 
   @override
-  String get weekly => 'Еженедельно';
+  String get steps => 'Шаги';
 
   @override
-  String get monthly => 'Ежемесячно';
+  String get weekly => 'Неделя';
 
   @override
-  String get yearly => 'Ежегодно';
+  String get monthly => 'Месяц';
+
+  @override
+  String get yearly => 'Год';
 
   @override
   String get threeMonths => '3 мес.';
@@ -58,6 +61,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get allQuestionnairesUpToDate => 'Все опросники заполнены';
+
+  @override
+  String get allDoneToday => 'На сегодня всё';
 
   @override
   String get fillItNow => 'Заполнить сейчас';
@@ -261,6 +267,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Общая удовлетворенность работой кишечника';
+
+  @override
+  String get scaleNone => 'нет';
+
+  @override
+  String get scaleVeryStrong => 'очень сильное';
+
+  @override
+  String get scaleNotAtAll => 'совсем нет';
+
+  @override
+  String get scaleVeryMuch => 'очень сильно';
+
+  @override
+  String get scaleCompletely => 'полностью';
+
+  @override
+  String get scaleVeryDissatisfied => 'совсем не устраивает';
+
+  @override
+  String get scaleVerySatisfied => 'полностью устраивает';
 
   @override
   String get eq5d5lQuestionnaire => 'Опросник EQ-5D-5L';
@@ -572,7 +599,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emailOptional => 'Email (Необязательно)';
 
   @override
-  String get emailAddress => 'Адрес электронной почты';
+  String get emailAddress => 'Электронная почта';
 
   @override
   String get agreeToTerms =>

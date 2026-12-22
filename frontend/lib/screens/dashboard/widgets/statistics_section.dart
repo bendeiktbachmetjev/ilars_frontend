@@ -3,7 +3,7 @@ import '../../../widgets/lars_line_chart.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
 
-/// "Statistics" card: section title + LARS/steps chart.
+/// "Statistics": section title + a card with the LARS/steps chart.
 ///
 /// State is made public so [DashboardScreenState] can poke it via a
 /// `GlobalKey<StatisticsSectionState>` to trigger a chart refresh after a
@@ -29,19 +29,20 @@ class StatisticsSectionState extends State<StatisticsSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-          child: Text(
-            AppLocalizations.of(context)!.statistics,
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              color: AppleStyle.primaryText,
-              letterSpacing: -0.3,
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context)!.statistics,
+              style: AppleStyle.title,
             ),
-            textAlign: TextAlign.left,
           ),
         ),
-        LarsLineChart(key: _chartKey),
+        Container(
+          decoration: AppleStyle.cardDecoration(),
+          padding: const EdgeInsets.all(18),
+          child: LarsLineChart(key: _chartKey),
+        ),
       ],
     );
   }

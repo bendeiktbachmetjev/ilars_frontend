@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// Dashboard tab label
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Home'**
   String get dashboard;
 
   /// Profile tab label
@@ -130,22 +130,28 @@ abstract class AppLocalizations {
   /// **'Statistics'**
   String get statistics;
 
+  /// Step count in the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
   /// Weekly time period label
   ///
   /// In en, this message translates to:
-  /// **'Weekly'**
+  /// **'Week'**
   String get weekly;
 
   /// Monthly time period label
   ///
   /// In en, this message translates to:
-  /// **'Monthly'**
+  /// **'Month'**
   String get monthly;
 
   /// Yearly time period label
   ///
   /// In en, this message translates to:
-  /// **'Yearly'**
+  /// **'Year'**
   String get yearly;
 
   /// 3 months time period short label
@@ -201,6 +207,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All questionnaires are up to date'**
   String get allQuestionnairesUpToDate;
+
+  /// Headline once today's questionnaire is filled
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get allDoneToday;
 
   /// Button to fill questionnaire
   ///
@@ -567,6 +579,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overall satisfaction with bowel function'**
   String get overallSatisfaction;
+
+  /// Low end of the 0-10 scales for bloating and its impact
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get scaleNone;
+
+  /// High end of the 0-10 scales for bloating and its impact
+  ///
+  /// In en, this message translates to:
+  /// **'very strong'**
+  String get scaleVeryStrong;
+
+  /// Low end of the monthly scales
+  ///
+  /// In en, this message translates to:
+  /// **'not at all'**
+  String get scaleNotAtAll;
+
+  /// High end of the monthly 1-4 scales
+  ///
+  /// In en, this message translates to:
+  /// **'very much'**
+  String get scaleVeryMuch;
+
+  /// High end of the monthly 0-10 control scale
+  ///
+  /// In en, this message translates to:
+  /// **'completely'**
+  String get scaleCompletely;
+
+  /// Low end of the monthly satisfaction scale
+  ///
+  /// In en, this message translates to:
+  /// **'very dissatisfied'**
+  String get scaleVeryDissatisfied;
+
+  /// High end of the monthly satisfaction scale
+  ///
+  /// In en, this message translates to:
+  /// **'very satisfied'**
+  String get scaleVerySatisfied;
 
   /// EQ-5D-5L questionnaire screen title
   ///
