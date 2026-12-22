@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/api_error.dart';
 import '../../../services/api_service.dart';
 import '../../../theme/apple_style.dart';
 import 'pill_button.dart';
@@ -29,14 +30,14 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
     final code = _codeController.text.trim();
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error('Please enter a patient code'))),
+        SnackBar(content: Text(l10n.enterPatientCodeFirst)),
       );
       return;
     }
 
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error(l10n.agreeToTerms))),
+        SnackBar(content: Text(l10n.acceptTermsToLogIn)),
       );
       return;
     }
@@ -54,9 +55,7 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(validateResponse['detail'] != null
-                ? l10n.error(validateResponse['detail'])
-                : l10n.error('Invalid patient code')),
+            content: Text(l10n.errorCodeNotFound),
             backgroundColor: Colors.red[700],
           ),
         );
@@ -66,13 +65,22 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         return;
       }
 
-      // 2. Update the profile with email and consents
-      final email = _emailController.text.trim();
+      // 2. Update the profile with email and consents. The server replaces all
+      // of them, and an empty optional field is no wish to delete anything:
+      // without a new email the stored one and its consent stay. To withdraw
+      // them the patient unsubscribes in the profile.
+      String? email = _emailController.text.trim();
+      var agreedToPromos = _agreedToPromos;
+      if (email.isEmpty) {
+        final stored = await api.getPatientProfile(patientCode: code);
+        email = stored['email'] as String?;
+        agreedToPromos = agreedToPromos || stored['agreed_to_promos'] == true;
+      }
       await api.updatePatientProfile(
         patientCode: code,
-        email: email.isEmpty ? null : email,
+        email: email,
         agreedToTerms: _agreedToTerms,
-        agreedToPromos: _agreedToPromos,
+        agreedToPromos: agreedToPromos,
       );
 
       // 3. Save the code locally
@@ -84,7 +92,7 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.error(e.toString())),
+          content: Text(apiErrorText(l10n, e)),
           backgroundColor: Colors.red[700],
         ),
       );
