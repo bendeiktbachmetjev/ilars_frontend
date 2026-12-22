@@ -4,13 +4,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../../theme/apple_style.dart';
+import 'pelvic_floor_animation.dart';
 
 /// Exercises with a moving demonstration, by exercise id. The ankle
-/// self-massage and the Kegel exercises have none.
+/// self-massage has none.
 const Map<String, ExerciseScene> exerciseScenes = {
   'walk': ExerciseScene.walk,
   'squat': ExerciseScene.sitToStand,
   'adductor': ExerciseScene.ballSqueeze,
+  'kegel': ExerciseScene.pelvicFloor,
 };
 
 enum ExerciseScene {
@@ -23,7 +25,10 @@ enum ExerciseScene {
 
   /// Squeezing a ball between the knees while seated, seen half from the
   /// front.
-  ballSqueeze(seconds: 6.0, still: 2.0);
+  ballSqueeze(seconds: 6.0, still: 2.0),
+
+  /// Tensing the pelvic floor while seated, with the muscles in close-up.
+  pelvicFloor(seconds: 2 * PelvicFloorAnimation.phase, still: 9.9);
 
   const ExerciseScene({required this.seconds, required this.still});
 
@@ -35,8 +40,8 @@ enum ExerciseScene {
   final double still;
 }
 
-/// A looping line figure in the brand gradient that shows how an exercise
-/// is done. Purely visual: the steps below say the same in words.
+/// A looping figure in the brand gradient that shows how an exercise is done.
+/// Purely visual: the steps below say the same in words.
 class ExerciseAnimation extends StatefulWidget {
   const ExerciseAnimation({
     super.key,
@@ -94,19 +99,24 @@ class _ExerciseAnimationState extends State<ExerciseAnimation>
 
   @override
   Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Container(
-        height: 150,
-        width: double.infinity,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppleStyle.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: RepaintBoundary(
-          child: CustomPaint(painter: _ScenePainter(widget.scene, _controller)),
-        ),
+    final bool closeUp = widget.scene == ExerciseScene.pelvicFloor;
+    return Container(
+      height: closeUp ? null : 150,
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppleStyle.surface,
+        borderRadius: BorderRadius.circular(16),
       ),
+      child: closeUp
+          ? PelvicFloorAnimation(progress: _controller)
+          : ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ScenePainter(widget.scene, _controller),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -128,6 +138,8 @@ class _ScenePainter extends CustomPainter {
       case ExerciseScene.ballSqueeze:
         // Seated: drawn larger, so the knees and the ball are easy to see.
         _paintBallSqueeze(_Stage(canvas, size, unitsTall: 84, centerX: 4), t);
+      case ExerciseScene.pelvicFloor:
+        break; // Drawn by PelvicFloorAnimation.
     }
   }
 

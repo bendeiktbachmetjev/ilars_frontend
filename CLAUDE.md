@@ -23,6 +23,7 @@ together with this repo when you need them.
     are generated.
   - `lib/content/recommendations/` — advice texts. `lib/theme/`, `lib/widgets/`.
   - `test/` — tests. `tool/store_captures_test.dart` — store pictures drawn with invented data.
+  - `tool/pelvic_floor/render.py` — makes the pictures of the Kegel animation (Blender); never edit them by hand.
   - `store/`, `play_store/` — store material. `PLAY_STORE_PUBLISHING.md`, `APP_STORE_ROUTING.md`,
     `LOCALIZATION_SETUP.md` — notes.
 - `codemagic.yaml` — the iOS App Store build in Codemagic (a cloud build service). Started by hand, not by a push.

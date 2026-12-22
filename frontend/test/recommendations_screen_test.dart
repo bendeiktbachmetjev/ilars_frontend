@@ -4,7 +4,10 @@
 // and run its exercise animations only while they can be seen. Texts come
 // from the content files, so the tests survive new translations.
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -211,7 +214,8 @@ void main() {
     await tester.tap(find.text('Movement'));
     await settle(tester);
     expect(tester.binding.hasScheduledFrame, isTrue);
-    // Walking, the chair squat and the ball squeeze have one, the rest not.
+    // Walking, the chair squat and the ball squeeze. The Kegel exercises
+    // have one too, but it is not built while their card is locked.
     expect(find.byType(ExerciseAnimation, skipOffstage: false),
         findsNWidgets(3));
 
@@ -286,6 +290,50 @@ void main() {
 
       await tapText(tester, kegel.title);
       await expectShown(tester, kegel.steps.first);
+    });
+
+    testWidgets('are led in rhythm: ten seconds squeezed, ten relaxed',
+        (tester) async {
+      await openKegel(tester, {codeKey: 'A', kegelKey: 'A'});
+      await tester.tap(find.text(kegel.title));
+      await tester.pump();
+      bool says(String phase) =>
+          tester
+              .widget<AnimatedOpacity>(find
+                  .ancestor(
+                    of: find.text(phase),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first)
+              .opacity ==
+          1;
+      // Seconds 1, 9, 11, 19 and 21 since the card was opened.
+      for (final (wait, squeezed) in [
+        (1, true),
+        (8, true),
+        (2, false),
+        (8, false),
+        (2, true),
+      ]) {
+        await tester.pump(Duration(seconds: wait));
+        expect(says('Squeeze and hold'), squeezed);
+        expect(says('Relax'), !squeezed);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    test('have their pictures: a figure and a square of 4 by 4 frames',
+        () async {
+      Future<ui.Image> picture(String name) async {
+        final data =
+            await rootBundle.load('assets/images/pelvic_floor/$name.webp');
+        return decodeImageFromList(data.buffer.asUint8List());
+      }
+
+      expect((await picture('figure')).height, greaterThan(0));
+      final frames = await picture('close_up');
+      expect(frames.width, frames.height);
+      expect(frames.width % 4, 0);
     });
 
     testWidgets('lock again when another patient logs in', (tester) async {

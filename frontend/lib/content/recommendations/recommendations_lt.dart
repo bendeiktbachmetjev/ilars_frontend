@@ -333,7 +333,7 @@ const RecommendationsContent recommendationsLt = RecommendationsContent(
               'Rekomenduotina 120 kartų per parą (3\u00a0kartus\u00a0po\u00a040)',
             ],
             steps: [
-              'Sutraukti dubens dugno raumenis iki 50 % maksimalaus raumenų sutraukimo ir išlaikyti 10 sekundžių. Jei neišlaikoma 10 s, laikyti trumpiau, bet tikslas – išlaikyti 10 s.',
+              'Sutraukti dubens dugno raumenis iki 50 % maksimalaus raumenų sutraukimo ir išlaikyti 10 sekundžių. Jei neišlaikoma 10\u00a0s, laikyti trumpiau, bet tikslas – išlaikyti 10\u00a0s.',
               'Atliekame gulint ant nugaros arba sėdint.',
               'Po kiekvienos Kegelio pratimų sesijos 2–3 minutes atliekami diafragminio kvėpavimo pratimai.',
             ],
