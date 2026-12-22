@@ -42,9 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sixMonths => '6 Mo';
 
   @override
-  String get todaysQuestionnaire => 'Today\'s Questionnaire';
-
-  @override
   String get dailyQuestionnaire => 'Daily Questionnaire';
 
   @override
@@ -174,11 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatDidYouDrinkToday => 'What did you drink today?';
 
   @override
-  String quantity(String unit) {
-    return 'Quantity ($unit):';
-  }
-
-  @override
   String get stoolConsistency => 'Stool Consistency';
 
   @override
@@ -265,12 +257,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Overall satisfaction with bowel function';
-
-  @override
-  String get scaleNone => 'none';
-
-  @override
-  String get scaleVeryStrong => 'very strong';
 
   @override
   String get scaleNotAtAll => 'not at all';
@@ -402,9 +388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToFetchLarsData(String error) {
     return 'Failed to fetch LARS data: $error';
   }
-
-  @override
-  String get noDataAvailableYet => 'No data available yet';
 
   @override
   String get foodVegetablesAllTypes => 'Vegetables (all types)';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 
 /// iOS-style list row: icon + label + chevron.
 class ProfileListTile extends StatelessWidget {
@@ -24,7 +25,7 @@ class ProfileListTile extends StatelessWidget {
           spacing: 12,
           children: [
             Icon(leadingIcon, size: 22, color: AppleStyle.accent),
-            Expanded(child: Text(label, style: AppleStyle.body)),
+            Expanded(child: FittedText(label, style: AppleStyle.body)),
             const Icon(
               Icons.chevron_right_rounded,
               color: AppleStyle.outline,

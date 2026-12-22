@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 
 /// Title above a group of cards, with an optional pill (e.g. "about 30 min").
 /// Carries its own spacing: 28 px above, 12 px below.
@@ -21,7 +22,7 @@ class SectionHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(title, style: AppleStyle.title),
+            child: FittedText(title, style: AppleStyle.title),
           ),
           if (badge != null)
             Container(

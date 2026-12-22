@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
+import '../../../widgets/screen_headline.dart';
 import 'pill_button.dart';
 
 /// Top of the dashboard: today's date, the state of today's questionnaire
@@ -57,7 +59,7 @@ class TodayQuestionnaireCard extends StatelessWidget {
         label: l10n.retry,
         icon: Icons.refresh_rounded,
         onPressed: onRetry,
-        style: PillButtonStyle.secondary,
+        style: PillButtonStyle.primary,
       );
     } else if (todayFilledType != null) {
       // Completed today + edit affordance.
@@ -98,17 +100,10 @@ class TodayQuestionnaireCard extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           )
         else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Semantics(
-              header: true,
-              child: Text(
-                headline,
-                style: errorMessage == null
-                    ? AppleStyle.headline
-                    : AppleStyle.title,
-              ),
-            ),
+          ScreenHeadline(
+            headline,
+            style:
+                errorMessage == null ? AppleStyle.headline : AppleStyle.title,
           ),
         if (action != null) ...[const SizedBox(height: 18), action],
       ],
@@ -153,7 +148,7 @@ class _FilledToday extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(name, style: AppleStyle.label),
+                    FittedText(name, style: AppleStyle.label),
                     Text(
                       AppLocalizations.of(context)!.editTodaysAnswers,
                       style: AppleStyle.label.copyWith(

@@ -3,18 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/recommendations.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 import 'badges.dart';
 import 'motion.dart';
 
 Widget _tipRow(Widget badge, RecTip tip) {
   return BadgeRow(
     badge: badge,
-    title: Text(tip.title, style: AppleStyle.label),
+    title: FittedText(tip.title, style: AppleStyle.label),
     below: tip.detail == null
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(tip.detail!, style: AppleStyle.detail),
+            child: FittedText(tip.detail!, style: AppleStyle.detail),
           ),
   );
 }

@@ -166,12 +166,6 @@ abstract class AppLocalizations {
   /// **'6 Mo'**
   String get sixMonths;
 
-  /// Today's questionnaire section title
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s Questionnaire'**
-  String get todaysQuestionnaire;
-
   /// Daily questionnaire name
   ///
   /// In en, this message translates to:
@@ -418,12 +412,6 @@ abstract class AppLocalizations {
   /// **'What did you drink today?'**
   String get whatDidYouDrinkToday;
 
-  /// Quantity label with unit
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity ({unit}):'**
-  String quantity(String unit);
-
   /// Bristol scale selector title
   ///
   /// In en, this message translates to:
@@ -579,18 +567,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overall satisfaction with bowel function'**
   String get overallSatisfaction;
-
-  /// Low end of the 0-10 scales for bloating and its impact
-  ///
-  /// In en, this message translates to:
-  /// **'none'**
-  String get scaleNone;
-
-  /// High end of the 0-10 scales for bloating and its impact
-  ///
-  /// In en, this message translates to:
-  /// **'very strong'**
-  String get scaleVeryStrong;
 
   /// Low end of the monthly scales
   ///
@@ -825,12 +801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to fetch LARS data: {error}'**
   String failedToFetchLarsData(String error);
-
-  /// Message when no chart data is available
-  ///
-  /// In en, this message translates to:
-  /// **'No data available yet'**
-  String get noDataAvailableYet;
 
   /// Vegetables food item name
   ///

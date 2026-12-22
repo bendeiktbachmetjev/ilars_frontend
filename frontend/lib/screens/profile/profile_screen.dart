@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 import '../../theme/apple_style.dart';
 import '../../widgets/content_width.dart';
+import '../../widgets/fitted_text.dart';
 import '../dashboard/widgets/pill_button.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_use_screen.dart';
@@ -256,7 +257,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                               color: AppleStyle.accent,
                             ),
                             Expanded(
-                              child: Text(_email!, style: AppleStyle.body),
+                              child:
+                                  FittedText(_email!, style: AppleStyle.body),
                             ),
                           ],
                         ),

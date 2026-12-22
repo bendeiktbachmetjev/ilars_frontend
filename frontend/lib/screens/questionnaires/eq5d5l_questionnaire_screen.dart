@@ -209,59 +209,89 @@ class _HealthScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 260,
-      child: Row(
-        spacing: 4,
-        children: [
-          Padding(
-            // Each number is centered on its place along the slider's track.
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final mark in const [100, 75, 50, 25, 0])
-                  SizedBox(
-                    height: 18,
-                    child: Center(
-                      child: Text(
-                        '$mark',
-                        textScaler: TextScaler.noScaling,
-                        style: AppleStyle.note.copyWith(height: 1),
+    // Merged, so that a screen reader says what the slider is for.
+    return MergeSemantics(
+      child: SizedBox(
+        height: 260,
+        child: Row(
+          children: [
+            // Twice as wide as the slider needs, and all of it can be touched.
+            SizedBox(
+              width: 96,
+              child: Stack(
+                children: [
+                  _marks(),
+                  RotatedBox(
+                    quarterTurns: -1,
+                    child: AnswerSlider(
+                      value: value,
+                      max: 100,
+                      onChanged: onChanged,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.yourHealthTodayIs,
+                    textAlign: TextAlign.center,
+                    style: AppleStyle.note,
+                  ),
+                  Flexible(
+                    child: ExcludeSemantics(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          value?.toString() ?? '—',
+                          style: AppleStyle.headline.copyWith(
+                            fontSize: 56,
+                            color:
+                                value == null ? AppleStyle.secondaryText : null,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
-          RotatedBox(
-            quarterTurns: -1,
-            child: AnswerSlider(value: value, max: 100, onChanged: onChanged),
-          ),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.yourHealthTodayIs,
-                  textAlign: TextAlign.center,
-                  style: AppleStyle.note,
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The numbers left of the slider, each level with its place on the track.
+  Widget _marks() {
+    const double height = 18;
+    return Positioned(
+      left: 0,
+      width: 30,
+      top: AnswerSlider.thumbRadius - height / 2,
+      bottom: AnswerSlider.thumbRadius - height / 2,
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final mark in const [100, 75, 50, 25, 0])
+              SizedBox(
+                height: height,
+                child: Center(
+                  widthFactor: 1,
                   child: Text(
-                    value?.toString() ?? '—',
-                    style: AppleStyle.headline.copyWith(
-                      fontSize: 56,
-                      color: value == null ? AppleStyle.secondaryText : null,
-                    ),
+                    '$mark',
+                    textScaler: TextScaler.noScaling,
+                    style: AppleStyle.note.copyWith(height: 1),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+          ],
+        ),
       ),
     );
   }

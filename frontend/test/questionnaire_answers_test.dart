@@ -181,6 +181,32 @@ void main() {
     expect(body['qol_score'], 7); // the mean of the last two, rounded
   });
 
+  testWidgets('scrolling with a finger on a slider answers nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MonthlyQuestionnaireScreen(),
+      ),
+    );
+    final slider = find.byType(Slider).first;
+    await tester.ensureVisible(slider);
+    await tester.pumpAndSettle();
+    final Offset before = tester.getCenter(slider);
+    final finger = await tester.startGesture(before);
+    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(2, 15));
+      await tester.pump();
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(slider).dy, greaterThan(before.dy + 50));
+    expect(find.text('—'), findsNWidgets(2)); // neither slider has a value
+  });
+
   testWidgets('EQ-5D-5L', (tester) async {
     final body = await submitted(
       tester,

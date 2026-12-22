@@ -42,9 +42,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get sixMonths => '6 mėn.';
 
   @override
-  String get todaysQuestionnaire => 'Šiandienos klausimynas';
-
-  @override
   String get dailyQuestionnaire => 'Kasdieninis klausimynas';
 
   @override
@@ -172,12 +169,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get whatDidYouConsumeToday => 'Ką jūs šiandien suvalgėte?';
 
   @override
-  String get whatDidYouDrinkToday => 'Vartoti gėrimai';
-
-  @override
-  String quantity(String unit) {
-    return 'Kiekis ($unit):';
-  }
+  String get whatDidYouDrinkToday => 'Ką jūs šiandien gėrėte?';
 
   @override
   String get stoolConsistency => 'Išmatų konsistencija';
@@ -268,12 +260,6 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Bendras pasitenkinimas žarnyno funkcija';
-
-  @override
-  String get scaleNone => 'nėra';
-
-  @override
-  String get scaleVeryStrong => 'labai stiprus';
 
   @override
   String get scaleNotAtAll => 'visai ne';
@@ -410,9 +396,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String failedToFetchLarsData(String error) {
     return 'Nepavyko gauti LARS duomenų: $error';
   }
-
-  @override
-  String get noDataAvailableYet => 'Duomenų dar nėra';
 
   @override
   String get foodVegetablesAllTypes => 'Daržovės (visų tipų)';

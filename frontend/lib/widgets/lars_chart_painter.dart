@@ -46,7 +46,7 @@ class LarsChartPainter extends CustomPainter {
   static const double _larsMax = 42; // the highest possible LARS score
   static const double _stepsPlot = 56;
   static const double _shownDot = 6.5;
-  static const double _dotRing = 2; // in the card's color, around each dot
+  static const double _dotRing = 2; // around it, in the card's color
 
   double get _larsPlot => steps.isEmpty ? 150 : 118;
 
@@ -84,7 +84,7 @@ class LarsChartPainter extends CustomPainter {
   double get _top => math.max(_labelHeight / 2, _shownDot + _dotRing);
   double get _stepsTop => lars.isEmpty
       ? _top
-      : _top + _larsPlot + math.max(22, _labelHeight + 6);
+      : _top + _larsPlot + math.max(32, _labelHeight + 14);
   double get _bottom =>
       steps.isEmpty ? _top + _larsPlot : _stepsTop + _stepsPlot;
 
@@ -183,13 +183,8 @@ class LarsChartPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    void dot(Offset center, double radius) {
-      canvas.drawCircle(
-        center,
-        radius + _dotRing,
-        Paint()..color = AppleStyle.card,
-      );
-      canvas.drawCircle(center, radius, Paint()..color = AppleStyle.accent);
+    void dot(Offset center, double radius, [Color color = AppleStyle.accent]) {
+      canvas.drawCircle(center, radius, Paint()..color = color);
     }
 
     // Dots closer than this would run into one another.
@@ -198,7 +193,10 @@ class LarsChartPainter extends CustomPainter {
         dot(point, 4);
       }
     }
-    if (shownLars case final shown?) dot(at(shown), _shownDot);
+    if (shownLars case final shown?) {
+      dot(at(shown), _shownDot + _dotRing, AppleStyle.card);
+      dot(at(shown), _shownDot);
+    }
   }
 
   void _paintSteps(Canvas canvas, double width) {

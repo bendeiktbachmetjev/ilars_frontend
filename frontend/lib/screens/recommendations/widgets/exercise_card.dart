@@ -123,7 +123,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
                             vertical: 6,
                           ),
                           decoration: AppleStyle.cardDecoration(
-                            color: AppleStyle.inputFill,
+                            color: AppleStyle.surface,
                             radius: 10,
                           ),
                           child: Text(
@@ -144,7 +144,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
 
   Widget _lockedBody(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/apple_style.dart';
+import 'fitted_text.dart';
 import 'lars_chart_painter.dart';
 import 'segmented_control.dart';
 import 'package:intl/intl.dart';
@@ -148,22 +149,28 @@ class LarsLineChartState extends State<LarsLineChart> {
     }
   }
 
+  /// "Dec 14" in the phone's language. The short Lithuanian form, "12-14",
+  /// would look like a range of values here.
+  DateFormat _dayFormat(String locale) =>
+      locale == 'lt' ? DateFormat('MMM d', locale) : DateFormat.MMMd(locale);
+
   /// Days to name under the chart, newest first.
-  List<(DateTime, String)> _ticks(DateTime today, String locale) {
-    // Always counted from the local calendar day.
+  List<(DateTime, String)> _ticks(DateTime lastDay, String locale) {
+    // Always counted in local calendar days.
     final days = [
       for (var i = 0; i <= _windowDays; i++)
-        DateTime(today.year, today.month, today.day - i),
+        DateTime(lastDay.year, lastDay.month, lastDay.day - i),
     ];
     final (List<DateTime> marked, DateFormat format) = switch (_selectedPeriod) {
       TimePeriod.weekly => (days, DateFormat.E(locale)),
-      // Not today itself: its name would not fit under the last bar.
+      // Not the last day: its name would not fit under the last bar.
       TimePeriod.monthly => (
           [for (var i = 2; i < days.length; i += 7) days[i]],
-          DateFormat.MMMd(locale),
+          _dayFormat(locale),
         ),
+      // The name of a month stands under its middle.
       _ => (
-          [for (final day in days) if (day.day == 1) day],
+          [for (final day in days) if (day.day == 15) day],
           DateFormat('LLL', locale),
         ),
     };
@@ -191,7 +198,6 @@ class LarsLineChartState extends State<LarsLineChart> {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           builder: (context, position, _) => SegmentedControl(
-            trackColor: AppleStyle.inputFill,
             segments: [
               (null, l10n.weekly),
               (null, l10n.monthly),
@@ -245,52 +251,44 @@ class LarsLineChartState extends State<LarsLineChart> {
     final String locale = Localizations.localeOf(context).toString();
     final DayValue? lars = _shown(_larsData);
     final DayValue? steps = _shown(_stepsData);
+    final formatDay = _dayFormat(locale);
     final formatSteps = NumberFormat.decimalPattern(locale);
+    // West of Greenwich the server dates an evening's score as the next day.
+    DateTime lastDay = DateTime.now();
+    if (_larsData.isNotEmpty && _larsData.last.day.isAfter(lastDay)) {
+      lastDay = _larsData.last.day;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        if (lars == null)
-          Text(
-            l10n.completeWeeklyQuestionnairesToSeeStatistics,
-            style: AppleStyle.note,
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            if (lars != null)
-              Expanded(
-                child: _Readout(
-                  color: AppleStyle.accent,
-                  name: 'LARS',
-                  day: DateFormat.MMMd(locale).format(lars.day),
-                  value: '${lars.value}',
-                ),
-              ),
-            if (steps != null)
-              Expanded(
-                child: _Readout(
-                  color: AppleStyle.steps,
-                  name: l10n.steps,
-                  day: DateFormat.MMMd(locale).format(steps.day),
-                  value: formatSteps.format(steps.value),
-                ),
-              ),
-          ],
-        ),
+        _Readouts([
+          if (lars == null)
+            (AppleStyle.accent, 'LARS', null)
+          else
+            (
+              AppleStyle.accent,
+              'LARS · ${formatDay.format(lars.day)}',
+              '${lars.value}',
+            ),
+          if (steps != null)
+            (
+              AppleStyle.stepsShown,
+              '${l10n.steps} · ${formatDay.format(steps.day)}',
+              formatSteps.format(steps.value),
+            ),
+        ]),
         LayoutBuilder(
           builder: (context, constraints) {
-            final today = DateTime.now();
             final double width = constraints.maxWidth;
             final chart = LarsChartPainter(
               lars: _larsData,
               steps: _stepsData,
               shownLars: lars,
               shownSteps: steps,
-              lastDay: today,
+              lastDay: lastDay,
               dayCount: _windowDays + 1,
-              ticks: _ticks(today, locale),
+              ticks: _ticks(lastDay, locale),
               formatSteps: formatSteps.format,
               labelStyle: DefaultTextStyle.of(context)
                   .style
@@ -319,45 +317,81 @@ class LarsLineChartState extends State<LarsLineChart> {
   }
 }
 
-/// A value of one series in large type, under the series' color, its name and
-/// the day.
-class _Readout extends StatelessWidget {
-  const _Readout({
-    required this.color,
-    required this.name,
-    required this.day,
-    required this.value,
-  });
+/// The measured values, side by side: what and when, and the number large. All
+/// of them are set in the size at which the longest one fits.
+class _Readouts extends StatelessWidget {
+  const _Readouts(this.values);
 
-  final Color color;
-  final String name;
-  final String day;
-  final String value;
+  /// Color, caption and number ("—" while there is none) of each.
+  final List<(Color, String, String?)> values;
+
+  static const double _gap = 12; // between two values
+  static const double _dot = 9;
+  static const double _dotGap = 7;
+  static final TextStyle _numberStyle = AppleStyle.number.copyWith(fontSize: 30);
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              spacing: 7,
-              children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration:
-                      BoxDecoration(color: color, shape: BoxShape.circle),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width =
+            (constraints.maxWidth + _gap) / values.length - _gap;
+        final double captionSize = fittingFontSize(
+          context,
+          [for (final (_, caption, _) in values) caption],
+          AppleStyle.note,
+          width - _dot - _dotGap,
+        );
+        final double numberSize = fittingFontSize(
+          context,
+          [for (final (_, _, number) in values) number ?? '—'],
+          _numberStyle,
+          width,
+        );
+        return Row(
+          spacing: _gap,
+          children: [
+            for (final (color, caption, number) in values)
+              Expanded(
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        spacing: _dotGap,
+                        children: [
+                          Container(
+                            width: _dot,
+                            height: _dot,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Text(
+                            caption,
+                            textScaler: TextScaler.noScaling,
+                            style: AppleStyle.note
+                                .copyWith(fontSize: captionSize),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        number ?? '—',
+                        textScaler: TextScaler.noScaling,
+                        style: _numberStyle.copyWith(
+                          fontSize: numberSize,
+                          color:
+                              number == null ? AppleStyle.secondaryText : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text('$name · $day', style: AppleStyle.note),
-              ],
-            ),
-          ),
-          Text(value, style: AppleStyle.number.copyWith(fontSize: 30)),
-        ],
-      ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

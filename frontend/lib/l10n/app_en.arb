@@ -44,10 +44,6 @@
   "@sixMonths": {
     "description": "6 months time period short label"
   },
-  "todaysQuestionnaire": "Today's Questionnaire",
-  "@todaysQuestionnaire": {
-    "description": "Today's questionnaire section title"
-  },
   "dailyQuestionnaire": "Daily Questionnaire",
   "@dailyQuestionnaire": {
     "description": "Daily questionnaire name"
@@ -217,15 +213,6 @@
   "@whatDidYouDrinkToday": {
     "description": "Drink consumption question"
   },
-  "quantity": "Quantity ({unit}):",
-  "@quantity": {
-    "description": "Quantity label with unit",
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "stoolConsistency": "Stool Consistency",
   "@stoolConsistency": {
     "description": "Bristol scale selector title"
@@ -347,14 +334,6 @@
   "overallSatisfaction": "Overall satisfaction with bowel function",
   "@overallSatisfaction": {
     "description": "Overall satisfaction question"
-  },
-  "scaleNone": "none",
-  "@scaleNone": {
-    "description": "Low end of the 0-10 scales for bloating and its impact"
-  },
-  "scaleVeryStrong": "very strong",
-  "@scaleVeryStrong": {
-    "description": "High end of the 0-10 scales for bloating and its impact"
   },
   "scaleNotAtAll": "not at all",
   "@scaleNotAtAll": {
@@ -516,10 +495,6 @@
         "type": "String"
       }
     }
-  },
-  "noDataAvailableYet": "No data available yet",
-  "@noDataAvailableYet": {
-    "description": "Message when no chart data is available"
   },
   "foodVegetablesAllTypes": "Vegetables (all types)",
   "@foodVegetablesAllTypes": {

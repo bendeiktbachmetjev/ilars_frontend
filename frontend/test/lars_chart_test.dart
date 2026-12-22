@@ -15,6 +15,8 @@ import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/widgets/lars_chart_painter.dart';
 import 'package:lars_app/widgets/lars_line_chart.dart';
 
+import 'real_fonts.dart';
+
 DateTime day(int daysAgo) {
   final now = DateTime.now();
   return DateTime(now.year, now.month, now.day - daysAgo);
@@ -71,6 +73,8 @@ LarsChartPainter painter(WidgetTester tester) =>
     tester.widget<CustomPaint>(chart).painter! as LarsChartPainter;
 
 void main() {
+  setUpAll(loadRealFonts);
+
   Future<void> withServer(Future<void> Function() body) =>
       http.runWithClient(body, () => MockClient(server));
 

@@ -10,6 +10,7 @@ import 'services/notification_service.dart';
 import 'services/step_tracking_service.dart';
 import 'theme/apple_style.dart';
 import 'widgets/content_width.dart';
+import 'widgets/fitted_text.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -252,36 +253,50 @@ class _CompactNavBar extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 56,
-          child: Row(
-            children: [
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
-                  label: l10n.dashboard,
-                  selected: selectedIndex == 0,
-                  onTap: () => onTap(0),
-                ),
-              ),
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.lightbulb_outline_rounded,
-                  selectedIcon: Icons.lightbulb_rounded,
-                  label: l10n.recommendations,
-                  selected: selectedIndex == 1,
-                  onTap: () => onTap(1),
-                ),
-              ),
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.person_outline_rounded,
-                  selectedIcon: Icons.person_rounded,
-                  label: l10n.profile,
-                  selected: selectedIndex == 2,
-                  onTap: () => onTap(2),
-                ),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // All labels in the size at which the longest one fits.
+              final double labelSize = fittingFontSize(
+                context,
+                [l10n.dashboard, l10n.recommendations, l10n.profile],
+                _CompactNavItem.labelStyle,
+                constraints.maxWidth / 3 - 2 * _CompactNavItem.inset,
+              );
+              return Row(
+                children: [
+                  Expanded(
+                    child: _CompactNavItem(
+                      icon: Icons.home_outlined,
+                      selectedIcon: Icons.home_rounded,
+                      label: l10n.dashboard,
+                      labelSize: labelSize,
+                      selected: selectedIndex == 0,
+                      onTap: () => onTap(0),
+                    ),
+                  ),
+                  Expanded(
+                    child: _CompactNavItem(
+                      icon: Icons.lightbulb_outline_rounded,
+                      selectedIcon: Icons.lightbulb_rounded,
+                      label: l10n.recommendations,
+                      labelSize: labelSize,
+                      selected: selectedIndex == 1,
+                      onTap: () => onTap(1),
+                    ),
+                  ),
+                  Expanded(
+                    child: _CompactNavItem(
+                      icon: Icons.person_outline_rounded,
+                      selectedIcon: Icons.person_rounded,
+                      label: l10n.profile,
+                      labelSize: labelSize,
+                      selected: selectedIndex == 2,
+                      onTap: () => onTap(2),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -294,6 +309,7 @@ class _CompactNavItem extends StatelessWidget {
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    required this.labelSize,
     required this.selected,
     required this.onTap,
   });
@@ -301,8 +317,12 @@ class _CompactNavItem extends StatelessWidget {
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+  final double labelSize;
   final bool selected;
   final VoidCallback onTap;
+
+  static final TextStyle labelStyle = AppleStyle.label.copyWith(fontSize: 11.5);
+  static const double inset = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -318,19 +338,19 @@ class _CompactNavItem extends StatelessWidget {
             children: [
               Icon(selected ? selectedIcon : icon, color: color, size: 25),
               const SizedBox(height: 2),
-              // Scales a long label (e.g. "Rekomendacijos") down instead of
-              // clipping it at large text sizes; Flexible caps its height to
-              // what the bar has left.
+              // Flexible caps the label's height to what the bar has left, and
+              // FittedBox scales it down instead of clipping it.
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: inset),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       label,
                       maxLines: 1,
-                      style: AppleStyle.label.copyWith(
-                        fontSize: 11.5,
+                      textScaler: TextScaler.noScaling,
+                      style: labelStyle.copyWith(
+                        fontSize: labelSize,
                         color: color,
                       ),
                     ),

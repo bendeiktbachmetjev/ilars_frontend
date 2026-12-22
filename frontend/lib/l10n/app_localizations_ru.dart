@@ -42,9 +42,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sixMonths => '6 мес.';
 
   @override
-  String get todaysQuestionnaire => 'Опросник на сегодня';
-
-  @override
   String get dailyQuestionnaire => 'Ежедневный опросник';
 
   @override
@@ -171,12 +168,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get whatDidYouConsumeToday => 'Что вы сегодня ели?';
 
   @override
-  String get whatDidYouDrinkToday => 'Что вы пили';
-
-  @override
-  String quantity(String unit) {
-    return 'Количество ($unit):';
-  }
+  String get whatDidYouDrinkToday => 'Что вы сегодня пили?';
 
   @override
   String get stoolConsistency => 'Консистенция стула';
@@ -269,12 +261,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get overallSatisfaction => 'Общая удовлетворенность работой кишечника';
 
   @override
-  String get scaleNone => 'нет';
-
-  @override
-  String get scaleVeryStrong => 'очень сильное';
-
-  @override
   String get scaleNotAtAll => 'совсем нет';
 
   @override
@@ -284,10 +270,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scaleCompletely => 'полностью';
 
   @override
-  String get scaleVeryDissatisfied => 'совсем не устраивает';
+  String get scaleVeryDissatisfied => 'очень недовольны';
 
   @override
-  String get scaleVerySatisfied => 'полностью устраивает';
+  String get scaleVerySatisfied => 'очень довольны';
 
   @override
   String get eq5d5lQuestionnaire => 'Опросник EQ-5D-5L';
@@ -411,9 +397,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String failedToFetchLarsData(String error) {
     return 'Не удалось получить данные LARS: $error';
   }
-
-  @override
-  String get noDataAvailableYet => 'Данных пока нет';
 
   @override
   String get foodVegetablesAllTypes => 'Овощи (любые)';
@@ -596,7 +579,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Обратите внимание: этот опросник относится к вашему состоянию за ПРОШЛУЮ НЕДЕЛЮ.';
 
   @override
-  String get emailOptional => 'Email (Необязательно)';
+  String get emailOptional => 'Эл. почта (необязательно)';
 
   @override
   String get emailAddress => 'Электронная почта';

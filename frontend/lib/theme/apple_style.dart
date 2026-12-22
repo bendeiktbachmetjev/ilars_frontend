@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/fitted_text.dart';
+
 /// The look of the whole app: colors, text styles and the shared theme.
 ///
 /// The idea is one thing at a time. Screens are a light paper tone with flat
@@ -19,15 +21,12 @@ class AppleStyle {
   /// Card fill. Cards are told from [surface] by tone alone.
   static const Color card = Colors.white;
 
-  /// Fill of controls that sit on a card: text fields, unchosen answers,
-  /// secondary buttons.
-  static const Color inputFill = surface;
+  /// Fill of what can be tapped or typed into: text fields, unchosen
+  /// answers, plus and minus, the track of a switch.
+  static const Color controlFill = Color(0xFFEAE8F4);
 
   /// Hairline dividers.
   static const Color track = Color(0xFFE7E6F0);
-
-  /// Track of a segmented control that sits on [surface].
-  static const Color segmentTrack = Color(0xFFE9E8F2);
 
   /// Outlines that must stay visible (radio marks, checkboxes): 3:1.
   static const Color outline = Color(0xFF8E8BA3);
@@ -76,7 +75,7 @@ class AppleStyle {
 
   static const TextStyle headline = TextStyle(
     fontFamily: _brandFont,
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: FontWeight.w800,
     height: 1.15,
     letterSpacing: -0.2,
@@ -149,13 +148,13 @@ class AppleStyle {
   // ---- Inputs -------------------------------------------------------------
   /// Rounded filled text field with an accent focus ring.
   static InputDecoration appleInputDecoration(String hint, {String? label}) {
+    final placeholder = body.copyWith(color: secondaryText);
     return InputDecoration(
-      hintText: hint,
-      labelText: label,
-      hintStyle: body.copyWith(color: secondaryText),
-      labelStyle: body.copyWith(color: secondaryText),
+      hint: FittedText(hint, style: placeholder, oneLine: true),
+      label: label == null ? null : FittedText(label, oneLine: true),
+      labelStyle: placeholder,
       filled: true,
-      fillColor: inputFill,
+      fillColor: controlFill,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -174,8 +173,7 @@ class AppleStyle {
 
   // ---- Theme --------------------------------------------------------------
   static ThemeData theme() {
-    final button = label.copyWith(fontSize: 16);
-    return ThemeData(
+    final ThemeData base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: accent).copyWith(
         primary: accent,
@@ -192,7 +190,7 @@ class AppleStyle {
       textTheme: TextTheme(
         bodyLarge: body,
         bodyMedium: note.copyWith(color: primaryText),
-        labelLarge: button,
+        labelLarge: label.copyWith(fontSize: 16),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
@@ -208,25 +206,27 @@ class AppleStyle {
         thickness: 1,
         space: 1,
       ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        side: const BorderSide(color: outline, width: 1.8),
+      ),
+    );
+    // Dialogs and messages take a style as it is, so theirs must name the
+    // phone's font: the theme has added it.
+    final TextStyle bodyLarge = base.textTheme.bodyLarge!;
+    return base.copyWith(
       dialogTheme: DialogThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: title,
-        contentTextStyle: body.copyWith(color: secondaryText),
+        contentTextStyle: bodyLarge.copyWith(color: secondaryText),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: primaryText,
-        contentTextStyle: body.copyWith(fontSize: 15, color: Colors.white),
+        contentTextStyle: bodyLarge.copyWith(fontSize: 15, color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: accent, textStyle: button),
-      ),
-      checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: const BorderSide(color: outline, width: 1.8),
       ),
     );
   }

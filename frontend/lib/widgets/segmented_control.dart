@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import '../theme/apple_style.dart';
+import 'fitted_text.dart';
 
 /// Segmented control: equal segments on a grey track, a white thumb under
 /// the chosen one.
@@ -11,7 +10,6 @@ class SegmentedControl extends StatelessWidget {
     required this.segments,
     required this.position,
     required this.onSelected,
-    this.trackColor = AppleStyle.segmentTrack,
   });
 
   /// Icon (or null) and label of each segment.
@@ -20,33 +18,23 @@ class SegmentedControl extends StatelessWidget {
   /// Index of the chosen segment; a fraction while the thumb is on its way.
   final double position;
   final ValueChanged<int> onSelected;
-  final Color trackColor;
 
-  /// The size at which the longest label fits its segment. All share it.
-  double _labelSize(BuildContext context, double segmentWidth) {
-    final style = DefaultTextStyle.of(context).style.merge(_Segment.textStyle);
-    double widest = 0;
-    for (final (icon, label) in segments) {
-      final double text = TextPainter.computeWidth(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      );
-      widest = math.max(widest, text + (icon == null ? 0 : _Segment.iconWidth));
-    }
-    final double room = segmentWidth - 2 * _Segment.inset;
-    return style.fontSize! * math.min(1, room / widest);
-  }
+  static const double _margin = 3; // of the track around the thumb
 
   @override
   Widget build(BuildContext context) {
     final int selected = position.round();
     return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: AppleStyle.cardDecoration(color: trackColor, radius: 14),
+      padding: const EdgeInsets.symmetric(horizontal: _margin),
+      decoration: AppleStyle.cardDecoration(
+        color: AppleStyle.controlFill,
+        radius: 14,
+      ),
       child: Stack(
         children: [
           Positioned.fill(
+            top: _margin,
+            bottom: _margin,
             child: Align(
               alignment: Alignment(-1 + 2 * position / (segments.length - 1), 0),
               child: FractionallySizedBox(
@@ -68,8 +56,14 @@ class SegmentedControl extends StatelessWidget {
           ),
           LayoutBuilder(
             builder: (context, constraints) {
-              final double labelSize =
-                  _labelSize(context, constraints.maxWidth / segments.length);
+              final double labelSize = fittingFontSize(
+                context,
+                [for (final (_, label) in segments) label],
+                _Segment.textStyle,
+                constraints.maxWidth / segments.length -
+                    2 * _Segment.inset -
+                    (segments.first.$1 == null ? 0 : _Segment.iconWidth),
+              );
               return Row(
                 children: [
                   for (final (i, (icon, label)) in segments.indexed)
@@ -122,7 +116,7 @@ class _Segment extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 38),
+          constraints: const BoxConstraints(minHeight: 46),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: inset),
@@ -141,6 +135,7 @@ class _Segment extends StatelessWidget {
                     Text(
                       label,
                       maxLines: 1,
+                      textScaler: TextScaler.noScaling,
                       style: textStyle.copyWith(
                         fontSize: labelSize,
                         color: color,

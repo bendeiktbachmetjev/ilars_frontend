@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/apple_style.dart';
+import '../fitted_text.dart';
 
 const _fade = Duration(milliseconds: 160);
 
@@ -52,22 +53,45 @@ class ChoiceButtons<T> extends StatelessWidget {
   /// Share the full width instead of hugging the words.
   final bool expand;
 
+  static const double _gap = 8;
+  static const double _inset = 12; // from the sides of a button to its words
+  static final TextStyle _style = AppleStyle.label.copyWith(fontSize: 16);
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-      spacing: 8,
-      children: [
-        for (final (option, text) in options)
-          if (expand)
-            Expanded(child: _button(option, text))
-          else
-            _button(option, text),
-      ],
+    if (!expand) {
+      final double size =
+          MediaQuery.textScalerOf(context).scale(_style.fontSize!);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _gap,
+        children: [
+          for (final (option, text) in options) _button(option, text, size),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width =
+            (constraints.maxWidth + _gap) / options.length - _gap;
+        final double size = fittingFontSize(
+          context,
+          [for (final (_, text) in options) text],
+          _style,
+          width - 2 * _inset,
+        );
+        return Row(
+          spacing: _gap,
+          children: [
+            for (final (option, text) in options)
+              Expanded(child: _button(option, text, size)),
+          ],
+        );
+      },
     );
   }
 
-  Widget _button(T option, String text) {
+  Widget _button(T option, String text, double fontSize) {
     final selected = option == value;
     return _Choice(
       selected: selected,
@@ -75,9 +99,9 @@ class ChoiceButtons<T> extends StatelessWidget {
       child: AnimatedContainer(
         duration: _fade,
         constraints: const BoxConstraints(minWidth: 62, minHeight: 46),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: _inset, vertical: 8),
         decoration: AppleStyle.cardDecoration(
-          color: selected ? AppleStyle.accent : AppleStyle.inputFill,
+          color: selected ? AppleStyle.accent : AppleStyle.controlFill,
           radius: 14,
         ),
         child: Center(
@@ -87,8 +111,9 @@ class ChoiceButtons<T> extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               text,
-              style: AppleStyle.label.copyWith(
-                fontSize: 16,
+              textScaler: TextScaler.noScaling,
+              style: _style.copyWith(
+                fontSize: fontSize,
                 color: selected ? Colors.white : null,
               ),
             ),
@@ -128,8 +153,7 @@ class OptionList extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 52),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: AppleStyle.cardDecoration(
-                color:
-                    i == value ? AppleStyle.accentWash : AppleStyle.inputFill,
+                color: i == value ? AppleStyle.accentWash : AppleStyle.surface,
                 radius: 14,
               ),
               child: Row(
@@ -137,7 +161,7 @@ class OptionList extends StatelessWidget {
                 children: [
                   _RadioMark(selected: i == value),
                   Expanded(
-                    child: Text(
+                    child: FittedText(
                       text,
                       style: AppleStyle.body.copyWith(height: 1.3),
                     ),
@@ -195,8 +219,8 @@ class CounterField extends StatelessWidget {
   /// means "not chosen", not an answer).
   final bool hideZero;
 
-  static const double _button = 44;
-  static const double _number = 36;
+  static const double _button = 48;
+  static const double _number = 30;
   static const double width = 2 * _button + _number;
 
   @override
@@ -245,8 +269,8 @@ class CounterField extends StatelessWidget {
         minimumSize: Size.zero,
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: AppleStyle.inputFill,
-        disabledBackgroundColor: AppleStyle.inputFill,
+        backgroundColor: AppleStyle.controlFill,
+        disabledBackgroundColor: AppleStyle.controlFill,
         foregroundColor: AppleStyle.accent,
         disabledForegroundColor: AppleStyle.outline.withValues(alpha: 0.5),
       ),
@@ -254,34 +278,49 @@ class CounterField extends StatelessWidget {
   }
 }
 
-/// What the two ends of a scale mean.
+/// What the two ends of a scale mean, each under its end. Where a word would
+/// not fit into half of the width, the high end goes on a line of its own.
 class ScaleEnds extends StatelessWidget {
   const ScaleEnds({super.key, required this.low, required this.high});
 
   final String low;
   final String high;
 
+  static const double _gap = 16;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      spacing: 16,
-      children: [
-        Flexible(child: Text(low, style: AppleStyle.note)),
-        Flexible(
-          child: Text(high, textAlign: TextAlign.end, style: AppleStyle.note),
-        ),
-      ],
+    final start = Text(low, style: AppleStyle.note);
+    final end = Text(high, textAlign: TextAlign.end, style: AppleStyle.note);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double word =
+            textWidth(context, [low, high], AppleStyle.note, longestWord: true);
+        if (word > (constraints.maxWidth - _gap) / 2) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [start, end],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: _gap,
+          children: [Flexible(child: start), Flexible(child: end)],
+        );
+      },
     );
   }
 }
 
 /// A slider from 0 to [max] in whole steps.
 ///
-/// [value] is null until the patient touches it: the thumb then sits at 0
-/// greyed out. A tap where the thumb already is only fires onChangeStart, so
-/// that is used to record the first answer too.
+/// [value] is null until the patient sets it: the thumb then sits at 0, greyed
+/// out.
+///
+/// Touches are read here and not by [Slider]. That one takes a value as soon
+/// as a finger rests on it, so scrolling the page could leave an answer nobody
+/// gave. Here only a finished tap or a drag along the slider counts.
 class AnswerSlider extends StatelessWidget {
   const AnswerSlider({
     super.key,
@@ -299,51 +338,56 @@ class AnswerSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = value == null ? const Color(0xFFBDBACB) : AppleStyle.accent;
-    return SliderTheme(
-      data: SliderTheme.of(context).copyWith(
-        trackHeight: 6,
-        activeTrackColor: color,
-        inactiveTrackColor: AppleStyle.track,
-        thumbColor: color,
-        overlayColor: AppleStyle.accent.withValues(alpha: 0.12),
-        thumbShape: const RoundSliderThumbShape(
-          enabledThumbRadius: thumbRadius,
-          elevation: 0,
-          pressedElevation: 0,
-        ),
-        tickMarkShape: SliderTickMarkShape.noTickMark,
-        trackShape: const _FullWidthTrack(),
-      ),
-      child: Slider(
-        value: (value ?? 0).toDouble(),
-        max: max.toDouble(),
-        divisions: max,
-        semanticFormatterCallback: (v) => '${v.round()}',
-        onChangeStart: value == null ? (v) => onChanged(v.round()) : null,
-        onChanged: (v) => onChanged(v.round()),
-      ),
-    );
-  }
-}
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        void choose(Offset touch) {
+          final double track = constraints.maxWidth - 2 * thumbRadius;
+          final double share = (touch.dx - thumbRadius) / track;
+          final int chosen = (share.clamp(0, 1) * max).round();
+          if (chosen != value) onChanged(chosen);
+        }
 
-/// Runs from edge to edge of the slider with just enough room for the thumb.
-/// The slider's own padding would do the same, but there it takes no touches:
-/// at either end half of the thumb could not be grabbed.
-class _FullWidthTrack extends RoundedRectSliderTrackShape {
-  const _FullWidthTrack();
-
-  @override
-  Rect getPreferredRect({
-    required RenderBox parentBox,
-    Offset offset = Offset.zero,
-    required SliderThemeData sliderTheme,
-    bool isEnabled = false,
-    bool isDiscrete = false,
-  }) {
-    return Rect.fromCenter(
-      center: offset + parentBox.size.center(Offset.zero),
-      width: parentBox.size.width - 2 * AnswerSlider.thumbRadius,
-      height: sliderTheme.trackHeight!,
+        return Stack(
+          children: [
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 6,
+                activeTrackColor: color,
+                inactiveTrackColor: AppleStyle.track,
+                thumbColor: color,
+                thumbShape: const RoundSliderThumbShape(
+                  enabledThumbRadius: thumbRadius,
+                  elevation: 0,
+                  pressedElevation: 0,
+                ),
+                tickMarkShape: SliderTickMarkShape.noTickMark,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: thumbRadius,
+                  vertical: 11,
+                ),
+              ),
+              child: Slider(
+                value: (value ?? 0).toDouble(),
+                max: max.toDouble(),
+                divisions: max,
+                // For screen readers.
+                semanticFormatterCallback: (v) =>
+                    value == null && v == 0 ? '—' : '${v.round()}',
+                onChanged: (v) => onChanged(v.round()),
+              ),
+            ),
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTapUp: (details) => choose(details.localPosition),
+                onHorizontalDragUpdate: (details) =>
+                    choose(details.localPosition),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

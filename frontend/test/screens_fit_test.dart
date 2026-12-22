@@ -1,14 +1,12 @@
-// Every screen must fit the phones patients have: the narrowest one, and a
-// common one with its text set large, in every language. Nothing may overflow
-// and no word may be broken in two. The test's own font is far wider than a
-// phone's, so real fonts are loaded for this.
+// Every screen must fit the phones patients have, the narrowest one and common
+// ones with their text set large, in every language. Nothing may overflow and,
+// up to double text size, no word may be broken in two.
 
 import 'dart:convert';
-import 'dart:io';
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -24,23 +22,22 @@ import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart
 import 'package:lars_app/screens/recommendations/recommendations_screen.dart';
 import 'package:lars_app/theme/apple_style.dart';
 
-Future<void> loadFonts() async {
-  final roboto =
-      '${Platform.environment['FLUTTER_ROOT']}'
-      '/bin/cache/artifacts/material_fonts/Roboto';
-  final fonts = {
-    'Roboto': ['$roboto-Regular.ttf', '$roboto-Medium.ttf', '$roboto-Bold.ttf'],
-    'Nunito': ['assets/fonts/Nunito-ExtraBold.ttf'],
+import 'real_fonts.dart';
+
+/// Since version 14 Android enlarges small text the most, and sizes from 100
+/// up not at all.
+class AndroidScaler extends TextScaler {
+  const AndroidScaler(this.textScaleFactor);
+
+  @override
+  final double textScaleFactor;
+
+  @override
+  double scale(double fontSize) => switch (fontSize) {
+    <= 14 => fontSize * textScaleFactor,
+    >= 100 => fontSize,
+    _ => lerpDouble(14 * textScaleFactor, 100, (fontSize - 14) / (100 - 14))!,
   };
-  for (final MapEntry(key: family, value: files) in fonts.entries) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      loader.addFont(
-        Future.value(ByteData.sublistView(File(file).readAsBytesSync())),
-      );
-    }
-    await loader.load();
-  }
 }
 
 /// A patient with a month of data and the daily questionnaire due.
@@ -89,7 +86,7 @@ void expectWholeWords(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(loadRealFonts);
 
   final screens = {
     'home': () => const DashboardScreen(),
@@ -102,12 +99,20 @@ void main() {
     'eq5d5l': () => const Eq5d5lQuestionnaireScreen(),
   };
   for (final locale in AppLocalizations.supportedLocales) {
-    for (final (width, textScale) in [(320.0, 1.0), (375.0, 1.35)]) {
-      testWidgets('fits ${width.round()} points at ${textScale}x text: '
-          '${locale.languageCode}', (tester) async {
+    for (final (width, scaler) in [
+      (320.0, TextScaler.noScaling),
+      // The largest size on Android.
+      (360.0, const AndroidScaler(2)),
+      // The largest sizes on an iPhone: the usual one, and the one in the
+      // accessibility settings.
+      (375.0, const TextScaler.linear(1.35)),
+      (375.0, const TextScaler.linear(3.12)),
+    ]) {
+      testWidgets('fits ${width.round()} points at ${scaler.scale(14) / 14}x '
+          'text: ${locale.languageCode}', (tester) async {
         // As tall as the longest questionnaire: only what is painted reports
         // that it overflows.
-        tester.view.physicalSize = Size(width, 8000);
+        tester.view.physicalSize = Size(width, 20000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
 
@@ -124,9 +129,7 @@ void main() {
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(textScale)),
+                  data: MediaQuery.of(context).copyWith(textScaler: scaler),
                   child: child!,
                 ),
                 home: screen(),
@@ -139,7 +142,7 @@ void main() {
           }, () => MockClient(server));
           expect(find.byType(CircularProgressIndicator), findsNothing);
           expect(tester.takeException(), isNull, reason: name);
-          expectWholeWords(tester);
+          if (scaler.scale(1) <= 2) expectWholeWords(tester);
         }
       });
     }

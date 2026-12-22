@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/recommendations.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 import 'badges.dart';
 import 'fold_card.dart';
 
@@ -90,10 +91,10 @@ class _FoodGroupCardState extends State<FoodGroupCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(group.title, style: AppleStyle.label),
+                FittedText(group.title, style: AppleStyle.label),
                 if (group.subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(group.subtitle!, style: AppleStyle.note),
+                  FittedText(group.subtitle!, style: AppleStyle.note),
                 ],
               ],
             ),

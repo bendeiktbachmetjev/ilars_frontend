@@ -243,8 +243,6 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(bloating),
               value: bloating,
               max: 10,
-              lowEnd: l10n.scaleNone,
-              highEnd: l10n.scaleVeryStrong,
               onChanged: (v) => setState(() => bloating = v),
             ),
             SliderQuestion(
@@ -252,8 +250,6 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(impactScore),
               value: impactScore,
               max: 10,
-              lowEnd: l10n.scaleNone,
-              highEnd: l10n.scaleVeryStrong,
               onChanged: (v) => setState(() => impactScore = v),
             ),
             SliderQuestion(
@@ -261,8 +257,6 @@ class _DailyQuestionnaireScreenState extends State<DailyQuestionnaireScreen> {
               missing: missing(activityInterfere),
               value: activityInterfere,
               max: 10,
-              lowEnd: l10n.scaleNone,
-              highEnd: l10n.scaleVeryStrong,
               onChanged: (v) => setState(() => activityInterfere = v),
             ),
           ],

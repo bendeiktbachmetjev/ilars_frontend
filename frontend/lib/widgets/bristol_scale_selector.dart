@@ -53,7 +53,7 @@ class BristolScaleSelector extends StatelessWidget {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          height: 128,
+          height: 134,
           padding: const EdgeInsets.all(10),
           decoration: AppleStyle.cardDecoration(radius: 20).copyWith(
             border: Border.all(
@@ -65,7 +65,8 @@ class BristolScaleSelector extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                  // Clear of the number.
+                  padding: const EdgeInsets.only(top: 16),
                   child: Image.asset(
                     'assets/images/bristol_scale/bristol_$type.png',
                     fit: BoxFit.contain,
@@ -82,7 +83,7 @@ class BristolScaleSelector extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? AppleStyle.accent : AppleStyle.inputFill,
+                  color: selected ? AppleStyle.accent : AppleStyle.controlFill,
                   shape: BoxShape.circle,
                 ),
                 child: Text(

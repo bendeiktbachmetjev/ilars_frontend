@@ -49,7 +49,10 @@ class FoldCard extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 64),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 16,
+                  ),
                   // Baseline alignment keeps the chevron level with the
                   // title's first line, however tall the header grows.
                   child: Row(
@@ -98,7 +101,7 @@ class FoldCard extends StatelessWidget {
                 : CrossFadeState.showFirst,
             firstChild: folded ?? const SizedBox(width: double.infinity),
             secondChild: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

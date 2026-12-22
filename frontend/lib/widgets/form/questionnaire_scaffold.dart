@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../screens/dashboard/widgets/pill_button.dart';
 import '../../theme/apple_style.dart';
 import '../content_width.dart';
+import '../fitted_text.dart';
 import 'answer_fields.dart';
 
 /// The frame the four questionnaires share: a title, a note on the time the
@@ -109,11 +110,14 @@ class FormCard extends StatelessWidget {
 
   final List<Widget> children;
 
+  /// From the sides of the card to what is in it.
+  static const double inset = 18;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: AppleStyle.cardDecoration(),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: inset, vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -160,7 +164,7 @@ class QuestionLabel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
             children: [
-              Text(
+              FittedText(
                 title,
                 style: AppleStyle.label.copyWith(
                   color: missing ? AppleStyle.destructiveText : null,
@@ -192,8 +196,11 @@ class FormRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final question = QuestionLabel(label, missing: missing);
-    if (MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(340)) {
+    // Not scale(340): Android enlarges only sizes that text has.
+    final double fontSize = AppleStyle.label.fontSize!;
+    final double enlarged =
+        MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
+    if (MediaQuery.sizeOf(context).width < 340 * enlarged) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
@@ -228,15 +235,16 @@ class Question extends StatelessWidget {
 }
 
 /// A question answered on a slider from 0 to [max], with the chosen number
-/// ("—" until there is one) and what the two ends mean.
+/// ("—" until there is one) and, where the questionnaire says it, what the two
+/// ends mean.
 class SliderQuestion extends StatelessWidget {
   const SliderQuestion({
     super.key,
     required this.label,
     required this.value,
     required this.max,
-    required this.lowEnd,
-    required this.highEnd,
+    this.lowEnd,
+    this.highEnd,
     required this.onChanged,
     this.missing = false,
   });
@@ -244,34 +252,42 @@ class SliderQuestion extends StatelessWidget {
   final String label;
   final int? value;
   final int max;
-  final String lowEnd;
-  final String highEnd;
+  final String? lowEnd;
+  final String? highEnd;
   final ValueChanged<int> onChanged;
   final bool missing;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Expanded(child: QuestionLabel(label, missing: missing)),
-            Text(
-              value?.toString() ?? '—',
-              style: AppleStyle.number.copyWith(
-                height: 1,
-                color: value == null ? AppleStyle.secondaryText : null,
+    // Merged, so that a screen reader names the question on its slider.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Expanded(child: QuestionLabel(label, missing: missing)),
+              ExcludeSemantics(
+                child: Text(
+                  value?.toString() ?? '—',
+                  style: AppleStyle.number.copyWith(
+                    height: 1,
+                    color: value == null ? AppleStyle.secondaryText : null,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        AnswerSlider(value: value, max: max, onChanged: onChanged),
-        ScaleEnds(low: '0 – $lowEnd', high: '$max – $highEnd'),
-      ],
+            ],
+          ),
+          const SizedBox(height: 4),
+          AnswerSlider(value: value, max: max, onChanged: onChanged),
+          ScaleEnds(
+            low: lowEnd == null ? '0' : '0 – $lowEnd',
+            high: highEnd == null ? '$max' : '$max – $highEnd',
+          ),
+        ],
+      ),
     );
   }
 }
@@ -288,7 +304,7 @@ class FormHeading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 12),
       child: Semantics(
         header: true,
-        child: Text(text, style: AppleStyle.title),
+        child: FittedText(text, style: AppleStyle.title),
       ),
     );
   }

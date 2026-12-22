@@ -49,17 +49,21 @@ class PillButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: AppleStyle.label.copyWith(
-          fontSize: primary ? 17 : 16,
-          fontWeight: primary ? FontWeight.w700 : FontWeight.w600,
-        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 8,
         children: [
           if (icon != null) Icon(icon, size: 20),
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: primary
+                  ? const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)
+                  : null,
+            ),
+          ),
         ],
       ),
     );

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/api_service.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
+import '../../../widgets/screen_headline.dart';
 import 'pill_button.dart';
 
 /// Login form embedded on the dashboard when no patient code is stored yet.
@@ -101,13 +103,7 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Semantics(
-            header: true,
-            child: Text(l10n.enterYourCode, style: AppleStyle.headline),
-          ),
-        ),
+        ScreenHeadline(l10n.enterYourCode),
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
@@ -167,10 +163,17 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
 
   Widget _consent(String text, bool value, ValueChanged<bool> onChanged) {
     return CheckboxListTile(
-      title: Text(text, style: AppleStyle.body.copyWith(fontSize: 15)),
+      title: FittedText(text, style: AppleStyle.body.copyWith(fontSize: 15)),
       value: value,
       contentPadding: EdgeInsets.zero,
       controlAffinity: ListTileControlAffinity.leading,
+      // The box stands at the edge of the fields, by the first line.
+      titleAlignment: ListTileTitleAlignment.top,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+      minLeadingWidth: 0,
+      horizontalTitleGap: 20,
+      minVerticalPadding: 12,
       activeColor: AppleStyle.accent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onChanged: (value) => setState(() => onChanged(value ?? false)),
