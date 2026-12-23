@@ -1,26 +1,28 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/dashboard/dashboard_screen.dart'
     show DashboardScreen, DashboardScreenState;
+import 'screens/diary/diary_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/recommendations/recommendations_screen.dart';
 import 'services/api_service.dart';
+import 'services/app_language.dart';
+import 'services/diary.dart';
 import 'services/notification_service.dart';
 import 'services/step_tracking_service.dart';
 import 'theme/apple_style.dart';
+import 'widgets/content_width.dart';
+import 'widgets/fitted_text.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_brand.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize notification service
-  final notificationService = NotificationService();
-  await notificationService.initialize();
-  
+  await loadAppLanguage();
   runApp(const MyApp());
 }
 
@@ -29,28 +31,25 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: kAppDisplayName,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('en'), // English
-        Locale('lt'), // Lithuanian
-        Locale('ru'), // Russian
-      ],
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-        // Unify the entire chrome (scaffold + app bar + nav bar) with the
-        // same iOS-like light surface tone so there are no visible seams
-        // between chrome and content.
-        scaffoldBackgroundColor: AppleStyle.surface,
+    return ValueListenableBuilder(
+      valueListenable: appLanguage,
+      builder: (context, language, _) => MaterialApp(
+        title: kAppDisplayName,
+        locale: language,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('en'), // English
+          Locale('lt'), // Lithuanian
+          Locale('ru'), // Russian
+        ],
+        theme: AppleStyle.theme(),
+        home: const HomePage(),
       ),
-      home: const HomePage(),
     );
   }
 }
@@ -67,13 +66,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final GlobalKey<DashboardScreenState> _dashboardKey = GlobalKey<DashboardScreenState>();
   final GlobalKey<RecommendationsScreenState> _recommendationsKey = GlobalKey<RecommendationsScreenState>();
   final GlobalKey<ProfileScreenState> _profileKey = GlobalKey<ProfileScreenState>();
+  final GlobalKey<DiaryScreenState> _diaryKey = GlobalKey<DiaryScreenState>();
+  final Diary _diary = Diary();
 
   late final List<Widget> _screens = [
     DashboardScreen(
       key: _dashboardKey,
-      onQuestionnaireSubmitted: () => _scheduleNotification(),
+      diary: _diary,
+      onQuestionnaireSubmitted: () =>
+          _updateRemindersAndSteps(submitted: true),
       onPatientCodeChanged: _refreshProfile,
+      onOpenDiary: ([day]) {
+        _onItemTapped(1);
+        if (day != null) _diaryKey.currentState?.show(day);
+      },
     ),
+    DiaryScreen(key: _diaryKey, diary: _diary),
     RecommendationsScreen(key: _recommendationsKey),
     ProfileScreen(
       key: _profileKey,
@@ -84,78 +92,111 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   // Method to refresh dashboard when patient code changes
   void _refreshDashboard() {
     _dashboardKey.currentState?.refreshAllData();
-    _checkAndShowHealthDisclosure();
+    _updateRemindersAndSteps();
   }
 
   void _refreshProfile() {
     _profileKey.currentState?.loadProfile();
+    _updateRemindersAndSteps();
   }
 
+  /// The phone's question about notifications, asked once per app start.
+  Future<void>? _notificationPermission;
+
+  /// Reminders and steps work only with a patient code. Called at the start, on
+  /// every return to the app, and after a login, code change, logout or a
+  /// [submitted] questionnaire.
+  Future<void> _updateRemindersAndSteps({bool submitted = false}) async {
+    final patientCode = await ApiService().getPatientCode();
+    if (patientCode == null || patientCode.isEmpty) {
+      await NotificationService().cancelReminders();
+      return;
+    }
+    // Two questions of the phone must not open at once: notifications first,
+    // then steps.
+    await (_notificationPermission ??=
+        NotificationService().requestPermission());
+    if (!mounted) return;
+    _planReminders(patientCode, submitted: submitted);
+    await _checkAndShowHealthDisclosure();
+  }
+
+  bool _healthDialogOpen = false;
+
+  /// Before the first sync: what is read, why and who sees it. Only for a
+  /// signed-in patient; see [_updateRemindersAndSteps].
   Future<void> _checkAndShowHealthDisclosure() async {
     final prefs = await SharedPreferences.getInstance();
     final hasSeen = prefs.getBool('has_seen_health_disclosure') ?? false;
     
     if (!hasSeen) {
-      if (!mounted) return;
+      if (!mounted || _healthDialogOpen) return;
+      _healthDialogOpen = true;
+
+      final l10n = AppLocalizations.of(context)!;
+      final source = defaultTargetPlatform == TargetPlatform.iOS
+          ? 'Apple Health'
+          : 'Health Connect';
       
       await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Health Data Access'),
-          content: const Text(
-            'iLARS collects your daily Steps data from Health Connect. This data is used to visibly track your physical activity alongside your LARS scores on your dashboard, and is shared with your doctor to help comprehensively monitor your recovery and health.'
-          ),
+          scrollable: true,
+          title: Text(l10n.healthDialogTitle),
+          content: Text(l10n.healthDialogBody(source)),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('I Understand'),
+              child: Text(l10n.healthDialogOk),
             ),
           ],
         ),
       );
       
       await prefs.setBool('has_seen_health_disclosure', true);
+      _healthDialogOpen = false;
     }
     
-    // ignore: unawaited_futures
-    StepTrackingService.instance.syncSteps();
+    // The diary was loaded without the steps that were sent only now.
+    if (await StepTrackingService.instance.syncSteps() && mounted) {
+      _diary.refresh();
+    }
   }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Initial check on load
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndShowHealthDisclosure();
-    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _diary.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _scheduleNotification();
-      _checkAndShowHealthDisclosure();
+      _updateRemindersAndSteps();
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _scheduleNotification();
+    // At the start, and when the language changes: the plan holds the texts
+    _updateRemindersAndSteps();
   }
 
   void _onItemTapped(int index) {
-    if (index == 1 && _selectedIndex != 1) {
+    // A message of the tab that is left would cover the button of the next one.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    if (index == 2 && _selectedIndex != 2) {
       _recommendationsKey.currentState?.playEntrance();
     }
     setState(() {
@@ -163,32 +204,34 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     });
   }
 
-  /// Only remind if backend says there is a questionnaire due today and not yet filled.
-  /// Works the same whether user fills from app or browser.
-  Future<bool> _shouldRemindToday() async {
-    final api = ApiService();
-    final patientCode = await api.getPatientCode();
-    if (patientCode == null || patientCode.isEmpty) return false;
+  /// Whether nothing is left to fill today, as the backend says. Works the same
+  /// whether user fills from app or browser. Null if the backend can't tell.
+  Future<bool?> _isTodayDone(String patientCode) async {
     try {
-      final response = await api.getNextQuestionnaire(patientCode: patientCode);
-      if (response['status'] != 'ok') return false;
-      final questionnaireType = response['questionnaire_type'];
-      final isTodayFilled = response['is_today_filled'] as bool? ?? false;
-      return questionnaireType != null && !isTodayFilled;
+      final response =
+          await ApiService().getNextQuestionnaire(patientCode: patientCode);
+      if (response['status'] != 'ok') return null;
+      return response['questionnaire_type'] == null ||
+          response['is_today_filled'] == true;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
-  Future<void> _scheduleNotification() async {
+  Future<void> _planReminders(
+    String patientCode, {
+    required bool submitted,
+  }) async {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return;
 
-    final notificationService = NotificationService();
-    await notificationService.scheduleDailyNotification(
+    // After a submit today is done, even if the backend can't be asked
+    final todayDone = _isTodayDone(patientCode)
+        .then((done) => done ?? (submitted ? true : null));
+    await NotificationService().planReminders(
       title: l10n.notificationTitle,
       body: l10n.notificationBody,
-      shouldRemind: _shouldRemindToday(),
+      todayDone: todayDone,
     );
   }
 
@@ -197,35 +240,43 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: AppleStyle.surface,
       appBar: AppBar(
-        centerTitle: true,
-        backgroundColor: AppleStyle.surface,
-        surfaceTintColor: AppleStyle.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        toolbarHeight: 56,
-        title: ShaderMask(
-          shaderCallback: (Rect bounds) {
-            return AppleStyle.brandGradient.createShader(bounds);
-          },
-          child: Text(
-            AppLocalizations.of(context)!.appTitle,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: 0.6,
+        titleSpacing: 16,
+        // Over the left edge of the content, on a tablet too.
+        title: ContentWidth(
+          child: Container(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 4),
+            child: ShaderMask(
+              shaderCallback: (Rect bounds) {
+                return AppleStyle.brandGradient.createShader(bounds);
+              },
+              child: Text(
+                AppLocalizations.of(context)!.appTitle,
+                style: AppleStyle.headline.copyWith(
+                  fontSize: 25,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ),
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        // Hidden tabs keep their state but do not animate (the
-        // Recommendations tab has looping exercise animations).
-        children: [
-          for (final (i, screen) in _screens.indexed)
-            TickerMode(enabled: i == _selectedIndex, child: screen),
-        ],
+      // "Back" on Android leads to Home first, for example from a day of the
+      // diary that was opened there.
+      body: PopScope(
+        canPop: _selectedIndex == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onItemTapped(0);
+        },
+        child: IndexedStack(
+          index: _selectedIndex,
+          // Hidden tabs keep their state but do not animate (the
+          // Recommendations tab has looping exercise animations).
+          children: [
+            for (final (i, screen) in _screens.indexed)
+              TickerMode(enabled: i == _selectedIndex, child: screen),
+          ],
+        ),
       ),
       bottomNavigationBar: _CompactNavBar(
         selectedIndex: _selectedIndex,
@@ -236,8 +287,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 }
 
 /// Compact custom bottom navigation bar. Same surface tone as the rest of
-/// the chrome, noticeably shorter than the default [BottomNavigationBar],
-/// and uses the brand gradient on the selected icon.
+/// the chrome, noticeably shorter than the default [BottomNavigationBar].
 class _CompactNavBar extends StatelessWidget {
   const _CompactNavBar({
     required this.selectedIndex,
@@ -250,44 +300,50 @@ class _CompactNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final items = [
+      (Icons.home_outlined, Icons.home_rounded, l10n.dashboard),
+      (Icons.event_note_outlined, Icons.event_note_rounded, l10n.diary),
+      (
+        Icons.lightbulb_outline_rounded,
+        Icons.lightbulb_rounded,
+        l10n.recommendations,
+      ),
+      (Icons.person_outline_rounded, Icons.person_rounded, l10n.profile),
+    ];
     return Container(
       decoration: const BoxDecoration(
         color: AppleStyle.surface,
-        border: Border(
-          top: BorderSide(color: Color(0xFFE5E5EA), width: 0.5),
-        ),
+        border: Border(top: BorderSide(color: AppleStyle.track)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 54,
-          child: Row(
-            children: [
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.grid_view_rounded,
-                  label: l10n.dashboard,
-                  selected: selectedIndex == 0,
-                  onTap: () => onTap(0),
-                ),
-              ),
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.tips_and_updates_rounded,
-                  label: l10n.recommendations,
-                  selected: selectedIndex == 1,
-                  onTap: () => onTap(1),
-                ),
-              ),
-              Expanded(
-                child: _CompactNavItem(
-                  icon: Icons.person_rounded,
-                  label: l10n.profile,
-                  selected: selectedIndex == 2,
-                  onTap: () => onTap(2),
-                ),
-              ),
-            ],
+          height: 56,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // All labels in the size at which the longest one fits.
+              final double labelSize = fittingFontSize(
+                context,
+                [for (final (_, _, label) in items) label],
+                _CompactNavItem.labelStyle,
+                constraints.maxWidth / items.length - 2 * _CompactNavItem.inset,
+              );
+              return Row(
+                children: [
+                  for (final (i, (icon, selectedIcon, label)) in items.indexed)
+                    Expanded(
+                      child: _CompactNavItem(
+                        icon: icon,
+                        selectedIcon: selectedIcon,
+                        label: label,
+                        labelSize: labelSize,
+                        selected: i == selectedIndex,
+                        onTap: () => onTap(i),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -298,69 +354,58 @@ class _CompactNavBar extends StatelessWidget {
 class _CompactNavItem extends StatelessWidget {
   const _CompactNavItem({
     required this.icon,
+    required this.selectedIcon,
     required this.label,
+    required this.labelSize,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
+  final double labelSize;
   final bool selected;
   final VoidCallback onTap;
 
+  static final TextStyle labelStyle = AppleStyle.label.copyWith(fontSize: 11.5);
+  static const double inset = 4;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            selected
-                ? ShaderMask(
-                    shaderCallback: (bounds) =>
-                        AppleStyle.brandGradient.createShader(bounds),
-                    child: Icon(icon, color: Colors.white, size: 22),
-                  )
-                : Icon(icon, color: const Color(0xFF9CA3AF), size: 22),
-            const SizedBox(height: 2),
-            // Scales a long label (e.g. "Rekomendacijos") down instead of
-            // clipping it at large text sizes; Flexible caps its height to
-            // what the bar has left.
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: selected
-                      ? ShaderMask(
-                          shaderCallback: (bounds) =>
-                              AppleStyle.brandGradient.createShader(bounds),
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                              color: Colors.white,
-                              letterSpacing: -0.1,
-                            ),
-                          ),
-                        )
-                      : Text(
-                          label,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                            color: Color(0xFF9CA3AF),
-                            letterSpacing: -0.1,
-                          ),
-                        ),
+    final Color color =
+        selected ? AppleStyle.accent : AppleStyle.secondaryText;
+    return Semantics(
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(selected ? selectedIcon : icon, color: color, size: 25),
+              const SizedBox(height: 2),
+              // Flexible caps the label's height to what the bar has left, and
+              // FittedBox scales it down instead of clipping it.
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: inset),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      textScaler: TextScaler.noScaling,
+                      style: labelStyle.copyWith(
+                        fontSize: labelSize,
+                        color: color,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

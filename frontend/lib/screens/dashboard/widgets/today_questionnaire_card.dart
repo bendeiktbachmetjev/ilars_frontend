@@ -1,141 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/apple_style.dart';
-import 'pill_button.dart';
-import 'status_row.dart';
+import '../../../widgets/screen_headline.dart';
 
-/// Bottom card on the dashboard that holds the state of today's questionnaire
-/// and its primary CTA.
+/// What the dashboard has to say about today.
+enum TodayStatus { loggedOut, loading, failed, filled, nothingDue, due }
+
+/// Top of the dashboard: today's date and the name of today's questionnaire.
+/// The button at the bottom of the screen says whether it is filled.
 ///
-/// Pure presentation widget: all business logic (deciding which branch to
-/// show, opening a questionnaire, editing today's answers) stays inside the
-/// dashboard state. This widget only maps already-computed state into the
-/// corresponding UI.
+/// Pure presentation widget: all business logic (deciding on the [status])
+/// stays inside the dashboard state.
 class TodayQuestionnaireCard extends StatelessWidget {
   const TodayQuestionnaireCard({
     super.key,
-    required this.isLoading,
+    required this.status,
     required this.errorMessage,
-    required this.nextQuestionnaireType,
-    required this.isTodayFilled,
-    required this.todayFilledType,
-    required this.questionnaireReason,
-    required this.nextQuestionnaireName,
-    required this.todayFilledQuestionnaireName,
-    required this.onFillNow,
-    required this.onEditToday,
+    required this.questionnaireName,
   });
 
-  final bool isLoading;
+  final TodayStatus status;
+
+  /// What went wrong, if [status] is failed. Still there while the next try is
+  /// loading, so that the page under it does not jump.
   final String? errorMessage;
-  final String? nextQuestionnaireType;
-  final bool isTodayFilled;
-  final String? todayFilledType;
-  final String? questionnaireReason;
-  final String nextQuestionnaireName;
-  final String todayFilledQuestionnaireName;
-  final VoidCallback onFillNow;
-  final VoidCallback onEditToday;
+
+  /// The questionnaire that is due or filled.
+  final String questionnaireName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final String locale = Localizations.localeOf(context).toString();
+    final String headline = switch (status) {
+      // Without words it is as high as one line of them.
+      TodayStatus.loggedOut ||
+      TodayStatus.loading ||
+      TodayStatus.failed => errorMessage ?? '',
+      TodayStatus.nothingDue => l10n.allQuestionnairesUpToDate,
+      TodayStatus.due || TodayStatus.filled => questionnaireName,
+    };
 
-    Widget content;
-
-    if (isLoading) {
-      content = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    } else if (errorMessage != null) {
-      content = StatusRow(
-        icon: Icons.error_outline_rounded,
-        iconColor: AppleStyle.destructive,
-        tintColor: AppleStyle.destructive,
-        title: errorMessage == 'failed_to_load'
-            ? l10n.failedToLoadQuestionnaireInfo
-            : errorMessage!.startsWith('error_prefix:')
-                ? l10n.error(errorMessage!.substring('error_prefix:'.length))
-                : errorMessage!,
-      );
-    } else if (todayFilledType != null) {
-      // Completed today + edit affordance.
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StatusRow(
-            icon: Icons.check_circle_rounded,
-            iconColor: AppleStyle.success,
-            tintColor: AppleStyle.success,
-            // Keep the literal word to avoid introducing a new l10n key.
-            title: '$todayFilledQuestionnaireName · Completed',
-          ),
-          const SizedBox(height: 12),
-          PillButton(
-            label: l10n.editTodaysAnswers,
-            icon: Icons.edit_outlined,
-            onPressed: onEditToday,
-            style: PillButtonStyle.secondary,
-          ),
-        ],
-      );
-    } else if (nextQuestionnaireType == null) {
-      content = StatusRow(
-        icon: Icons.check_circle_rounded,
-        iconColor: AppleStyle.success,
-        tintColor: AppleStyle.success,
-        title: l10n.allQuestionnairesUpToDate,
-      );
-    } else if (!isTodayFilled) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StatusRow(
-            icon: Icons.bolt_rounded,
-            iconColor: AppleStyle.accent,
-            tintColor: AppleStyle.primaryText,
-            title: nextQuestionnaireName,
-            subtitle: questionnaireReason,
-          ),
-          const SizedBox(height: 14),
-          PillButton(
-            label: l10n.fillItNow,
-            icon: Icons.arrow_forward_rounded,
-            onPressed: onFillNow,
-            style: PillButtonStyle.primary,
-          ),
-        ],
-      );
-    } else {
-      // Fallback: is_today_filled=true but no type was provided by the server.
-      content = StatusRow(
-        icon: Icons.check_circle_rounded,
-        iconColor: AppleStyle.success,
-        tintColor: AppleStyle.success,
-        title: l10n.allQuestionnairesUpToDate,
-      );
-    }
-
-    return Container(
-      decoration: AppleStyle.cardDecoration(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.todaysQuestionnaire,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppleStyle.primaryText,
-              letterSpacing: -0.3,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            toBeginningOfSentenceCase(
+              DateFormat.MMMMEEEEd(locale).format(DateTime.now()),
             ),
+            style: AppleStyle.note.copyWith(fontSize: 15),
           ),
-          const SizedBox(height: 12),
-          content,
-        ],
-      ),
+        ),
+        const SizedBox(height: 2),
+        // Another number of lines moves the page under them smoothly.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          alignment: Alignment.topLeft,
+          child: ScreenHeadline(
+            headline,
+            style:
+                errorMessage == null ? AppleStyle.headline : AppleStyle.title,
+          ),
+        ),
+      ],
     );
   }
 }

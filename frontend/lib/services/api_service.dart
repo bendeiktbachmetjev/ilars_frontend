@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'api_error.dart';
+import 'phone_date.dart';
 
 class ApiService {
   ApiService._internal();
@@ -36,7 +38,50 @@ class ApiService {
   Map<String, String> _headers(String patientCode) => <String, String>{
         'Content-Type': 'application/json',
         'X-Patient-Code': patientCode,
+        // The patient's own "today": the server runs in UTC.
+        'X-Local-Date': phoneDate(),
       };
+
+  // Submits too: the server keeps one entry per day, so sending again after a
+  // lost answer is safe.
+  static const _timeLimit = Duration(seconds: 20);
+
+  /// Waits for [request], but not forever.
+  Future<http.Response> _answer(Future<http.Response> request) async {
+    try {
+      return await request.timeout(_timeLimit);
+    } on FormatException {
+      // A code typed in Cyrillic cannot even be sent, so it is not a real one.
+      throw const ApiException(ApiErrorKind.notFound);
+    } catch (_) {
+      throw const ApiException(ApiErrorKind.noConnection);
+    }
+  }
+
+  /// Like [_answer], and an answer that is not a success is an error.
+  Future<http.Response> _success(Future<http.Response> request) async {
+    final response = await _answer(request);
+    final status = response.statusCode;
+    if (status >= 200 && status < 300) return response;
+    throw ApiException(
+      switch (status) {
+        404 => ApiErrorKind.notFound,
+        429 => ApiErrorKind.tooManyRequests,
+        _ => ApiErrorKind.server,
+      },
+      statusCode: status,
+    );
+  }
+
+  /// Like [_success], for the calls that answer with JSON.
+  Future<Map<String, dynamic>> _json(Future<http.Response> request) async {
+    final response = await _success(request);
+    try {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } catch (_) {
+      throw ApiException(ApiErrorKind.server, statusCode: response.statusCode);
+    }
+  }
 
   Future<http.Response> sendWeekly({
     required String patientCode,
@@ -58,7 +103,7 @@ class ApiService {
       'entry_date': entryDate,
       'raw_data': rawData,
     });
-    return http.post(uri, headers: _headers(patientCode), body: body);
+    return _success(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   Future<http.Response> sendDaily({
@@ -77,7 +122,7 @@ class ApiService {
       'drink_consumption': drinkConsumption,
       'raw_data': rawData,
     });
-    return http.post(uri, headers: _headers(patientCode), body: body);
+    return _success(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   Future<http.Response> sendMonthly({
@@ -92,7 +137,7 @@ class ApiService {
       'qol_score': qolScore,
       'raw_data': rawData,
     });
-    return http.post(uri, headers: _headers(patientCode), body: body);
+    return _success(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   Future<http.Response> sendEq5d5l({
@@ -117,51 +162,21 @@ class ApiService {
       'entry_date': entryDate,
       'raw_data': rawData,
     });
-    return http.post(uri, headers: _headers(patientCode), body: body);
+    return _success(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
-  Future<Map<String, dynamic>> getLarsData({
-    required String patientCode,
-    required String period, // "weekly", "monthly", or "yearly"
-  }) async {
-    final uri = Uri.parse('$_baseUrl/getLarsData?period=$period');
-    try {
-      final response = await http.get(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        // Return even if data array is empty - that's valid (no data yet)
-        return decoded;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      // Re-throw with more context, but don't fail if it's a network issue
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+  /// The patient's own answers and steps of the last year: what they said in
+  /// the daily questionnaires, the LARS totals, and when the others were filled.
+  Future<Map<String, dynamic>> getDiary({required String patientCode}) async {
+    final uri = Uri.parse('$_baseUrl/getDiary');
+    return _json(http.get(uri, headers: _headers(patientCode)));
   }
 
   Future<Map<String, dynamic>> validatePatientCode({
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/validatePatientCode');
-    try {
-      final response = await http.get(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.get(uri, headers: _headers(patientCode)));
   }
 
   Future<Map<String, dynamic>> updatePatientProfile({
@@ -177,60 +192,21 @@ class ApiService {
       'agreed_to_promos': agreedToPromos,
     });
     
-    try {
-      final response = await http.post(uri, headers: _headers(patientCode), body: body);
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   Future<Map<String, dynamic>> getPatientProfile({
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/getPatientProfile');
-    try {
-      final response = await http.get(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.get(uri, headers: _headers(patientCode)));
   }
   
   Future<Map<String, dynamic>> unsubscribePatient({
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/unsubscribePatient');
-    try {
-      final response = await http.post(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.post(uri, headers: _headers(patientCode)));
   }
 
   Future<Map<String, dynamic>> subscribePatient({
@@ -239,24 +215,7 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$_baseUrl/subscribePatient');
     final body = jsonEncode({'email': email});
-    try {
-      final response = await http.post(
-        uri, 
-        headers: _headers(patientCode),
-        body: body,
-      );
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   Future<http.Response> sendSteps({
@@ -265,7 +224,8 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$_baseUrl/sendSteps');
     final body = jsonEncode({'steps': steps});
-    return http.post(uri, headers: _headers(patientCode), body: body);
+    // The step sync reads the status itself.
+    return _answer(http.post(uri, headers: _headers(patientCode), body: body));
   }
 
   /// Returns the date from which the client should start syncing steps.
@@ -273,56 +233,14 @@ class ApiService {
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/getStepsSyncInfo');
-    final response = await http.get(uri, headers: _headers(patientCode));
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception('Server error: ${response.statusCode}');
-    }
-  }
-
-  Future<Map<String, dynamic>> getStepsChartData({
-    required String patientCode,
-    required String period, // "weekly", "monthly", or "yearly"
-  }) async {
-    final uri = Uri.parse('$_baseUrl/getStepsChartData?period=$period');
-    try {
-      final response = await http.get(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        // Return even if data array is empty - that's valid (no data yet)
-        return decoded;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      // Re-throw with more context, but don't fail if it's a network issue
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.get(uri, headers: _headers(patientCode)));
   }
 
   Future<Map<String, dynamic>> getNextQuestionnaire({
     required String patientCode,
   }) async {
     final uri = Uri.parse('$_baseUrl/getNextQuestionnaire');
-    try {
-      final response = await http.get(uri, headers: _headers(patientCode));
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
-    } catch (e) {
-      if (e.toString().contains('Exception')) {
-        rethrow;
-      }
-      throw Exception('Network error: ${e.toString()}');
-    }
+    return _json(http.get(uri, headers: _headers(patientCode)));
   }
 
   /// Fetch today's already-saved entry for [type] (daily/weekly/monthly/eq5d5l).
@@ -334,11 +252,7 @@ class ApiService {
     required String type,
   }) async {
     final uri = Uri.parse('$_baseUrl/getTodayEntry?type=$type');
-    final response = await http.get(uri, headers: _headers(patientCode));
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('Server error: ${response.statusCode}');
-    }
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final decoded = await _json(http.get(uri, headers: _headers(patientCode)));
     final data = decoded['data'];
     if (data is Map<String, dynamic>) return data;
     return null;

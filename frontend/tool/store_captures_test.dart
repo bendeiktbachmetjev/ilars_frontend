@@ -19,8 +19,8 @@
 // fixtures do not know fails the test, so nothing can silently show an error.
 //
 // Fonts: Roboto from the Flutter SDK stands in for the phone's system font,
-// plus the Material Icons font and Apple Color Emoji (macOS) for the food and
-// drink pictures.
+// plus the app's own Nunito, the Material Icons font and Apple Color Emoji
+// (macOS) for the food and drink pictures.
 
 // This file lives in tool/, so the analyzer does not see it as a test.
 // ignore_for_file: invalid_use_of_visible_for_testing_member, use_build_context_synchronously
@@ -42,6 +42,7 @@ import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/main.dart';
 import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/weekly_questionnaire_screen.dart';
+import 'package:lars_app/services/app_language.dart';
 
 const _out = 'store/pictures/raw';
 final _fixture = jsonDecode(
@@ -80,6 +81,9 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
+  await (FontLoader('Nunito')
+        ..addFont(Future.value(read('assets/fonts/Nunito-ExtraBold.ttf'))))
+      .load();
   await (FontLoader('MaterialIcons')
         ..addFont(Future.value(read('$dir/MaterialIcons-Regular.otf'))))
       .load();
@@ -102,14 +106,6 @@ String _day(int daysAgo) {
       '${d.day.toString().padLeft(2, '0')}';
 }
 
-int _windowDays(String? period) => switch (period) {
-      'weekly' => 7,
-      'monthly' => 30,
-      '3months' => 90,
-      '6months' => 180,
-      _ => 365,
-    };
-
 Future<http.Response> _server(http.Request request) async {
   final path = request.url.path;
   final code = request.headers['X-Patient-Code'] ??
@@ -120,26 +116,25 @@ Future<http.Response> _server(http.Request request) async {
     _unknownRequests.add('$path (patient code "$code")');
     return http.Response('{"status":"error"}', 401);
   }
-  final window = _windowDays(request.url.queryParameters['period']);
   switch (path) {
     case '/getNextQuestionnaire':
       body = Map<String, dynamic>.from(_fixture['next_questionnaire'] as Map);
-    case '/getLarsData':
+    case '/getDiary':
       body = {
         'status': 'ok',
-        'data': [
-          for (final w in _fixture['weekly_lars'] as List)
-            if ((w['days_ago'] as int) <= window)
-              {'date': _day(w['days_ago'] as int), 'score': w['score']},
+        'daily': [
+          for (final d in _fixture['daily'] as List)
+            {...d as Map, 'date': _day(d['days_ago'] as int)},
         ],
-      };
-    case '/getStepsChartData':
-      body = {
-        'status': 'ok',
-        'data': [
+        'weekly': [
+          for (final w in _fixture['weekly_lars'] as List)
+            {'date': _day(w['days_ago'] as int), 'total_score': w['score']},
+        ],
+        'monthly': <Object>[],
+        'eq5d5l': <Object>[],
+        'steps': [
           for (final s in _fixture['steps'] as List)
-            if ((s['days_ago'] as int) <= window)
-              {'date': _day(s['days_ago'] as int), 'steps': s['steps']},
+            {'date': _day(s['days_ago'] as int), 'step_count': s['steps']},
         ],
       };
     case '/getStepsSyncInfo':
@@ -209,8 +204,7 @@ void _phone(WidgetTester tester, Locale locale) {
       top: _device.top * _device.ratio, bottom: _device.bottom * _device.ratio);
   tester.view.padding = insets;
   tester.view.viewPadding = insets;
-  tester.platformDispatcher.localesTestValue = [locale];
-  tester.platformDispatcher.localeTestValue = locale;
+  appLanguage.value = locale;
   tester.platformDispatcher.textScaleFactorTestValue = 1.0;
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
   addTearDown(tester.view.reset);
@@ -344,10 +338,15 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
   await tester.pumpWidget(RepaintBoundary(key: _shotKey, child: const MyApp()));
   await _settleData(tester);
 
-  // 1. Dashboard: the chart over three months (weekly LARS + daily steps).
-  await _tapText(tester, l10n.threeMonths);
-  await _settleData(tester);
+  // 1. Dashboard: today's questionnaire and the week.
   await _save(tester, lang, 'dashboard');
+
+  // The diary: a month of answers, and yesterday in full.
+  await tester.tap(find.text(l10n.diary).last);
+  await _frames(tester);
+  await _save(tester, lang, 'diary');
+  await tester.tap(find.text(l10n.dashboard));
+  await _frames(tester);
 
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
 
@@ -367,8 +366,14 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
             ...Map<String, dynamic>.from(_fixture['food_in_progress'] as Map),
           })));
   await _frames(tester, 1000);
-  await _scrollToTop(tester, l10n.whatDidYouConsumeToday,
-      offset: 4, within: find.byType(DailyQuestionnaireScreen));
+  // On the iPad the foods alone would not fill the screen.
+  await _scrollToTop(
+      tester,
+      _device == _ipad
+          ? l10n.whatDidYouDrinkToday
+          : l10n.whatDidYouConsumeToday,
+      offset: 4,
+      within: find.byType(DailyQuestionnaireScreen));
   // The Bristol stool pictures must stay out of the picture.
   final bristol = find.text(l10n.stoolConsistency);
   final screenBottom = tester.view.physicalSize.height / _device.ratio;
@@ -403,7 +408,9 @@ Future<void> _capture(WidgetTester tester, Locale locale) async {
   // 6. Recommendations, Exercise: goals, the walking card open with its
   // figure (it opens by itself), the training cards folded below.
   await _tapText(tester, l10n.recSegmentExercise);
-  await _frames(tester, 1500);
+  for (var i = 0; i < 5; i++) {
+    await _settleData(tester); // the pictures of the walker, decoded
+  }
   await _frames(tester, 1900); // the walker mid-step
   await _save(tester, lang, 'recommendations-exercise');
 

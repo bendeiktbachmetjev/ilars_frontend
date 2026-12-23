@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// Dashboard tab label
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Home'**
   String get dashboard;
 
   /// Profile tab label
@@ -124,28 +124,28 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
-  /// Statistics section title
+  /// Step count: a row of Home and of the diary
   ///
   /// In en, this message translates to:
-  /// **'Statistics'**
-  String get statistics;
+  /// **'Steps'**
+  String get steps;
 
   /// Weekly time period label
   ///
   /// In en, this message translates to:
-  /// **'Weekly'**
+  /// **'Week'**
   String get weekly;
 
   /// Monthly time period label
   ///
   /// In en, this message translates to:
-  /// **'Monthly'**
+  /// **'Month'**
   String get monthly;
 
   /// Yearly time period label
   ///
   /// In en, this message translates to:
-  /// **'Yearly'**
+  /// **'Year'**
   String get yearly;
 
   /// 3 months time period short label
@@ -160,11 +160,107 @@ abstract class AppLocalizations {
   /// **'6 Mo'**
   String get sixMonths;
 
-  /// Today's questionnaire section title
+  /// Tab, title and link: the patient's own answers by day
   ///
   /// In en, this message translates to:
-  /// **'Today\'s Questionnaire'**
-  String get todaysQuestionnaire;
+  /// **'Diary'**
+  String get diary;
+
+  /// Section of Home: the last seven days
+  ///
+  /// In en, this message translates to:
+  /// **'My week'**
+  String get myWeek;
+
+  /// How often there was stool: a row of Home and of the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Stool'**
+  String get stool;
+
+  /// After a larger number or a range (3–5 times a day); count is the last number of it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{time a day} other{times a day}}'**
+  String timesADay(int count);
+
+  /// Row of Home, for example 4 of 5
+  ///
+  /// In en, this message translates to:
+  /// **'Nights without stool'**
+  String get nightsWithoutStool;
+
+  /// After a number: 4 of 5 nights, bloating 4 of 10
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String outOf(int total);
+
+  /// After the average number of steps
+  ///
+  /// In en, this message translates to:
+  /// **'a day'**
+  String get aDay;
+
+  /// Home and the diary while there are no answers
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in a questionnaire, and your answers will appear here.'**
+  String get answersAppearHere;
+
+  /// Row of the diary's chart: nights with stool
+  ///
+  /// In en, this message translates to:
+  /// **'At night'**
+  String get atNight;
+
+  /// Row of the diary's chart: days with an urgent need
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get urgently;
+
+  /// Row of the diary's chart: days with stool leakage
+  ///
+  /// In en, this message translates to:
+  /// **'Leakage'**
+  String get leakage;
+
+  /// An answer in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent need'**
+  String get urgentNeed;
+
+  /// Before the list of what the patient ate that day
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get food;
+
+  /// Before the list of what the patient drank that day
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get drinks;
+
+  /// A day of the diary without a questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'No answers on this day'**
+  String get noAnswers;
+
+  /// Arrow in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// Arrow in the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
 
   /// Daily questionnaire name
   ///
@@ -208,11 +304,17 @@ abstract class AppLocalizations {
   /// **'Fill It Now'**
   String get fillItNow;
 
-  /// Button to re-open and correct the questionnaire already filled today
+  /// What the button says once today's questionnaire is filled
   ///
   /// In en, this message translates to:
-  /// **'Edit today\'s answers'**
-  String get editTodaysAnswers;
+  /// **'Already filled in'**
+  String get alreadyFilled;
+
+  /// Next to it in the same button: a tap re-opens today's answers
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAnswers;
 
   /// Message when patient code is not set
   ///
@@ -226,23 +328,11 @@ abstract class AppLocalizations {
   /// **'Please answer all questions'**
   String get answerAllQuestions;
 
-  /// Error message when questionnaire info fails to load
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load questionnaire info'**
-  String get failedToLoadQuestionnaireInfo;
-
   /// Retry button label
   ///
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
-
-  /// Message prompting to complete weekly questionnaires
-  ///
-  /// In en, this message translates to:
-  /// **'Complete weekly questionnaires to see your LARS score statistics'**
-  String get completeWeeklyQuestionnairesToSeeStatistics;
 
   /// Message when need more data for trends
   ///
@@ -292,6 +382,12 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
+  /// Title of the card in the profile where the patient chooses the language of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
   /// Success message when patient code is saved
   ///
   /// In en, this message translates to:
@@ -325,7 +421,7 @@ abstract class AppLocalizations {
   /// Urgent label
   ///
   /// In en, this message translates to:
-  /// **'Urgent'**
+  /// **'Urgent need to defecate?'**
   String get urgent;
 
   /// Night stools label
@@ -406,12 +502,6 @@ abstract class AppLocalizations {
   /// **'What did you drink today?'**
   String get whatDidYouDrinkToday;
 
-  /// Quantity label with unit
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity ({unit}):'**
-  String quantity(String unit);
-
   /// Bristol scale selector title
   ///
   /// In en, this message translates to:
@@ -429,18 +519,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitted successfully'**
   String get submittedSuccessfully;
-
-  /// Error message when submission fails
-  ///
-  /// In en, this message translates to:
-  /// **'Submit failed: {statusCode}'**
-  String submitFailed(int statusCode);
-
-  /// Generic error message
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String error(String error);
 
   /// Weekly questionnaire screen title
   ///
@@ -567,6 +645,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overall satisfaction with bowel function'**
   String get overallSatisfaction;
+
+  /// Low end of the monthly scales
+  ///
+  /// In en, this message translates to:
+  /// **'not at all'**
+  String get scaleNotAtAll;
+
+  /// High end of the monthly 1-4 scales
+  ///
+  /// In en, this message translates to:
+  /// **'very much'**
+  String get scaleVeryMuch;
+
+  /// High end of the monthly 0-10 control scale
+  ///
+  /// In en, this message translates to:
+  /// **'completely'**
+  String get scaleCompletely;
+
+  /// Low end of the monthly satisfaction scale
+  ///
+  /// In en, this message translates to:
+  /// **'very dissatisfied'**
+  String get scaleVeryDissatisfied;
+
+  /// High end of the monthly satisfaction scale
+  ///
+  /// In en, this message translates to:
+  /// **'very satisfied'**
+  String get scaleVerySatisfied;
+
+  /// Low end of the 0-10 scales of the daily questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get scaleNone;
+
+  /// High end of the 0-10 scales of the daily questionnaire
+  ///
+  /// In en, this message translates to:
+  /// **'worst'**
+  String get scaleWorst;
 
   /// EQ-5D-5L questionnaire screen title
   ///
@@ -759,24 +879,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I am extremely anxious or depressed'**
   String get extremelyAnxiousDepressed;
-
-  /// Message when patient code is not set in chart widget
-  ///
-  /// In en, this message translates to:
-  /// **'No patient code set'**
-  String get noPatientCodeSet;
-
-  /// Error message when LARS data fetch fails
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to fetch LARS data: {error}'**
-  String failedToFetchLarsData(String error);
-
-  /// Message when no chart data is available
-  ///
-  /// In en, this message translates to:
-  /// **'No data available yet'**
-  String get noDataAvailableYet;
 
   /// Vegetables food item name
   ///
@@ -1239,6 +1341,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet'**
   String get recKegelDialogNo;
+
+  /// In the Kegel animation, for ten seconds: tense the pelvic floor and keep it tense
+  ///
+  /// In en, this message translates to:
+  /// **'Squeeze and hold'**
+  String get recKegelSqueeze;
+
+  /// In the Kegel animation, for ten seconds: let the pelvic floor go
+  ///
+  /// In en, this message translates to:
+  /// **'Relax'**
+  String get recKegelRelax;
+
+  /// Under the Kegel animation, always there: what must not be tensed
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe calmly, without tensing your belly, buttocks or thighs.'**
+  String get recKegelBreathe;
+
+  /// The phone could not reach the server in time
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the internet and try again.'**
+  String get errorNoConnection;
+
+  /// Any problem on the server side
+  ///
+  /// In en, this message translates to:
+  /// **'The server is not responding. Please try again later.'**
+  String get errorServer;
+
+  /// The server asks to slow down
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get errorTooManyRequests;
+
+  /// The server does not know the patient code
+  ///
+  /// In en, this message translates to:
+  /// **'This patient code was not found. Check it or ask your doctor.'**
+  String get errorCodeNotFound;
+
+  /// Log in or save with an empty code field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your patient code'**
+  String get enterPatientCodeFirst;
+
+  /// Log in without the required tick
+  ///
+  /// In en, this message translates to:
+  /// **'To log in, agree to the Terms of Use and Privacy Policy'**
+  String get acceptTermsToLogIn;
+
+  /// Submitting failed; the answers are still in the form. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers were not sent. {reason}'**
+  String answersNotSent(String reason);
+
+  /// The saved answers could not be loaded for editing. The reason is one of the error texts
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s answers could not be opened. {reason}'**
+  String todaysAnswersNotOpened(String reason);
+
+  /// Subscribe with an empty email field
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get enterEmailFirst;
+
+  /// Dialog before the phone asks for the step data: title
+  ///
+  /// In en, this message translates to:
+  /// **'Health Data Access'**
+  String get healthDialogTitle;
+
+  /// Dialog before the phone asks for the step data: what is read, why and who sees it
+  ///
+  /// In en, this message translates to:
+  /// **'iLARS collects your daily Steps data from {source}. This data is used to visibly track your physical activity alongside your LARS scores in your diary, and is shared with your doctor to help comprehensively monitor your recovery and health.'**
+  String healthDialogBody(String source);
+
+  /// Dialog before the phone asks for the step data: the only button
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand'**
+  String get healthDialogOk;
 }
 
 class _AppLocalizationsDelegate

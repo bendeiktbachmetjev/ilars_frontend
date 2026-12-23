@@ -20,7 +20,7 @@ cd "$(dirname "$0")"
 S=..
 L="${1:-en}"
 P=""; D=""; [ "$L" = en ] || { P="-$L"; D="-$L"; }   # out/ios-lt-1.png → screenshots/ios-lt/
-NAMES=(dashboard daily food diet exercise)
+NAMES=(diary daily food diet exercise)
 
 need() { [ -f "$1" ] || { echo "missing $1 - render first" >&2; exit 1; }; }
 size() {

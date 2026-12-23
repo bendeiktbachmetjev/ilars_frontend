@@ -1,16 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../services/diary.dart';
+import '../../services/phone_date.dart';
 import '../../theme/apple_style.dart';
+import '../../widgets/bottom_action.dart';
+import '../../widgets/content_width.dart';
+import '../../widgets/show_message.dart';
 import '../questionnaires/daily_questionnaire_screen.dart';
 import '../questionnaires/eq5d5l_questionnaire_screen.dart';
 import '../questionnaires/monthly_questionnaire_screen.dart';
+import '../questionnaires/questionnaire_route.dart';
 import '../questionnaires/weekly_questionnaire_screen.dart';
 import 'widgets/inline_login_form.dart';
-import 'widgets/statistics_section.dart';
-import 'widgets/today_glance_card.dart';
+import 'widgets/today_button.dart';
 import 'widgets/today_questionnaire_card.dart';
+import 'widgets/week_section.dart';
 
 /// Dashboard root. Owns all state and controllers; defers presentation to
 /// small widgets in the `widgets/` folder so this file stays focused on
@@ -18,12 +27,17 @@ import 'widgets/today_questionnaire_card.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
+    required this.diary,
     this.onQuestionnaireSubmitted,
     this.onPatientCodeChanged,
+    this.onOpenDiary,
   });
 
+  /// Refreshed together with today's questionnaire.
+  final Diary diary;
   final VoidCallback? onQuestionnaireSubmitted;
   final VoidCallback? onPatientCodeChanged;
+  final void Function([DateTime? day])? onOpenDiary;
 
   @override
   State<DashboardScreen> createState() => DashboardScreenState();
@@ -31,109 +45,139 @@ class DashboardScreen extends StatefulWidget {
 
 /// Public state — exposed so `main.dart` can call [refreshAllData] through a
 /// `GlobalKey<DashboardScreenState>`.
-class DashboardScreenState extends State<DashboardScreen> {
+class DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
   // "daily", "weekly", "monthly", "eq5d5l", or null
   String? _nextQuestionnaireType;
   bool _isTodayFilled = false;
 
-  // Which type was already filled today (if any). Used to offer an
-  // "Edit today's answers" button that re-opens the same questionnaire
-  // pre-filled with today's saved values.
+  // Which type was already filled today (if any). Its button then re-opens
+  // the same questionnaire pre-filled with today's saved values.
   String? _todayFilledType;
   bool _isLoadingQuestionnaire = true;
-  String? _questionnaireReason;
   String? _errorMessage;
 
-  final GlobalKey<StatisticsSectionState> _statisticsKey =
-      GlobalKey<StatisticsSectionState>();
+  // Each load gets a number; only the newest one may change the screen.
+  int _loadNumber = 0;
 
-  bool _isLoadingQuestionnaireInProgress = false;
+  // Whose card is on screen, and of which day. The day is null when there is
+  // no card to keep: nothing loaded yet, logged out, or an error.
   String? _lastKnownPatientCode;
+  String? _loadedDate;
+
+  Timer? _midnight;
+
+  final GlobalKey<ScaffoldMessengerState> _messenger =
+      GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
     super.initState();
-    _loadNextQuestionnaire();
-    _loadInitialPatientCode();
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  Future<void> _loadInitialPatientCode() async {
-    final api = ApiService();
-    _lastKnownPatientCode = await api.getPatientCode();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // At the start, and when the language changes: a failure is kept as text
+    _refresh();
   }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() => Future.wait([
+        _loadNextQuestionnaire(),
+        widget.diary.refresh(),
+      ]);
 
   Future<void> refreshAllData() async {
-    // Reset loading flag to allow a new request.
-    _isLoadingQuestionnaireInProgress = false;
-    // Refresh questionnaire and statistics in parallel.
-    await Future.wait([
-      _loadNextQuestionnaire(),
-      _statisticsKey.currentState?.refresh() ?? Future.value(),
-    ]);
-    final api = ApiService();
-    _lastKnownPatientCode = await api.getPatientCode();
-
-    widget.onPatientCodeChanged?.call();
+    await _refresh();
+    if (mounted) widget.onPatientCodeChanged?.call();
   }
 
+  /// Asks the server what is due today. A card of the same patient and the same
+  /// day stays on screen meanwhile, and also if the refresh fails.
   Future<void> _loadNextQuestionnaire() async {
-    if (_isLoadingQuestionnaireInProgress) return;
+    final number = ++_loadNumber;
+    // The day may change while the app stays open.
+    _midnight?.cancel();
+    _midnight = Timer(untilPhoneMidnight(), _refresh);
 
-    setState(() {
-      _isLoadingQuestionnaire = true;
-      _errorMessage = null;
-      _isLoadingQuestionnaireInProgress = true;
-    });
-
+    var keepCard = false;
     try {
       final api = ApiService();
+      final date = phoneDate();
       final patientCode = await api.getPatientCode();
+      if (!mounted || number != _loadNumber) return;
 
       if (patientCode == null || patientCode.isEmpty) {
         setState(() {
           _nextQuestionnaireType = null;
           _isTodayFilled = false;
+          _todayFilledType = null;
           _isLoadingQuestionnaire = false;
           _errorMessage = 'patient_code_not_set';
+          _loadedDate = null;
         });
         return;
       }
 
-      final response = await api.getNextQuestionnaire(patientCode: patientCode);
-
-      if (response['status'] == 'ok') {
+      keepCard = _loadedDate == date && _lastKnownPatientCode == patientCode;
+      _lastKnownPatientCode = patientCode;
+      if (!keepCard) {
         setState(() {
-          _nextQuestionnaireType = response['questionnaire_type'];
-          _isTodayFilled = response['is_today_filled'] ?? false;
-          _todayFilledType = response['today_filled_type'] as String?;
-          _questionnaireReason = response['reason'];
-          _isLoadingQuestionnaire = false;
-          _isLoadingQuestionnaireInProgress = false;
-        });
-      } else {
-        setState(() {
-          _nextQuestionnaireType = null;
-          _isTodayFilled = false;
-          _todayFilledType = null;
-          _isLoadingQuestionnaire = false;
-          _errorMessage = 'failed_to_load';
-          _isLoadingQuestionnaireInProgress = false;
+          _isLoadingQuestionnaire = true;
+          // The words of a failure stay until this try has an answer.
+          if (_errorMessage == 'patient_code_not_set') _errorMessage = null;
+          _loadedDate = null;
         });
       }
-    } catch (e) {
+
+      final response = await api.getNextQuestionnaire(patientCode: patientCode);
+      if (!mounted || number != _loadNumber) return;
+      if (response['status'] != 'ok') {
+        throw const ApiException(ApiErrorKind.server);
+      }
       setState(() {
+        _nextQuestionnaireType = response['questionnaire_type'];
+        _isTodayFilled = response['is_today_filled'] ?? false;
+        _todayFilledType = response['today_filled_type'] as String?;
+        _isLoadingQuestionnaire = false;
+        _errorMessage = null;
+        _loadedDate = date;
+      });
+    } catch (e) {
+      if (!mounted || number != _loadNumber) return;
+      setState(() {
+        _isLoadingQuestionnaire = false;
+        if (keepCard) return;
         _nextQuestionnaireType = null;
         _isTodayFilled = false;
         _todayFilledType = null;
-        _isLoadingQuestionnaire = false;
-        _errorMessage = 'error_prefix:${e.toString()}';
-        _isLoadingQuestionnaireInProgress = false;
+        _errorMessage = apiErrorText(AppLocalizations.of(context)!, e);
       });
     }
   }
 
+  /// A card left from yesterday must not open a questionnaire: it reloads.
+  bool _isCardOfToday() {
+    if (_loadedDate == phoneDate()) return true;
+    _refresh();
+    return false;
+  }
+
   void _openNextQuestionnaire(BuildContext context) async {
-    if (_nextQuestionnaireType == null) return;
+    if (_nextQuestionnaireType == null || !_isCardOfToday()) return;
     await _openQuestionnaire(context, _nextQuestionnaireType!,
         initialData: null);
   }
@@ -142,25 +186,33 @@ class DashboardScreenState extends State<DashboardScreen> {
   /// form pre-filled from the server so they can correct a mistake.
   Future<void> _editTodayQuestionnaire(BuildContext context) async {
     final type = _todayFilledType;
-    if (type == null) return;
+    if (type == null || !_isCardOfToday()) return;
 
-    final l10n = AppLocalizations.of(context)!;
-    final api = ApiService();
-    final code = await api.getPatientCode();
-    if (code == null || code.isEmpty) return;
+    // The button shows a spinner until the form opens.
+    final number = ++_loadNumber;
+    setState(() => _isLoadingQuestionnaire = true);
 
     Map<String, dynamic>? initialData;
+    Object problem = const ApiException(ApiErrorKind.server);
     try {
-      initialData = await api.getTodayEntry(patientCode: code, type: type);
+      initialData = await ApiService()
+          .getTodayEntry(patientCode: _lastKnownPatientCode!, type: type);
     } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.error(e.toString()))),
-      );
+      problem = e;
+    }
+
+    if (!context.mounted || number != _loadNumber) return;
+    setState(() => _isLoadingQuestionnaire = false);
+
+    if (initialData == null) {
+      // Not an empty form: sending it would replace the saved answers.
+      final l10n = AppLocalizations.of(context)!;
+      _messenger.currentState!.showMessage(
+          l10n.todaysAnswersNotOpened(apiErrorText(l10n, problem)));
+      _refresh();
       return;
     }
 
-    if (!context.mounted) return;
     await _openQuestionnaire(context, type, initialData: initialData);
   }
 
@@ -187,20 +239,44 @@ class DashboardScreenState extends State<DashboardScreen> {
         return;
     }
 
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => screen),
+    final formMessenger = ScaffoldMessenger.of(context);
+    final form = QuestionnaireRoute(
+      builder: (context) => screen,
+      onSentAfterLeaving: () {
+        if (!mounted) return;
+        _onSent(type);
+        _loadNextQuestionnaire();
+      },
     );
+    final sent = await Navigator.push(context, form) ?? false;
+    // What the form had to say would cover the button.
+    formMessenger.clearSnackBars();
+    // The form slides away first, so that the patient sees the button change.
+    await form.completed;
 
-    // Only reload if the questionnaire was actually submitted (result == true).
-    if (result == true) {
-      await _loadNextQuestionnaire();
-      // Weekly (LARS) submissions move the chart, so refresh statistics too.
-      if (type == 'weekly') {
-        _statisticsKey.currentState?.refresh();
+    if (!mounted) return;
+    if (sent) {
+      _onSent(type);
+      if (initialData != null) {
+        // The button said "filled" before the edit too.
+        _messenger.currentState!.showMessage(
+            AppLocalizations.of(this.context)!.submittedSuccessfully);
       }
-      widget.onQuestionnaireSubmitted?.call();
     }
+    // Also after leaving the form: it may have been left while sending.
+    await _loadNextQuestionnaire();
+  }
+
+  /// The server has the answers: say so without waiting for the refresh.
+  void _onSent(String type) {
+    setState(() {
+      _nextQuestionnaireType = null;
+      _isTodayFilled = true;
+      _todayFilledType = type;
+      _loadedDate = phoneDate();
+    });
+    widget.onQuestionnaireSubmitted?.call();
+    widget.diary.addToday(type);
   }
 
   String _questionnaireNameFor(BuildContext context, String? type) {
@@ -219,61 +295,75 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  TodayStatus get _status {
+    if (_errorMessage == 'patient_code_not_set') return TodayStatus.loggedOut;
+    // Loading while today's card is there: its answers are being opened.
+    if (_isLoadingQuestionnaire && _loadedDate == null) {
+      return TodayStatus.loading;
+    }
+    if (_errorMessage != null) return TodayStatus.failed;
+    if (_todayFilledType != null) return TodayStatus.filled;
+    // Or is_today_filled=true without a type from the server.
+    if (_nextQuestionnaireType == null || _isTodayFilled) {
+      return TodayStatus.nothingDue;
+    }
+    return TodayStatus.due;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Material (instead of Container) so the surface color fills the full
-    // IndexedStack viewport even when scroll content is shorter than screen.
-    return Material(
-      color: AppleStyle.surface,
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
+    final status = _status;
+    // A Scaffold of its own, so that the messages of this tab float above the
+    // button instead of over it.
+    return ScaffoldMessenger(
+      key: _messenger,
+      child: Scaffold(
+        backgroundColor: AppleStyle.surface,
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            child: ContentWidth(
+              child: status == TodayStatus.loggedOut
+                  ? InlineLoginForm(onLoginSuccess: refreshAllData)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TodayQuestionnaireCard(
+                          status: status,
+                          errorMessage: _errorMessage,
+                          questionnaireName: _questionnaireNameFor(
+                              context, _todayFilledType ?? _nextQuestionnaireType),
+                        ),
+                        const SizedBox(height: 20),
+                        WeekSection(
+                          diary: widget.diary,
+                          homeFailed: status == TodayStatus.failed,
+                          onOpenDiary: ([day]) => widget.onOpenDiary?.call(day),
+                        ),
+                      ],
+                    ),
+            ),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: _errorMessage == 'patient_code_not_set'
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: InlineLoginForm(onLoginSuccess: refreshAllData),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Statistics block: chart lives inside a rounded card.
-                    Container(
-                      decoration: AppleStyle.cardDecoration(),
-                      padding: const EdgeInsets.fromLTRB(4, 18, 4, 14),
-                      child: StatisticsSection(key: _statisticsKey),
-                    ),
-                    const SizedBox(height: 14),
-                    // Secondary "at a glance" strip — reads only state the
-                    // dashboard already holds, no extra API calls.
-                    TodayGlanceCard(
-                      isLoading: _isLoadingQuestionnaire,
-                      hasError: _errorMessage != null,
-                      todayFilled:
-                          _todayFilledType != null || _isTodayFilled,
-                    ),
-                    const SizedBox(height: 14),
-                    // Anchored at the bottom of the scroll content.
-                    TodayQuestionnaireCard(
-                      isLoading: _isLoadingQuestionnaire,
-                      errorMessage: _errorMessage,
-                      nextQuestionnaireType: _nextQuestionnaireType,
-                      isTodayFilled: _isTodayFilled,
-                      todayFilledType: _todayFilledType,
-                      questionnaireReason: _questionnaireReason,
-                      nextQuestionnaireName:
-                          _questionnaireNameFor(context, _nextQuestionnaireType),
-                      todayFilledQuestionnaireName:
-                          _questionnaireNameFor(context, _todayFilledType),
-                      onFillNow: () => _openNextQuestionnaire(context),
-                      onEditToday: () => _editTodayQuestionnaire(context),
-                    ),
-                  ],
-                ),
         ),
+        bottomNavigationBar: status == TodayStatus.loggedOut
+            ? null
+            : BottomAction(
+                TodayButton(
+                  status: status,
+                  isOpening: _isLoadingQuestionnaire,
+                  onPressed: switch (status) {
+                    TodayStatus.due => () => _openNextQuestionnaire(context),
+                    TodayStatus.failed => refreshAllData,
+                    TodayStatus.filled when !_isLoadingQuestionnaire => () =>
+                        _editTodayQuestionnaire(context),
+                    _ => null,
+                  },
+                ),
+              ),
       ),
     );
   }

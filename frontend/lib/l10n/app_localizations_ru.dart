@@ -15,22 +15,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'iLARS';
 
   @override
-  String get dashboard => 'Дашборд';
+  String get dashboard => 'Главная';
 
   @override
   String get profile => 'Профиль';
 
   @override
-  String get statistics => 'Статистика';
+  String get steps => 'Шаги';
 
   @override
-  String get weekly => 'Еженедельно';
+  String get weekly => 'Неделя';
 
   @override
-  String get monthly => 'Ежемесячно';
+  String get monthly => 'Месяц';
 
   @override
-  String get yearly => 'Ежегодно';
+  String get yearly => 'Год';
 
   @override
   String get threeMonths => '3 мес.';
@@ -39,7 +39,68 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sixMonths => '6 мес.';
 
   @override
-  String get todaysQuestionnaire => 'Опросник на сегодня';
+  String get diary => 'Дневник';
+
+  @override
+  String get myWeek => 'Моя неделя';
+
+  @override
+  String get stool => 'Стул';
+
+  @override
+  String timesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'раза в день',
+      many: 'раз в день',
+      few: 'раза в день',
+      one: 'раз в день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nightsWithoutStool => 'Ночи без стула';
+
+  @override
+  String outOf(int total) {
+    return 'из $total';
+  }
+
+  @override
+  String get aDay => 'в день';
+
+  @override
+  String get answersAppearHere =>
+      'Заполните опросник, и здесь появятся ваши ответы.';
+
+  @override
+  String get atNight => 'Ночью';
+
+  @override
+  String get urgently => 'Срочно';
+
+  @override
+  String get leakage => 'Подтекание';
+
+  @override
+  String get urgentNeed => 'Срочные позывы';
+
+  @override
+  String get food => 'Еда';
+
+  @override
+  String get drinks => 'Напитки';
+
+  @override
+  String get noAnswers => 'За этот день ответов нет';
+
+  @override
+  String get previousDay => 'Предыдущий день';
+
+  @override
+  String get nextDay => 'Следующий день';
 
   @override
   String get dailyQuestionnaire => 'Ежедневный опросник';
@@ -63,7 +124,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fillItNow => 'Заполнить сейчас';
 
   @override
-  String get editTodaysAnswers => 'Изменить ответы за сегодня';
+  String get alreadyFilled => 'Уже заполнено';
+
+  @override
+  String get editAnswers => 'Изменить';
 
   @override
   String get pleaseSetPatientCode =>
@@ -73,15 +137,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get answerAllQuestions => 'Пожалуйста, ответьте на все вопросы';
 
   @override
-  String get failedToLoadQuestionnaireInfo =>
-      'Не удалось загрузить информацию об опроснике';
-
-  @override
   String get retry => 'Повторить';
-
-  @override
-  String get completeWeeklyQuestionnairesToSeeStatistics =>
-      'Заполняйте еженедельные опросники, чтобы увидеть статистику LARS';
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
@@ -111,6 +167,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logout => 'Выйти';
 
   @override
+  String get language => 'Язык';
+
+  @override
   String get patientCodeSaved => 'Код пациента сохранен';
 
   @override
@@ -126,10 +185,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get padsUsed => 'Использовано прокладок';
 
   @override
-  String get urgent => 'Позывы';
+  String get urgent => 'Срочные позывы к дефекации';
 
   @override
-  String get nightStools => 'Ночной стул';
+  String get nightStools => 'Стул ночью';
 
   @override
   String get yes => 'Да';
@@ -165,12 +224,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get whatDidYouConsumeToday => 'Что вы сегодня ели?';
 
   @override
-  String get whatDidYouDrinkToday => 'Что вы пили';
-
-  @override
-  String quantity(String unit) {
-    return 'Количество ($unit):';
-  }
+  String get whatDidYouDrinkToday => 'Что вы сегодня пили?';
 
   @override
   String get stoolConsistency => 'Консистенция стула';
@@ -182,37 +236,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get submittedSuccessfully => 'Успешно отправлено';
 
   @override
-  String submitFailed(int statusCode) {
-    return 'Сбой отправки: $statusCode';
-  }
-
-  @override
-  String error(String error) {
-    return 'Ошибка: $error';
-  }
-
-  @override
   String get larsScoreQuestionnaire => 'Опросник LARS';
 
   @override
   String get flatusControlQuestion =>
-      'Случалось ли вам не контролировать газы?';
+      'Бывают ли у Вас случаи неконтролируемого отхождения газов?';
 
   @override
   String get liquidStoolLeakageQuestion =>
-      'Было ли у вас случайное подтекание жидкого стула?';
+      'Случаются ли у Вас эпизоды недержания жидкого кишечного содержимого?';
 
   @override
-  String get bowelFrequencyQuestion =>
-      'Как часто вы ходите в туалет по большому?';
+  String get bowelFrequencyQuestion => 'Как часто Вы опорожняете кишечник?';
 
   @override
   String get repeatBowelOpeningQuestion =>
-      'Приходилось ли вам снова идти в туалет менее чем через час?';
+      'Возникает ли у Вас необходимость повторно опорожнить кишечник в течение часа после последнего стула?';
 
   @override
   String get urgencyToToiletQuestion =>
-      'Бывало ли у вас такое сильное желание сходить в туалет, что приходилось бежать?';
+      'Бывают ли у Вас позывы опорожнить кишечник настолько сильные, что посетить туалет необходимо немедленно?';
 
   @override
   String get totalScore => 'Общий балл:';
@@ -221,21 +264,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noNever => 'Нет, никогда';
 
   @override
-  String get yesLessThanOncePerWeek => 'Да, реже одного раза в неделю';
+  String get yesLessThanOncePerWeek => 'Да, но реже 1 раза в неделю';
 
   @override
-  String get yesAtLeastOncePerWeek => 'Да, не менее одного раза в неделю';
+  String get yesAtLeastOncePerWeek => 'Да, как минимум 1 раз в неделю';
 
   @override
-  String get moreThan7TimesPerDay => 'Чаще 7 раз в день (24 часа)';
+  String get moreThan7TimesPerDay => 'Более 7 раз в день (24 часа)';
 
   @override
   String timesPerDay(String min, String max) {
-    return '$min-$max раз в день (24 часа)';
+    String _temp0 = intl.Intl.selectLogic(max, {'3': 'раза', 'other': 'раз'});
+    return '$min-$max $_temp0 в день (24 часа)';
   }
 
   @override
-  String get lessThanOncePerDay => 'Реже одного раза в день (24 часа)';
+  String get lessThanOncePerDay => 'Реже 1 раза в день (24 часа)';
 
   @override
   String get monthlyQualityOfLife => 'Качество жизни за месяц';
@@ -254,7 +298,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feelDepressed =>
-      'Я чувствую себя подавленным из-за работы кишечника';
+      'Я чувствую себя подавленным(-ой) из-за работы кишечника';
 
   @override
   String get feelInControl => 'Я чувствую, что контролирую симптомы кишечника';
@@ -263,13 +307,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get overallSatisfaction => 'Общая удовлетворенность работой кишечника';
 
   @override
+  String get scaleNotAtAll => 'совсем нет';
+
+  @override
+  String get scaleVeryMuch => 'очень сильно';
+
+  @override
+  String get scaleCompletely => 'полностью';
+
+  @override
+  String get scaleVeryDissatisfied => 'очень недовольны';
+
+  @override
+  String get scaleVerySatisfied => 'очень довольны';
+
+  @override
+  String get scaleNone => 'нет';
+
+  @override
+  String get scaleWorst => 'самое сильное';
+
+  @override
   String get eq5d5lQuestionnaire => 'Опросник EQ-5D-5L';
 
   @override
-  String get mobility => '1. ПОДВИЖНОСТЬ';
+  String get mobility => 'ПОДВИЖНОСТЬ';
 
   @override
-  String get selfCare => '2. УХОД ЗА СОБОЙ';
+  String get selfCare => 'УХОД ЗА СОБОЙ';
 
   @override
   String get usualActivities => 'ПРИВЫЧНАЯ ДЕЯТЕЛЬНОСТЬ';
@@ -279,7 +344,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'ПРИВЫЧНАЯ ДЕЯТЕЛЬНОСТЬ\n(например: учеба, работа, работа по дому, семейная жизнь или досуг)';
 
   @override
-  String get painDiscomfort => 'БОЛЬ / КОМФОРТ';
+  String get painDiscomfort => 'БОЛЬ / ДИСКОМФОРТ';
 
   @override
   String get anxietyDepression => 'ТРЕВОГА / ДЕПРЕССИЯ';
@@ -378,17 +443,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Я испытываю крайнюю тревогу или депрессию';
 
   @override
-  String get noPatientCodeSet => 'Код пациента не задан';
-
-  @override
-  String failedToFetchLarsData(String error) {
-    return 'Не удалось получить данные LARS: $error';
-  }
-
-  @override
-  String get noDataAvailableYet => 'Данных пока нет';
-
-  @override
   String get foodVegetablesAllTypes => 'Овощи (любые)';
 
   @override
@@ -400,7 +454,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get foodRootVegetablesExamples =>
-      'Картофель в мундире, морковь, корнеплоды';
+      'Картофель с кожурой, морковь, пастернак, корень сельдерея';
 
   @override
   String get foodWholeGrains => 'Цельнозерновые продукты';
@@ -569,18 +623,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Обратите внимание: этот опросник относится к вашему состоянию за ПРОШЛУЮ НЕДЕЛЮ.';
 
   @override
-  String get emailOptional => 'Email (Необязательно)';
+  String get emailOptional => 'Эл. почта (необязательно)';
 
   @override
-  String get emailAddress => 'Адрес электронной почты';
+  String get emailAddress => 'Электронная почта';
 
   @override
   String get agreeToTerms =>
-      'Я согласен с Условиями использования и Политикой конфиденциальности';
+      'Я согласен(-на) с Условиями использования и Политикой конфиденциальности';
 
   @override
   String get agreeToPromos =>
-      'Я согласен получать рекламные письма (Необязательно)';
+      'Я согласен(-на) получать рекламные письма (Необязательно)';
 
   @override
   String get logIn => 'Войти';
@@ -610,7 +664,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recLevelRecommended => 'Рекомендуется';
 
   @override
-  String get recLevelLimit => 'Избегать или ограничить';
+  String get recLevelLimit => 'Избегать или ограничивать';
 
   @override
   String get recLevelAvoid => 'Отказаться';
@@ -637,4 +691,60 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recKegelDialogNo => 'Пока нет';
+
+  @override
+  String get recKegelSqueeze => 'Напрягите и держите';
+
+  @override
+  String get recKegelRelax => 'Расслабьте';
+
+  @override
+  String get recKegelBreathe =>
+      'Дышите спокойно, не напрягайте живот, ягодицы и бёдра.';
+
+  @override
+  String get errorNoConnection =>
+      'Нет связи. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get errorServer => 'Сервер сейчас не отвечает. Попробуйте позже.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Слишком много попыток. Подождите минуту и попробуйте ещё раз.';
+
+  @override
+  String get errorCodeNotFound =>
+      'Такой код пациента не найден. Проверьте его или спросите у врача.';
+
+  @override
+  String get enterPatientCodeFirst => 'Введите код пациента';
+
+  @override
+  String get acceptTermsToLogIn =>
+      'Чтобы войти, примите Условия использования и Политику конфиденциальности';
+
+  @override
+  String answersNotSent(String reason) {
+    return 'Ответы не отправлены. $reason';
+  }
+
+  @override
+  String todaysAnswersNotOpened(String reason) {
+    return 'Не удалось открыть ответы за сегодня. $reason';
+  }
+
+  @override
+  String get enterEmailFirst => 'Введите адрес электронной почты';
+
+  @override
+  String get healthDialogTitle => 'Доступ к данным о здоровье';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS ежедневно считывает количество ваших шагов из $source. Эти данные показываются в дневнике рядом с вашими баллами LARS и передаются вашему врачу, чтобы он мог лучше следить за вашим восстановлением и здоровьем.';
+  }
+
+  @override
+  String get healthDialogOk => 'Понятно';
 }

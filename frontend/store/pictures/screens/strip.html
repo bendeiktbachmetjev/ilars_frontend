@@ -104,7 +104,7 @@
    ===================================================================== */
 const TEXT = {
   en: {
-    screens: ['dashboard', 'daily', 'food', 'recommendations-diet', 'recommendations-exercise'],
+    screens: ['diary', 'daily', 'food', 'recommendations-diet', 'recommendations-exercise'],
     headlines: [
       ['Track your recovery', 'day by day'],
       ['A quick check-in', 'every day'],
@@ -126,18 +126,20 @@ const TEXT = {
    ===================================================================== */
 const KEEP = {
   phone: {
-    'dashboard':                [[460, 690, 860, 745], [60, 765, 1185, 1400], [100, 2175, 1220, 2268]],  // legend, chart, Fill It Now
-    'daily':                    [[60, 660, 1262, 1332]],                                                  // first four answer cards
-    'food':                     [[270, 425, 1050, 480], [48, 531, 1271, 1497]],                           // question, first two cards
-    'recommendations-diet':     [[50, 375, 1265, 470], [50, 1170, 1265, 2018]],                           // tabs, first two tips
-    'recommendations-exercise': [[50, 375, 1265, 470], [50, 545, 1265, 1225], [50, 1750, 1265, 2232]],    // tabs, goals, walking figure
+    'dashboard':                [[60, 762, 1262, 1519], [100, 2395, 1220, 2557]],                         // week card, Fill It Now
+    'diary':                    [[97, 757, 1194, 1557], [97, 1690, 1210, 2335]],                          // chart, the day
+    'daily':                    [[60, 660, 1262, 1332]],                                                  // first three answers
+    'food':                     [[60, 365, 920, 440], [60, 531, 1262, 1440]],                             // question, first three foods
+    'recommendations-diet':     [[50, 375, 1265, 525], [50, 1170, 1265, 2049]],                           // tabs, first two tips
+    'recommendations-exercise': [[50, 375, 1265, 525], [50, 560, 1265, 1250], [100, 1790, 1212, 2395]],   // tabs, goals, walking figure
   },
   ipad: {
-    'dashboard':                [[900, 375, 1165, 425], [60, 430, 1975, 890], [70, 1335, 1995, 1445]],
-    'daily':                    [[40, 335, 2024, 1125]],
-    'food':                     [[800, 205, 1270, 250], [30, 285, 2035, 885]],
-    'recommendations-diet':     [[30, 190, 2035, 270], [30, 745, 2035, 1090]],
-    'recommendations-exercise': [[30, 190, 2035, 270], [30, 300, 2035, 635], [30, 960, 2035, 1300]],
+    'dashboard':                [[391, 429, 1673, 940], [391, 2460, 1673, 2576]],
+    'diary':                    [[426, 426, 1602, 965], [426, 1054, 1630, 1432]],
+    'daily':                    [[392, 285, 1672, 1318]],
+    'food':                     [[395, 165, 910, 220], [392, 240, 1672, 855]],
+    'recommendations-diet':     [[392, 185, 1672, 280], [392, 697, 1672, 1160]],
+    'recommendations-exercise': [[392, 185, 1672, 280], [392, 300, 1672, 685], [425, 1042, 1640, 1447]],
   },
 };
 
@@ -166,7 +168,7 @@ CONFIGS.ios = {
   // Device: width (of the frame picture), tilt (deg, + = clockwise), centre in the shot's own
   // pixels, z = which lies on top.
   shots: [
-    { pos: 'low',  w: 1080, angle:  10, cx:  847, cy: 1800, z: 2 },   // crosses into 2 (14 % of its width)
+    { pos: 'low',  w: 1080, angle:  10, cx:  833, cy: 1800, z: 2 },   // crosses into 2 (13 % of its width)
     { pos: 'high', w:  980, angle:  -9, cx:  925, cy: 1180, z: 4 },   // crosses into 3 (15 %)
     { pos: 'low',  w: 1040, angle:  11, cx:  690, cy: 1800, z: 3 },   // runs off (the food cards reach the seam)
     { pos: 'high', w:  950, angle: -14, cx:  842, cy: 1180, z: 7 },   // crosses into 5 (13 %)

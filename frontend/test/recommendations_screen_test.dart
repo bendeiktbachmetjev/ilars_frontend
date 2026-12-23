@@ -5,6 +5,7 @@
 // from the content files, so the tests survive new translations.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +15,7 @@ import 'package:lars_app/main.dart';
 import 'package:lars_app/screens/recommendations/recommendations_screen.dart';
 import 'package:lars_app/screens/recommendations/widgets/exercise_animation.dart';
 import 'package:lars_app/screens/recommendations/widgets/motion.dart';
+import 'package:lars_app/services/app_language.dart';
 
 const kegelKey = 'rec_kegel_unlocked_for';
 const codeKey = 'patient_code'; // where ApiService keeps the logged-in code
@@ -72,9 +74,9 @@ Future<void> tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('the tab sits between Dashboard and Profile, label fitting',
+  testWidgets('the tab sits between Home and Profile, label fitting',
       (tester) async {
-    // Wide window, large text: the label must shrink into its third. At
+    // Wide window, large text: the label must shrink into its quarter. At
     // phone width the existing Dashboard and Profile screens overflow in the
     // wide test font, so this test cannot use 375 px.
     tester.view.physicalSize = const Size(800, 600);
@@ -83,14 +85,15 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.7;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({'has_seen_health_disclosure': true});
+    appLanguage.value = const Locale('en');
     await tester.pumpWidget(const MyApp());
     await settle(tester);
 
     final label = tester.getRect(find.text('Recommendations'));
-    expect(tester.getCenter(find.text('Dashboard')).dx, lessThan(label.left));
+    expect(tester.getCenter(find.text('Home')).dx, lessThan(label.left));
     expect(tester.getCenter(find.text('Profile')).dx, greaterThan(label.right));
-    expect(label.left, greaterThanOrEqualTo(800 / 3));
-    expect(label.right, lessThanOrEqualTo(800 * 2 / 3));
+    expect(label.left, greaterThanOrEqualTo(800 / 2));
+    expect(label.right, lessThanOrEqualTo(800 * 3 / 4));
     expect(label.bottom, lessThanOrEqualTo(600));
 
     // Opening the tab replays the entrance; tapping it again does not.
@@ -211,7 +214,8 @@ void main() {
     await tester.tap(find.text('Movement'));
     await settle(tester);
     expect(tester.binding.hasScheduledFrame, isTrue);
-    // Walking, the chair squat and the ball squeeze have one, the rest not.
+    // Walking, the chair squat and the ball squeeze. The Kegel exercises
+    // have one too, but it is not built while their card is locked.
     expect(find.byType(ExerciseAnimation, skipOffstage: false),
         findsNWidgets(3));
 
@@ -225,6 +229,26 @@ void main() {
     await settle(tester);
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  test('every animation has its pictures, cut into whole frames', () async {
+    // Columns and rows of the pictures that hold many frames.
+    const grids = {
+      'walk': (8, 4),
+      'sit': (8, 7),
+      'ball': (4, 2),
+      'kegel_close_up': (4, 4),
+    };
+    for (final scene in ExerciseScene.values) {
+      for (final name in scene.pictures) {
+        final data =
+            await rootBundle.load('assets/images/exercises/$name.webp');
+        final image = await decodeImageFromList(data.buffer.asUint8List());
+        final (columns, rows) = grids[name] ?? (1, 1);
+        expect(image.width % columns, 0, reason: name);
+        expect(image.height % rows, 0, reason: name);
+      }
+    }
   });
 
   group('Kegel exercises', () {
@@ -286,6 +310,36 @@ void main() {
 
       await tapText(tester, kegel.title);
       await expectShown(tester, kegel.steps.first);
+    });
+
+    testWidgets('are led in rhythm: ten seconds squeezed, ten relaxed',
+        (tester) async {
+      await openKegel(tester, {codeKey: 'A', kegelKey: 'A'});
+      await tester.tap(find.text(kegel.title));
+      await tester.pump();
+      bool says(String phase) =>
+          tester
+              .widget<AnimatedOpacity>(find
+                  .ancestor(
+                    of: find.text(phase),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first)
+              .opacity ==
+          1;
+      // Seconds 1, 9, 11, 19 and 21 since the card was opened.
+      for (final (wait, squeezed) in [
+        (1, true),
+        (8, true),
+        (2, false),
+        (8, false),
+        (2, true),
+      ]) {
+        await tester.pump(Duration(seconds: wait));
+        expect(says('Squeeze and hold'), squeezed);
+        expect(says('Relax'), !squeezed);
+      }
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('lock again when another patient logs in', (tester) async {

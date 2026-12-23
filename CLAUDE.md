@@ -6,8 +6,9 @@
 ## What this is
 
 A mobile app for patients after rectal surgery. Flutter, iOS and Android.
-The patient signs in with a code, fills in daily, weekly and monthly questionnaires, sees his own chart,
-gets reminders and general recovery advice. Languages: English, Lithuanian, Russian.
+The patient signs in with a code, fills in daily, weekly and monthly questionnaires, sees his own answers in a diary,
+gets reminders and general recovery advice. Languages: Lithuanian (the default, whatever the phone's language is),
+English and Russian (the patient's choice in the profile).
 
 The data goes to the iLARS server (a separate private repo). The web version of the same patient flow and the doctor
 portal are in another private repo. Project-wide docs live in the sibling private repo `ilars`. In the cloud, select it
@@ -17,12 +18,13 @@ together with this repo when you need them.
 
 - `frontend/` — the app itself (package `lars_app`). Run every command from this folder.
   - `lib/main.dart` — entry point. `lib/config.dart` — the server address; set with `--dart-define=API_BASE_URL=…`.
-  - `lib/screens/` — screens: dashboard, questionnaires, recommendations, profile.
+  - `lib/screens/` — screens: dashboard, diary, questionnaires, recommendations, profile.
   - `lib/services/` — API, notifications, steps (package `health`).
   - `lib/l10n/` — texts: `app_en.arb` (the template), `app_lt.arb`, `app_ru.arb`. The `app_localizations*.dart` files
     are generated.
   - `lib/content/recommendations/` — advice texts. `lib/theme/`, `lib/widgets/`.
   - `test/` — tests. `tool/store_captures_test.dart` — store pictures drawn with invented data.
+  - `tool/exercises/render.py` — makes the pictures of the exercise animations (Blender); never edit them by hand.
   - `store/`, `play_store/` — store material. `PLAY_STORE_PUBLISHING.md`, `APP_STORE_ROUTING.md`,
     `LOCALIZATION_SETUP.md` — notes.
 - `codemagic.yaml` — the iOS App Store build in Codemagic (a cloud build service). Started by hand, not by a push.

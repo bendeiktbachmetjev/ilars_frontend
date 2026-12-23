@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 
 /// Title above a group of cards, with an optional pill (e.g. "about 30 min").
-/// Carries its own spacing: 24 px above, 10 px below.
+/// Carries its own spacing: 28 px above, 12 px below.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title, this.badge});
 
@@ -12,7 +13,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 28, 4, 12),
       // A Wrap lets the pill drop under the title at large text sizes.
       child: Wrap(
         spacing: 8,
@@ -21,28 +22,19 @@ class SectionHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppleStyle.primaryText,
-                letterSpacing: -0.4,
-              ),
-            ),
+            child: FittedText(title, style: AppleStyle.title),
           ),
           if (badge != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppleStyle.accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
+              decoration: AppleStyle.cardDecoration(
+                color: AppleStyle.accentWash,
+                radius: 999,
               ),
               child: Text(
                 badge!,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                style: AppleStyle.label.copyWith(
+                  fontSize: 13,
                   color: AppleStyle.accent,
                 ),
               ),

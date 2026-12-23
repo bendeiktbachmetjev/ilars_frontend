@@ -7,13 +7,14 @@ import '../../l10n/app_localizations.dart';
 import '../../models/recommendations.dart';
 import '../../services/api_service.dart';
 import '../../theme/apple_style.dart';
+import '../../widgets/content_width.dart';
+import '../../widgets/segmented_control.dart';
 import 'widgets/badges.dart';
 import 'widgets/exercise_card.dart';
 import 'widgets/food_group_card.dart';
 import 'widgets/info_cards.dart';
 import 'widgets/motion.dart';
 import 'widgets/section_header.dart';
-import 'widgets/segmented_control.dart';
 
 /// Patient code that confirmed learning the Kegel technique ('' when nobody
 /// was logged in).
@@ -101,10 +102,7 @@ class RecommendationsScreenState extends State<RecommendationsScreen>
       SectionHeader(title: diet.groupsTitle),
       for (final group in diet.groups) FoodGroupCard(group: group),
       TipCard(
-        badge: const IconBadge(
-          icon: Icons.restart_alt_rounded,
-          color: AppleStyle.gradientStart,
-        ),
+        badge: const IconBadge(icon: Icons.restart_alt_rounded),
         tip: diet.reintroduction,
       ),
     ];
@@ -144,14 +142,27 @@ class RecommendationsScreenState extends State<RecommendationsScreen>
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: SegmentedControl(
-                controller: _pageController,
-                segments: [
-                  (Icons.restaurant_rounded, l10n.recSegmentDiet),
-                  (Icons.directions_walk_rounded, l10n.recSegmentExercise),
-                ],
-                onSelected: _showPage,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: ContentWidth(
+                // The thumb follows the pages live, so it slides with a
+                // swipe.
+                child: AnimatedBuilder(
+                  animation: _pageController,
+                  builder: (context, _) => SegmentedControl(
+                    segments: [
+                      (Icons.restaurant_rounded, l10n.recSegmentDiet),
+                      (Icons.directions_walk_rounded, l10n.recSegmentExercise),
+                    ],
+                    // Clamped so the iOS overscroll bounce cannot push the
+                    // thumb out.
+                    position: ((_pageController.hasClients
+                                ? _pageController.page
+                                : null) ??
+                            0)
+                        .clamp(0.0, 1.0),
+                    onSelected: _showPage,
+                  ),
+                ),
               ),
             ),
             Expanded(
@@ -211,27 +222,29 @@ class _PageState extends State<_Page> with AutomaticKeepAliveClientMixin {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, item) in items.indexed)
-            EntranceStagger(
-              animation: widget.entrance,
-              index: i,
-              child: Padding(
-                // 12 px between cards; section headers carry their own
-                // spacing.
-                padding: EdgeInsets.only(
-                  top: i == 0 ||
-                          item is SectionHeader ||
-                          items[i - 1] is SectionHeader
-                      ? 0
-                      : 12,
+      child: ContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, item) in items.indexed)
+              EntranceStagger(
+                animation: widget.entrance,
+                index: i,
+                child: Padding(
+                  // 12 px between cards; section headers carry their own
+                  // spacing.
+                  padding: EdgeInsets.only(
+                    top: i == 0 ||
+                            item is SectionHeader ||
+                            items[i - 1] is SectionHeader
+                        ? 0
+                        : 12,
+                  ),
+                  child: item,
                 ),
-                child: item,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
