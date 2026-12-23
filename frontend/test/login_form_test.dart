@@ -160,6 +160,42 @@ void main() {
     });
   });
 
+  testWidgets('an e-mail typed without the tick for letters stays here', (
+    tester,
+  ) async {
+    await server.run(() async {
+      await show(tester);
+      await fillAndLogIn(tester, email: 'new@example.com');
+      expect(server.lastBody('updatePatientProfile'), {
+        'email': null,
+        'agreed_to_terms': true,
+        'agreed_to_promos': false,
+      });
+      expect(loggedIn, 1);
+    });
+  });
+
+  testWidgets('both texts can be read before agreeing, the code stays typed', (
+    tester,
+  ) async {
+    await server.run(() async {
+      await show(tester);
+      await tester.enterText(find.byType(TextField).first, testCode);
+      for (final (link, heading) in [
+        ('Условия использования', 'iLARS не заменяет врача'),
+        ('Политика конфиденциальности', 'Кто отвечает за ваши данные'),
+      ]) {
+        await tester.tap(find.text(link));
+        await settle(tester);
+        expect(find.text(heading), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await settle(tester);
+      }
+      expect(find.text(testCode), findsOneWidget);
+      expect(server.requests, isEmpty);
+    });
+  });
+
   testWidgets('the stored profile cannot be read: nothing is overwritten', (
     tester,
   ) async {

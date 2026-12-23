@@ -6,6 +6,8 @@ import '../../../theme/apple_style.dart';
 import '../../../widgets/fitted_text.dart';
 import '../../../widgets/screen_headline.dart';
 import '../../../widgets/show_message.dart';
+import '../../profile/privacy_policy_screen.dart';
+import '../../profile/terms_of_use_screen.dart';
 import 'pill_button.dart';
 
 /// Login form embedded on the dashboard when no patient code is stored yet.
@@ -64,11 +66,12 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
         return;
       }
 
-      // 2. Update the profile with email and consents. The server replaces all
-      // of them, and an empty optional field is no wish to delete anything:
+      // 2. Update the profile with email and consents. An email is only for the
+      // letters: typed without their tick, it is not sent. The server replaces
+      // all of them, and an empty optional field is no wish to delete anything:
       // without a new email the stored one and its consent stay. To withdraw
       // them the patient unsubscribes in the profile.
-      String? email = _emailController.text.trim();
+      String? email = _agreedToPromos ? _emailController.text.trim() : '';
       var agreedToPromos = _agreedToPromos;
       if (email.isEmpty) {
         final stored = await api.getPatientProfile(patientCode: code);
@@ -125,6 +128,17 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
                 _agreedToTerms,
                 (value) => _agreedToTerms = value,
               ),
+              Padding(
+                // Under the words of the consent.
+                padding: const EdgeInsets.only(left: 52),
+                child: Wrap(
+                  spacing: 20,
+                  children: [
+                    _link(l10n.termsOfUse, const TermsOfUseScreen()),
+                    _link(l10n.privacyPolicy, const PrivacyPolicyScreen()),
+                  ],
+                ),
+              ),
               _consent(
                 l10n.agreeToPromos,
                 _agreedToPromos,
@@ -163,6 +177,21 @@ class _InlineLoginFormState extends State<InlineLoginForm> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Opens one of the texts that the patient agrees to.
+  Widget _link(String text, Widget screen) {
+    return TextButton(
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (context) => screen),
+      ),
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 44),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: FittedText(text),
     );
   }
 
