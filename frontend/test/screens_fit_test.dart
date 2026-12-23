@@ -7,6 +7,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -15,7 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lars_app/l10n/app_localizations.dart';
 import 'package:lars_app/screens/dashboard/dashboard_screen.dart';
 import 'package:lars_app/screens/diary/diary_screen.dart';
+import 'package:lars_app/screens/profile/privacy_policy_screen.dart';
 import 'package:lars_app/screens/profile/profile_screen.dart';
+import 'package:lars_app/screens/profile/terms_of_use_screen.dart';
 import 'package:lars_app/screens/questionnaires/daily_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/eq5d5l_questionnaire_screen.dart';
 import 'package:lars_app/screens/questionnaires/monthly_questionnaire_screen.dart';
@@ -126,6 +129,9 @@ void expectWholeWords(WidgetTester tester) {
   final texts = tester.renderObjectList<RenderParagraph>(find.byType(RichText));
   expect(texts, isNotEmpty);
   for (final text in texts) {
+    // Only an e-mail address inside a sentence may be longer than a line.
+    final words = text.text.toPlainText().split(' ');
+    if (words.length > 1 && words.any((word) => word.contains('@'))) continue;
     expect(
       text.getMinIntrinsicWidth(double.infinity),
       lessThanOrEqualTo(text.constraints.maxWidth),
@@ -136,6 +142,8 @@ void expectWholeWords(WidgetTester tester) {
 
 void main() {
   setUpAll(loadRealFonts);
+  // A text of the assets kept from one test never arrives in the next.
+  setUp(rootBundle.clear);
 
   final screens = {
     'home': () => DashboardScreen(diary: Diary()),
@@ -144,6 +152,8 @@ void main() {
     'diary': () => DiaryScreen(diary: Diary()..refresh()),
     'recommendations': () => const RecommendationsScreen(),
     'profile': () => const ProfileScreen(),
+    'terms': () => const TermsOfUseScreen(),
+    'privacy': () => const PrivacyPolicyScreen(),
     'daily': () => const DailyQuestionnaireScreen(),
     'weekly': () => const WeeklyQuestionnaireScreen(),
     'monthly': () => const MonthlyQuestionnaireScreen(),
