@@ -7,7 +7,7 @@ Programėlė iLARS, kūrėjas MB „Abba group“ (programėlių parduotuvėse A
 - Naudotis iLARS neprivalote. Bet kada galite nustoti ir paprašyti ištrinti savo duomenis.
 ## Kas atsako už jūsų duomenis
 Duomenų valdytojas yra gydymo įstaiga, kurios gydytojas davė jums paciento kodą. Ji sprendžia, kam iLARS naudojama ir kokių duomenų tam reikia. Šiuo metu tai **VšĮ Nacionalinis vėžio institutas** (įstaigos kodas 111959420, Santariškių g. 1, Vilnius). Jo duomenų apsaugos pareigūnas: duomenuapsauga@nvc.santa.lt, tel. +370 5 274 6464.
-iLARS sukūrė ir prižiūri **MB „Abba group“** (įmonės kodas 307518144, Plento g. 10B-34, Kaunas, abbagroupmb@gmail.com). Ji yra duomenų tvarkytoja: laiko duomenis gydymo įstaigos pavedimu ir savo tikslams jų nenaudoja.
+iLARS sukūrė ir prižiūri **MB „Abba group“** (įmonės kodas 307518144, Plento g. 10B-34, Kaunas, ilars@abbagroup.lt). Ji yra duomenų tvarkytoja: laiko duomenis gydymo įstaigos pavedimu ir savo tikslams jų nenaudoja.
 Jei turite klausimų apie savo duomenis, rašykite audrius.dulskas@nvc.santa.lt.
 ## Kokius duomenis renkame
 - **Paciento kodas**. Iš kur: sistema jį sukuria, kai gydytojas jus įtraukia. Kam: kad galėtumėte prisijungti ir jūsų atsakymai pasiektų gydytoją.

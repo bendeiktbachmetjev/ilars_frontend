@@ -23,7 +23,7 @@ Pacientams iLARS nemokama. Jei ateityje atsirastų mokamų papildomų galimybių
 ## Kam priklauso iLARS
 Programėlės kodas ir dizainas priklauso MB „Abba group“, o klausimynai, pavyzdžiui, LARS ir EQ-5D-5L, – jų autoriams. Programėle galite naudotis savo reikmėms. Kopijuoti, platinti ar parduoti ją galima tik turint raštišką leidimą.
 ## Jei kas nors neveikia
-Stengiamės, kad iLARS veiktų be sutrikimų, bet pažadėti to negalime: kartais sistemą reikia atnaujinti arba sutaisyti. Apie gedimą parašykite abbagroupmb@gmail.com.
+Stengiamės, kad iLARS veiktų be sutrikimų, bet pažadėti to negalime: kartais sistemą reikia atnaujinti arba sutaisyti. Apie gedimą parašykite ilars@abbagroup.lt.
 Už žalą atsakome taip, kaip numato Lietuvos Respublikos įstatymai. Šios sąlygos neapriboja teisių, kurias įstatymai jums suteikia kaip pacientui ir vartotojui.
 ## Kaip nustoti naudotis
 Nustoti galite bet kada: programėlėje atverkite „Profilis“, paspauskite „Atsijungti“ ir ištrinkite programėlę iš telefono. Serveryje jūsų duomenys dėl to neišnyksta. Kaip juos ištrinti, parašyta svetainėje www.ilars.eu/delete-data.html.

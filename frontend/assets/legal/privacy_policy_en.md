@@ -7,7 +7,7 @@ The iLARS app, developed by MB “Abba group” (ABBA GROUP, MB in the app store
 - You do not have to use iLARS. You can stop at any time and ask us to delete your data.
 ## Who is responsible for your data
 The data controller is the healthcare institution whose doctor gave you the patient code. It decides what iLARS is used for and which data is needed. At present this is the **National Cancer Institute** (VšĮ Nacionalinis vėžio institutas, code 111959420, Santariškių g. 1, Vilnius, Lithuania). Its data protection officer: duomenuapsauga@nvc.santa.lt, tel. +370 5 274 6464.
-iLARS was made and is maintained by **MB “Abba group”** (company code 307518144, Plento g. 10B-34, Kaunas, Lithuania, abbagroupmb@gmail.com). It is the data processor: it keeps the data on the instructions of the healthcare institution and does not use it for its own purposes.
+iLARS was made and is maintained by **MB “Abba group”** (company code 307518144, Plento g. 10B-34, Kaunas, Lithuania, ilars@abbagroup.lt). It is the data processor: it keeps the data on the instructions of the healthcare institution and does not use it for its own purposes.
 If you have questions about your data, write to audrius.dulskas@nvc.santa.lt.
 ## What data we collect
 - **Patient code**. Where from: the system creates it when your doctor adds you. What for: so that you can sign in and your answers reach your doctor.
