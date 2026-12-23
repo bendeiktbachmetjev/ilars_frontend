@@ -5,6 +5,7 @@
 // from the content files, so the tests survive new translations.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -213,7 +214,8 @@ void main() {
     await tester.tap(find.text('Movement'));
     await settle(tester);
     expect(tester.binding.hasScheduledFrame, isTrue);
-    // Walking, the chair squat and the ball squeeze have one, the rest not.
+    // Walking, the chair squat and the ball squeeze. The Kegel exercises
+    // have one too, but it is not built while their card is locked.
     expect(find.byType(ExerciseAnimation, skipOffstage: false),
         findsNWidgets(3));
 
@@ -227,6 +229,26 @@ void main() {
     await settle(tester);
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  test('every animation has its pictures, cut into whole frames', () async {
+    // Columns and rows of the pictures that hold many frames.
+    const grids = {
+      'walk': (8, 4),
+      'sit': (8, 7),
+      'ball': (4, 2),
+      'kegel_close_up': (4, 4),
+    };
+    for (final scene in ExerciseScene.values) {
+      for (final name in scene.pictures) {
+        final data =
+            await rootBundle.load('assets/images/exercises/$name.webp');
+        final image = await decodeImageFromList(data.buffer.asUint8List());
+        final (columns, rows) = grids[name] ?? (1, 1);
+        expect(image.width % columns, 0, reason: name);
+        expect(image.height % rows, 0, reason: name);
+      }
+    }
   });
 
   group('Kegel exercises', () {
@@ -288,6 +310,36 @@ void main() {
 
       await tapText(tester, kegel.title);
       await expectShown(tester, kegel.steps.first);
+    });
+
+    testWidgets('are led in rhythm: ten seconds squeezed, ten relaxed',
+        (tester) async {
+      await openKegel(tester, {codeKey: 'A', kegelKey: 'A'});
+      await tester.tap(find.text(kegel.title));
+      await tester.pump();
+      bool says(String phase) =>
+          tester
+              .widget<AnimatedOpacity>(find
+                  .ancestor(
+                    of: find.text(phase),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first)
+              .opacity ==
+          1;
+      // Seconds 1, 9, 11, 19 and 21 since the card was opened.
+      for (final (wait, squeezed) in [
+        (1, true),
+        (8, true),
+        (2, false),
+        (8, false),
+        (2, true),
+      ]) {
+        await tester.pump(Duration(seconds: wait));
+        expect(says('Squeeze and hold'), squeezed);
+        expect(says('Relax'), !squeezed);
+      }
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('lock again when another patient logs in', (tester) async {

@@ -693,6 +693,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recKegelDialogNo => 'Пока нет';
 
   @override
+  String get recKegelSqueeze => 'Напрягите и держите';
+
+  @override
+  String get recKegelRelax => 'Расслабьте';
+
+  @override
+  String get recKegelBreathe =>
+      'Дышите спокойно, не напрягайте живот, ягодицы и бёдра.';
+
+  @override
   String get errorNoConnection =>
       'Нет связи. Проверьте интернет и попробуйте ещё раз.';
 

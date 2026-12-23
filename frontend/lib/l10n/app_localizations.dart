@@ -1342,6 +1342,24 @@ abstract class AppLocalizations {
   /// **'Not yet'**
   String get recKegelDialogNo;
 
+  /// In the Kegel animation, for ten seconds: tense the pelvic floor and keep it tense
+  ///
+  /// In en, this message translates to:
+  /// **'Squeeze and hold'**
+  String get recKegelSqueeze;
+
+  /// In the Kegel animation, for ten seconds: let the pelvic floor go
+  ///
+  /// In en, this message translates to:
+  /// **'Relax'**
+  String get recKegelRelax;
+
+  /// Under the Kegel animation, always there: what must not be tensed
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe calmly, without tensing your belly, buttocks or thighs.'**
+  String get recKegelBreathe;
+
   /// The phone could not reach the server in time
   ///
   /// In en, this message translates to:

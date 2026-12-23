@@ -681,6 +681,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recKegelDialogNo => 'Not yet';
 
   @override
+  String get recKegelSqueeze => 'Squeeze and hold';
+
+  @override
+  String get recKegelRelax => 'Relax';
+
+  @override
+  String get recKegelBreathe =>
+      'Breathe calmly, without tensing your belly, buttocks or thighs.';
+
+  @override
   String get errorNoConnection =>
       'No connection. Check the internet and try again.';
 

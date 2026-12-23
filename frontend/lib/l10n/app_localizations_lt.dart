@@ -694,6 +694,16 @@ class AppLocalizationsLt extends AppLocalizations {
   String get recKegelDialogNo => 'Dar ne';
 
   @override
+  String get recKegelSqueeze => 'Sutraukite ir laikykite';
+
+  @override
+  String get recKegelRelax => 'Atpalaiduokite';
+
+  @override
+  String get recKegelBreathe =>
+      'Kvėpuokite ramiai, neįtempkite pilvo, sėdmenų ir šlaunų.';
+
+  @override
   String get errorNoConnection =>
       'Nėra ryšio. Patikrinkite internetą ir bandykite dar kartą.';
 
