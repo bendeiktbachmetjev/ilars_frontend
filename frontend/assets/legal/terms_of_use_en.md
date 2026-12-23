@@ -23,7 +23,7 @@ iLARS is free for patients. If paid extras appear one day, you would choose them
 ## Who owns iLARS
 The code and the design of the app belong to MB “Abba group”; the questionnaires, such as LARS and EQ-5D-5L, belong to their authors. You may use the app for yourself. It may be copied, distributed or sold only with written permission.
 ## If something does not work
-We do our best to keep iLARS running, but we cannot promise that it always will: sometimes the system has to be updated or repaired. Report a fault to abbagroupmb@gmail.com.
+We do our best to keep iLARS running, but we cannot promise that it always will: sometimes the system has to be updated or repaired. Report a fault to ilars@abbagroup.lt.
 We are liable for damage as the laws of the Republic of Lithuania provide. These terms do not limit the rights that the law gives you as a patient and a consumer.
 ## How to stop using it
 You can stop at any time: open Profile in the app, press “Logout” and delete the app from your phone. This does not remove your data from the server. How to delete it is described at www.ilars.eu/delete-data.html.
