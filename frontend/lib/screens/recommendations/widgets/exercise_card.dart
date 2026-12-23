@@ -57,36 +57,19 @@ class _ExerciseCardState extends State<ExerciseCard> {
     final bool? learned = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppleStyle.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(
-          l10n.recKegelDialogTitle,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppleStyle.primaryText,
-            letterSpacing: -0.3,
-            height: 1.3,
-          ),
-        ),
+        scrollable: true,
+        title: Text(l10n.recKegelDialogTitle),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             style: TextButton.styleFrom(
               foregroundColor: AppleStyle.secondaryText,
             ),
-            child: Text(
-              l10n.recKegelDialogNo,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
+            child: Text(l10n.recKegelDialogNo),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppleStyle.accent),
-            child: Text(
-              l10n.recKegelDialogYes,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
+            child: Text(l10n.recKegelDialogYes),
           ),
         ],
       ),
@@ -120,15 +103,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
         badge: widget.number == null
             ? const IconBadge(icon: Icons.directions_walk_rounded)
             : NumberBadge(number: widget.number!),
-        title: Text(
-          exercise.title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppleStyle.primaryText,
-            letterSpacing: -0.2,
-          ),
-        ),
+        title: Text(exercise.title, style: AppleStyle.label),
         // Animated so the pills slide in smoothly when the card unlocks.
         below: AnimatedSize(
           duration: motionDuration(context, 240),
@@ -148,17 +123,13 @@ class _ExerciseCardState extends State<ExerciseCard> {
                             horizontal: 10,
                             vertical: 6,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppleStyle.inputFill,
-                            borderRadius: BorderRadius.circular(10),
+                          decoration: AppleStyle.cardDecoration(
+                            color: AppleStyle.surface,
+                            radius: 10,
                           ),
                           child: Text(
                             dose,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppleStyle.primaryText,
-                            ),
+                            style: AppleStyle.label.copyWith(fontSize: 13.5),
                           ),
                         ),
                     ],
@@ -174,30 +145,17 @@ class _ExerciseCardState extends State<ExerciseCard> {
 
   Widget _lockedBody(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.recKegelLockedBody,
-            style: const TextStyle(
-              fontSize: 14.5,
-              color: AppleStyle.secondaryText,
-              height: 1.42,
-            ),
-          ),
+          Text(l10n.recKegelLockedBody, style: AppleStyle.detail),
           const SizedBox(height: 14),
-          // PillButton has a fixed height: cap the text size so the label
-          // still fits at the largest iOS text sizes.
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.6,
-            child: PillButton(
-              label: l10n.recKegelUnlock,
-              icon: Icons.lock_open_rounded,
-              style: PillButtonStyle.secondary,
-              height: 46,
-              onPressed: _askToUnlock,
-            ),
+          PillButton(
+            label: l10n.recKegelUnlock,
+            icon: Icons.lock_open_rounded,
+            style: PillButtonStyle.secondary,
+            onPressed: _askToUnlock,
           ),
         ],
       ),
@@ -207,7 +165,10 @@ class _ExerciseCardState extends State<ExerciseCard> {
   Widget _steps(BuildContext context) {
     // Centres each dot on the first line of its step at any text size.
     final double dotTop =
-        (MediaQuery.textScalerOf(context).scale(15) * 1.42 - 6) / 2;
+        (MediaQuery.textScalerOf(context).scale(AppleStyle.body.fontSize!) *
+                AppleStyle.body.height! -
+            6) /
+        2;
     final ExerciseScene? scene = exerciseScenes[widget.exercise.id];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,16 +193,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  step,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: AppleStyle.primaryText,
-                    height: 1.42,
-                  ),
-                ),
-              ),
+              Expanded(child: Text(step, style: AppleStyle.body)),
             ],
           ),
       ],

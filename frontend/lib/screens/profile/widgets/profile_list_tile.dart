@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 
-/// iOS-style list row: rounded icon badge + label + chevron.
+/// iOS-style list row: icon + label + chevron.
 class ProfileListTile extends StatelessWidget {
   const ProfileListTile({
     super.key,
@@ -19,38 +20,15 @@ class ProfileListTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
+          spacing: 12,
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppleStyle.accent.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                leadingIcon,
-                size: 17,
-                color: AppleStyle.accent,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppleStyle.primaryText,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ),
+            Icon(leadingIcon, size: 22, color: AppleStyle.accent),
+            Expanded(child: FittedText(label, style: AppleStyle.body)),
             const Icon(
               Icons.chevron_right_rounded,
-              color: AppleStyle.secondaryText,
+              color: AppleStyle.outline,
               size: 22,
             ),
           ],

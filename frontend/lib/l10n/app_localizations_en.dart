@@ -15,22 +15,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'iLARS';
 
   @override
-  String get dashboard => 'Dashboard';
+  String get dashboard => 'Home';
 
   @override
   String get profile => 'Profile';
 
   @override
-  String get statistics => 'Statistics';
+  String get steps => 'Steps';
 
   @override
-  String get weekly => 'Weekly';
+  String get weekly => 'Week';
 
   @override
-  String get monthly => 'Monthly';
+  String get monthly => 'Month';
 
   @override
-  String get yearly => 'Yearly';
+  String get yearly => 'Year';
 
   @override
   String get threeMonths => '3 Mo';
@@ -39,7 +39,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sixMonths => '6 Mo';
 
   @override
-  String get todaysQuestionnaire => 'Today\'s Questionnaire';
+  String get diary => 'Diary';
+
+  @override
+  String get myWeek => 'My week';
+
+  @override
+  String get stool => 'Stool';
+
+  @override
+  String timesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'times a day',
+      one: 'time a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nightsWithoutStool => 'Nights without stool';
+
+  @override
+  String outOf(int total) {
+    return 'of $total';
+  }
+
+  @override
+  String get aDay => 'a day';
+
+  @override
+  String get answersAppearHere =>
+      'Fill in a questionnaire, and your answers will appear here.';
+
+  @override
+  String get atNight => 'At night';
+
+  @override
+  String get urgently => 'Urgent';
+
+  @override
+  String get leakage => 'Leakage';
+
+  @override
+  String get urgentNeed => 'Urgent need';
+
+  @override
+  String get food => 'Food';
+
+  @override
+  String get drinks => 'Drinks';
+
+  @override
+  String get noAnswers => 'No answers on this day';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
 
   @override
   String get dailyQuestionnaire => 'Daily Questionnaire';
@@ -64,7 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fillItNow => 'Fill It Now';
 
   @override
-  String get editTodaysAnswers => 'Edit today\'s answers';
+  String get alreadyFilled => 'Already filled in';
+
+  @override
+  String get editAnswers => 'Edit';
 
   @override
   String get pleaseSetPatientCode => 'Please set your patient code in Profile';
@@ -73,15 +135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerAllQuestions => 'Please answer all questions';
 
   @override
-  String get failedToLoadQuestionnaireInfo =>
-      'Failed to load questionnaire info';
-
-  @override
   String get retry => 'Retry';
-
-  @override
-  String get completeWeeklyQuestionnairesToSeeStatistics =>
-      'Complete weekly questionnaires to see your LARS score statistics';
 
   @override
   String get completeMoreWeeklyQuestionnaires =>
@@ -111,6 +165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get language => 'Language';
+
+  @override
   String get patientCodeSaved => 'Patient code saved';
 
   @override
@@ -126,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get padsUsed => 'Pads used';
 
   @override
-  String get urgent => 'Urgent';
+  String get urgent => 'Urgent need to defecate?';
 
   @override
   String get nightStools => 'Night stools';
@@ -168,11 +225,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatDidYouDrinkToday => 'What did you drink today?';
 
   @override
-  String quantity(String unit) {
-    return 'Quantity ($unit):';
-  }
-
-  @override
   String get stoolConsistency => 'Stool Consistency';
 
   @override
@@ -180,16 +232,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submittedSuccessfully => 'Submitted successfully';
-
-  @override
-  String submitFailed(int statusCode) {
-    return 'Submit failed: $statusCode';
-  }
-
-  @override
-  String error(String error) {
-    return 'Error: $error';
-  }
 
   @override
   String get larsScoreQuestionnaire => 'LARS Score Questionnaire';
@@ -259,6 +301,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overallSatisfaction => 'Overall satisfaction with bowel function';
+
+  @override
+  String get scaleNotAtAll => 'not at all';
+
+  @override
+  String get scaleVeryMuch => 'very much';
+
+  @override
+  String get scaleCompletely => 'completely';
+
+  @override
+  String get scaleVeryDissatisfied => 'very dissatisfied';
+
+  @override
+  String get scaleVerySatisfied => 'very satisfied';
+
+  @override
+  String get scaleNone => 'none';
+
+  @override
+  String get scaleWorst => 'worst';
 
   @override
   String get eq5d5lQuestionnaire => 'EQ-5D-5L Questionnaire';
@@ -367,17 +430,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extremelyAnxiousDepressed => 'I am extremely anxious or depressed';
-
-  @override
-  String get noPatientCodeSet => 'No patient code set';
-
-  @override
-  String failedToFetchLarsData(String error) {
-    return 'Failed to fetch LARS data: $error';
-  }
-
-  @override
-  String get noDataAvailableYet => 'No data available yet';
 
   @override
   String get foodVegetablesAllTypes => 'Vegetables (all types)';
@@ -627,4 +679,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recKegelDialogNo => 'Not yet';
+
+  @override
+  String get errorNoConnection =>
+      'No connection. Check the internet and try again.';
+
+  @override
+  String get errorServer =>
+      'The server is not responding. Please try again later.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get errorCodeNotFound =>
+      'This patient code was not found. Check it or ask your doctor.';
+
+  @override
+  String get enterPatientCodeFirst => 'Please enter your patient code';
+
+  @override
+  String get acceptTermsToLogIn =>
+      'To log in, agree to the Terms of Use and Privacy Policy';
+
+  @override
+  String answersNotSent(String reason) {
+    return 'Your answers were not sent. $reason';
+  }
+
+  @override
+  String todaysAnswersNotOpened(String reason) {
+    return 'Today\'s answers could not be opened. $reason';
+  }
+
+  @override
+  String get enterEmailFirst => 'Please enter your email address';
+
+  @override
+  String get healthDialogTitle => 'Health Data Access';
+
+  @override
+  String healthDialogBody(String source) {
+    return 'iLARS collects your daily Steps data from $source. This data is used to visibly track your physical activity alongside your LARS scores in your diary, and is shared with your doctor to help comprehensively monitor your recovery and health.';
+  }
+
+  @override
+  String get healthDialogOk => 'I Understand';
 }

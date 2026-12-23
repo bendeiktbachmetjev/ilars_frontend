@@ -100,7 +100,7 @@ class _ExerciseAnimationState extends State<ExerciseAnimation>
         width: double.infinity,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppleStyle.inputFill,
+          color: AppleStyle.surface,
           borderRadius: BorderRadius.circular(16),
         ),
         child: RepaintBoundary(

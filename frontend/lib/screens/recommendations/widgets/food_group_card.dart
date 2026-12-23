@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/recommendations.dart';
 import '../../../theme/apple_style.dart';
+import '../../../widgets/fitted_text.dart';
 import 'badges.dart';
 import 'fold_card.dart';
 
@@ -90,25 +91,10 @@ class _FoodGroupCardState extends State<FoodGroupCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  group.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppleStyle.primaryText,
-                    letterSpacing: -0.2,
-                  ),
-                ),
+                FittedText(group.title, style: AppleStyle.label),
                 if (group.subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    group.subtitle!,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppleStyle.secondaryText,
-                    ),
-                  ),
+                  FittedText(group.subtitle!, style: AppleStyle.note),
                 ],
               ],
             ),
@@ -120,14 +106,7 @@ class _FoodGroupCardState extends State<FoodGroupCard> {
         spacing: 16,
         children: [
           if (group.intro != null)
-            Text(
-              group.intro!,
-              style: const TextStyle(
-                fontSize: 14.5,
-                color: AppleStyle.secondaryText,
-                height: 1.42,
-              ),
-            ),
+            Text(group.intro!, style: AppleStyle.detail),
           for (final run in runs) _LevelBlock(advice: run),
         ],
       ),
@@ -150,9 +129,9 @@ class _LevelBlock extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
+          decoration: AppleStyle.cardDecoration(
             color: level.color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(999),
+            radius: 999,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -162,9 +141,8 @@ class _LevelBlock extends StatelessWidget {
               Flexible(
                 child: Text(
                   level.label(AppLocalizations.of(context)!),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: AppleStyle.label.copyWith(
+                    fontSize: 13.5,
                     color: level.textColor,
                   ),
                 ),
@@ -193,25 +171,10 @@ class _LevelBlock extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            item.text,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: AppleStyle.primaryText,
-                              height: 1.4,
-                            ),
-                          ),
+                          Text(item.text, style: AppleStyle.body),
                           if (item.note != null) ...[
                             const SizedBox(height: 3),
-                            Text(
-                              item.note!,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppleStyle.secondaryText,
-                                height: 1.4,
-                              ),
-                            ),
+                            Text(item.note!, style: AppleStyle.note),
                           ],
                         ],
                       ),

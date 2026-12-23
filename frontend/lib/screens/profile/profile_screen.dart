@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/api_error.dart';
 import '../../services/api_service.dart';
+import '../../services/app_language.dart';
 import '../../theme/apple_style.dart';
+import '../../widgets/content_width.dart';
+import '../../widgets/fitted_text.dart';
+import '../../widgets/segmented_control.dart';
+import '../../widgets/show_message.dart';
 import '../dashboard/widgets/pill_button.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_of_use_screen.dart';
@@ -25,16 +31,28 @@ class ProfileScreenState extends State<ProfileScreen> {
   bool _agreedToPromos = false;
   bool _loading = true;
 
+  // Each load gets a number; only the newest one may change the screen.
+  int _loadNumber = 0;
+
   @override
   void initState() {
     super.initState();
     loadProfile();
   }
 
+  @override
+  void dispose() {
+    _codeController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> loadProfile() async {
+    final number = ++_loadNumber;
     final code = await ApiService().getPatientCode();
-    String? email;
-    bool promos = false;
+    // What is known about this patient stays if the server cannot be asked.
+    String? email = code == _savedCode ? _email : null;
+    bool promos = code == _savedCode && _agreedToPromos;
 
     if (code != null && code.isNotEmpty) {
       try {
@@ -48,7 +66,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || number != _loadNumber) return;
     setState(() {
       _savedCode = code;
       _email = email;
@@ -59,37 +77,41 @@ class ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  /// Says what went wrong and gives the screen back.
+  void _showProblem(String text) {
+    ScaffoldMessenger.of(context).showMessage(text, color: Colors.red[700]);
+    setState(() => _loading = false);
+  }
+
   Future<void> _unsubscribe() async {
     if (_savedCode == null) return;
+    final l10n = AppLocalizations.of(context)!;
 
     setState(() => _loading = true);
     try {
       final api = ApiService();
       final response = await api.unsubscribePatient(patientCode: _savedCode!);
+      if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.unsubscribed)),
-        );
+        ScaffoldMessenger.of(context).showMessage(l10n.unsubscribed);
+        // The server forgets the email together with the consent.
+        _email = null;
+        _agreedToPromos = false;
         await loadProfile();
+      } else {
+        _showProblem(l10n.errorServer);
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() => _loading = false);
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
   Future<void> _subscribe() async {
     if (_savedCode == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
-    if (email.isEmpty) return;
+    if (email.isEmpty) return _showProblem(l10n.enterEmailFirst);
 
     setState(() => _loading = true);
     try {
@@ -98,29 +120,25 @@ class ProfileScreenState extends State<ProfileScreen> {
         patientCode: _savedCode!,
         email: email,
       );
+      if (!mounted) return;
 
       if (response['status'] == 'ok') {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.subscribed)),
-        );
+        ScaffoldMessenger.of(context).showMessage(l10n.subscribed);
+        _email = email;
+        _agreedToPromos = true;
         await loadProfile();
+      } else {
+        _showProblem(l10n.errorServer);
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() => _loading = false);
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     final code = _codeController.text.trim();
-    if (code.isEmpty) return;
+    if (code.isEmpty) return _showProblem(l10n.enterPatientCodeFirst);
 
     setState(() {
       _loading = true;
@@ -130,44 +148,18 @@ class ProfileScreenState extends State<ProfileScreen> {
       final api = ApiService();
       final response = await api.validatePatientCode(patientCode: code);
       if (response['status'] != 'ok') {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response['detail'] != null
-                ? 'Error: ${response['detail']}'
-                : 'Invalid patient code'),
-            backgroundColor: Colors.red[700],
-          ),
-        );
-        setState(() {
-          _loading = false;
-        });
+        if (mounted) _showProblem(l10n.errorCodeNotFound);
         return;
       }
 
       await api.savePatientCode(code);
+      // At once: the dashboard still shows the previous patient.
+      widget.onPatientCodeChanged?.call();
       await loadProfile();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.patientCodeSaved)),
-      );
-      // Always refresh dashboard after saving patient code.
-      // Small delay so SharedPreferences is fully committed first.
-      await Future.delayed(const Duration(milliseconds: 100));
-      if (widget.onPatientCodeChanged != null) {
-        widget.onPatientCodeChanged!();
-      }
+      ScaffoldMessenger.of(context).showMessage(l10n.patientCodeSaved);
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Verification failed: ${e.toString()}'),
-          backgroundColor: Colors.red[700],
-        ),
-      );
-      setState(() {
-        _loading = false;
-      });
+      if (mounted) _showProblem(apiErrorText(l10n, e));
     }
   }
 
@@ -175,9 +167,8 @@ class ProfileScreenState extends State<ProfileScreen> {
     await ApiService().clearPatientCode();
     await loadProfile();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.patientCodeCleared)),
-    );
+    ScaffoldMessenger.of(context)
+        .showMessage(AppLocalizations.of(context)!.patientCodeCleared);
     if (widget.onPatientCodeChanged != null) {
       widget.onPatientCodeChanged!();
     }
@@ -185,17 +176,14 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   // ---- Visual helpers ------------------------------------------------------
 
-  Widget _buildCardTitle(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppleStyle.primaryText,
-          letterSpacing: -0.3,
-        ),
+  Widget _buildCard({required String title, required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: AppleStyle.cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [Text(title, style: AppleStyle.title), ...children],
       ),
     );
   }
@@ -203,6 +191,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context);
     if (_loading) {
       return Material(
         color: AppleStyle.surface,
@@ -218,172 +207,138 @@ class ProfileScreenState extends State<ProfileScreen> {
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ---- Patient code card ------------------------------------
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: AppleStyle.cardDecoration(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: ContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                _buildCard(
+                  title: l10n.patientCode,
                   children: [
-                    _buildCardTitle(l10n.patientCode),
                     TextField(
                       controller: _codeController,
                       decoration:
                           AppleStyle.appleInputDecoration(l10n.enterYourCode),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PillButton(
-                            label: l10n.save,
-                            onPressed: _save,
-                            style: PillButtonStyle.primary,
-                            height: 48,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: PillButton(
-                            label: l10n.logout,
-                            onPressed: _clear,
-                            icon: Icons.logout_rounded,
-                            style: PillButtonStyle.secondary,
-                            height: 48,
-                          ),
-                        ),
-                      ],
+                    PillButton(
+                      label: l10n.save,
+                      onPressed: _save,
+                      // Signed in already, nothing here needs doing.
+                      style: _savedCode == null
+                          ? PillButtonStyle.primary
+                          : PillButtonStyle.secondary,
                     ),
                   ],
                 ),
-              ),
 
-              // ---- Email / Promotions card (only when signed in) ---------
-              if (_savedCode != null) ...[
-                const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: AppleStyle.cardDecoration(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                // ---- Email / Promotions card (only when signed in) -------
+                if (_savedCode != null)
+                  _buildCard(
+                    title: l10n.emailAddress,
                     children: [
-                      _buildCardTitle(l10n.emailAddress),
-                      if (_email?.isNotEmpty == true) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: AppleStyle.inputFill,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.mail_outline_rounded,
-                                size: 18,
-                                color: AppleStyle.accent,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _email!,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppleStyle.primaryText,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                      if (_email?.isNotEmpty == true)
+                        Row(
+                          spacing: 10,
+                          children: [
+                            const Icon(
+                              Icons.mail_outline_rounded,
+                              size: 22,
+                              color: AppleStyle.accent,
+                            ),
+                            Expanded(
+                              child:
+                                  FittedText(_email!, style: AppleStyle.body),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 14),
-                      ],
-                      if (_agreedToPromos) ...[
+                      if (_agreedToPromos)
                         PillButton(
                           label: l10n.unsubscribePromos,
                           onPressed: _loading ? () {} : _unsubscribe,
-                          icon: Icons.unsubscribe_rounded,
-                          style: PillButtonStyle.destructive,
-                          height: 48,
-                        ),
-                      ] else ...[
-                        Text(
-                          l10n.subscribePromos,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppleStyle.secondaryText,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                          style: PillButtonStyle.secondary,
+                        )
+                      else ...[
                         TextField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           decoration: AppleStyle.appleInputDecoration(
                               l10n.emailAddress),
                         ),
-                        const SizedBox(height: 12),
                         PillButton(
                           label: l10n.subscribePromos,
                           onPressed: _loading ? () {} : _subscribe,
-                          style: PillButtonStyle.primary,
-                          height: 48,
+                          style: PillButtonStyle.secondary,
                         ),
                       ],
                     ],
                   ),
-                ),
-              ],
 
-              // ---- Legal list card ---------------------------------------
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                decoration: AppleStyle.cardDecoration(),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
+                _buildCard(
+                  title: l10n.language,
                   children: [
-                    ProfileListTile(
-                      leadingIcon: Icons.description_outlined,
-                      label: l10n.termsOfUse,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const TermsOfUseScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(
-                      height: 1,
-                      thickness: 0.5,
-                      indent: 56,
-                      color: Color(0xFFE5E5EA),
-                    ),
-                    ProfileListTile(
-                      leadingIcon: Icons.shield_outlined,
-                      label: l10n.privacyPolicy,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const PrivacyPolicyScreen(),
-                          ),
-                        );
-                      },
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(
+                        end: appLanguages
+                            .indexWhere((l) => l.$1 == language)
+                            .toDouble(),
+                      ),
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, position, _) => SegmentedControl(
+                        segments: [
+                          for (final (_, name) in appLanguages) (null, name),
+                        ],
+                        position: position,
+                        onSelected: (i) =>
+                            chooseAppLanguage(appLanguages[i].$1),
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
+
+                // ---- Legal list card -------------------------------------
+                Material(
+                  color: AppleStyle.card,
+                  borderRadius: BorderRadius.circular(22),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      ProfileListTile(
+                        leadingIcon: Icons.description_outlined,
+                        label: l10n.termsOfUse,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const TermsOfUseScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 52),
+                      ProfileListTile(
+                        leadingIcon: Icons.shield_outlined,
+                        label: l10n.privacyPolicy,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const PrivacyPolicyScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (_savedCode != null)
+                  PillButton(
+                    label: l10n.logout,
+                    onPressed: _clear,
+                    style: PillButtonStyle.destructive,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
