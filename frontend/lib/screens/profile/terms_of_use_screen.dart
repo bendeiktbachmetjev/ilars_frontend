@@ -8,9 +8,14 @@ class TermsOfUseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.termsOfUse)),
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(AppLocalizations.of(context)!.termsOfUse),
+        ),
+      ),
       body: const LegalText(
-        asset: 'assets/legal/terms_of_use.md',
+        name: 'terms_of_use',
         loadError: 'Failed to load Terms of Use.',
       ),
     );

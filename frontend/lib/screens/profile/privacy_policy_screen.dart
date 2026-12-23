@@ -8,9 +8,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.privacyPolicy)),
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(AppLocalizations.of(context)!.privacyPolicy),
+        ),
+      ),
       body: const LegalText(
-        asset: 'assets/legal/privacy_policy.md',
+        name: 'privacy_policy',
         loadError: 'Failed to load Privacy Policy.',
       ),
     );

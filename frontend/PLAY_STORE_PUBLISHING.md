@@ -45,7 +45,6 @@ version: 1.1.0+3   # 1.1.0 — версия для пользователя, 3 �
 | Файл | Назначение |
 |------|------------|
 | **store_listing_copy.txt** | Название, краткое (80 симв.) и полное описание — копировать в Store listing. |
-| **privacy_policy.html** | Готовая страница политики конфиденциальности. Выложите на любой хостинг (сайт ABBA, GitHub Pages и т.д.) и укажите полученный URL в Play Console. |
 | **app_content_answers.md** | Подсказки для разделов Data safety, Health declaration, Ads, Content rating, Target audience. |
 | **build_release.sh** | Скрипт сборки AAB: запуск из `frontend/frontend`: `./play_store/build_release.sh`. |
 
@@ -121,9 +120,7 @@ version: 1.1.0+3   # 1.1.0 — версия для пользователя, 3 �
 ### 4.1. Политика конфиденциальности
 
 - В разделе **«Политика конфиденциальности»** укажите **URL** на публичную страницу политики.
-- Готовая страница: **`play_store/privacy_policy.html`**. Выложите её на сайт ABBA или на GitHub Pages (см. ниже), затем вставьте полученный URL в Play Console.
-
-**Как выложить на GitHub Pages:** создайте репозиторий (или папку `docs/` в существующем), положите туда `privacy_policy.html` как `index.html` в корне страницы, включите Pages в настройках репозитория (Settings → Pages → Source: main branch / docs). URL будет вида `https://username.github.io/repo-name/`.
+- Политика лежит на сайте: **https://www.ilars.eu/privacy.html#en**. Те же тексты показывает приложение (`assets/legal/`), менять их нужно вместе.
 
 ### 4.2. Объявления (Ads)
 
