@@ -11,23 +11,16 @@ Use these when filling **App content** in Play Console (Data safety, Health decl
 - **Is this data processed ephemerally?** → **No**
 - **Is this data required or optional?** → **Required** (app does not work without patient code and symptom data)
 
-**Data types to add:**
+**Data types:** health info (answers), fitness info (steps, optional), email address (optional, only for letters the patient agreed to), user ID (the patient code).
 
-| Data type        | Category   | Purpose            | Optional? |
-|------------------|------------|--------------------|----------|
-| Health           | Health and fitness (e.g. steps, symptoms, bowel habits) | App functionality | No (steps optional in app, but declare as collected if user grants) |
-| App activity     | App interactions (e.g. feature usage) | App functionality, Analytics (if you do any) | No / Optional depending on what you log |
-| Device or other IDs | User ID (e.g. pseudonymized patient code) | App functionality | No |
-
-**Short summary for “Data safety” section (you can paste or adapt):**  
-“iLARS collects health-related data (bowel and symptom logs, optional step count) and a pseudonymized user code to provide symptom tracking and to link data to your care team. We do not collect names, emails, or phone numbers. Data is not sold or used for advertising. See our Privacy Policy for details.”
+The forms in Play Console and App Store Connect were corrected on 2026-12-23 and hold the current answers. When the app starts or stops collecting something, change both forms, the pages on www.ilars.eu and `assets/legal/`.
 
 ---
 
 ## Health and fitness (Health declaration)
 
 - **Does your app collect health or fitness data?** → **Yes**
-- **What data?** → e.g. “Bowel and digestive symptoms, optional daily step count (via Health Connect / Google Fit). No name, email, or other identifiers.”
+- **What data?** → e.g. “Bowel and digestive symptoms, optional daily step count (via Health Connect).”
 - **Why?** → “To provide symptom tracking and optional activity tracking for recovery; data is linked to a pseudonymized patient code and may be viewed by the user’s care team. See Privacy Policy.”
 
 ---
@@ -40,7 +33,7 @@ Use the text below in the Health Connect permissions / “Why does your app need
 - **Purpose in the app:** We read the user’s aggregated daily step count from Health Connect to support post-surgical recovery monitoring.
 - **How the data is used:** The step count is used as an objective indicator of physical activity level over time and is displayed as part of the patient’s recovery/activity information. The app does not require or use precise per-step sensor streams.
 - **Benefits to the user:** Clinicians can better understand functional progress during recovery using objective activity data.
-- **Privacy:** Step data is linked only to the user’s pseudonymized patient code (no names/emails/other direct identifiers in the app).
+- **Privacy:** Step data is linked only to the user’s pseudonymized patient code.
 
 ### StepsCadence (read)
 - **Purpose in the app:** We only import daily aggregated step counts needed for activity monitoring during recovery.
